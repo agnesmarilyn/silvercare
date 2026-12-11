@@ -21,6 +21,10 @@
   - Purpose: catch mistakes before they are merged.
   - Behavior: a failed check fails the pipeline.
   - Constraints: JavaScript is checked for syntax errors only.
+- README for the project.
+  - Purpose: help group members understand, run and change the project.
+  - Behavior: covers progress, running and testing it, making changes, and where things are.
+  - Constraints: the progress table must be updated by hand.
 - Saved Terraform plans are deleted after 30 days.
   - Purpose: plans can hold sensitive values, so they should not be kept forever.
   - Behavior: Azure deletes them automatically, including earlier versions.
@@ -34,6 +38,7 @@
 - A missing translation now fails the tests instead of being skipped silently.
 - The agent rules now use East Asia (`eastasia`) as the default Azure region, because the student subscription blocks `southeastasia`.
 - The agent rules now record that resource tags are waived for now.
+- The setup script now says that it keeps anything that already exists.
 
 ### Fixed
 
