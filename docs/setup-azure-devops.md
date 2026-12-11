@@ -12,7 +12,8 @@ Project: <https://dev.azure.com/ZulhardyR/gen-capstone>
 
 ## 2. Create the Azure basics
 
-In a terminal in this folder:
+In a PowerShell 7 (`pwsh`) terminal in this folder, with Azure CLI installed.
+If you are not signed in to Azure, run `az login --tenant genstudents.org` first.
 
 ```powershell
 ./infra/bootstrap.ps1
@@ -46,7 +47,16 @@ Sign in with your school account if a window opens.
 5. In the [Azure portal](https://portal.azure.com), open the storage account from
    step 2, then **Access control (IAM) > Add role assignment**. Choose
    **Storage Blob Data Contributor**, then **Select members**, search for that
-   display name, and save. It can take a few minutes to work.
+   display name, and save.
+6. Still in the portal, open **Subscriptions > Azure for Students > Access control
+   (IAM)** and give the same display name the **Reader** role. Azure checks that
+   the website's name is free across the whole subscription, so without this the
+   first deployment is likely to fail. Reader can look but not change anything.
+
+New roles can take a few minutes to work.
+
+If step 2 says you cannot register applications, or your subscription is not
+listed, stop and ask for help: there is another method, a managed identity.
 
 ## 5. Add the safety checks
 
@@ -73,17 +83,22 @@ Sign in with your school account if a window opens.
 2. **Build validation > +**: choose the pipeline, **Required**.
 3. **Automatically included reviewers > +**: yourself, **Required**, with
    **Allow requestors to approve their own changes** ticked.
+4. Under the reviewers policy, **When new changes are pushed: Reset all approval
+   votes**. Otherwise someone could add code after you have approved it.
 
 ## 8. First deployment
 
 1. **Repos > Pull requests > New**: from `feat/website` into `main`.
 2. When the checks pass, approve and **Complete** it.
-3. Open the run under **Pipelines**. The first time, it asks permission to use the
+3. In **Pipelines > gen-capstone > Edit > ... > Triggers > YAML > Get sources**,
+   change the default branch to `main` and save. Manual runs then use `main`.
+4. Open the run that the merge started under **Pipelines**. The first time, it asks permission to use the
    service connection and environment; choose **Permit**.
-4. Open the **Plan** step. The first run should say **3 to add, 0 to change, 0 to
-   destroy**. Stop and ask if it says anything else.
-5. Choose **Review > Approve**. The last step prints the website address.
-6. Open it on a computer and on your own phone.
+5. Open the **Plan** step. The first run should say **3 to add, 0 to change, 0 to
+   destroy**. If an earlier attempt stopped partway, fewer to add is fine. Stop
+   and ask if anything will be changed or destroyed.
+6. Choose **Review > Approve**. The last step prints the website address.
+7. Open it on a computer and on your own phone.
 
 ## 9. Add your group
 
@@ -95,9 +110,12 @@ They do not need access to the Azure subscription.
 
 ## If something goes wrong
 
-- **"Saved plan is stale"**: start a new run instead of rerunning the failed one.
-- **Error 403 or "AuthorizationPermissionMismatch"**: the role in step 4.5 is
-  missing or has not taken effect yet. Wait five minutes and start a new run.
+- **"Saved plan is stale"**: start a new run on `main` instead of rerunning the failed one.
+- **Error 403 or "AuthorizationPermissionMismatch"**: a role from section 4 is
+  missing or has not taken effect yet. Wait five minutes, then start a new run on
+  `main`.
+- **A quota or region error**: the student subscription may not allow free hosting
+  in East Asia. Stop and ask.
 - **Undo a bad release**: open the pull request that caused it and choose
   **Revert**, then merge the new pull request.
 - **The site is slow to open**: the free plan sleeps when nobody visits.

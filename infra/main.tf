@@ -1,4 +1,4 @@
-# Created by bootstrap.ps1, so the pipeline never needs wider access.
+# Created by bootstrap.ps1, so the pipeline can only make changes inside it.
 data "azurerm_resource_group" "main" {
   name = "rg-gen-capstone"
 }

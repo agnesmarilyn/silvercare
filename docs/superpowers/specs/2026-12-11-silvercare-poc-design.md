@@ -128,7 +128,8 @@ of concept; a real service would use a lesser account.
 - **Merge to `main`:** show the Terraform plan, wait for the user's approval,
   apply that exact plan, deploy the app, check the health page.
 - Azure DevOps signs in with workload identity federation, no stored password.
-  Its access covers only this resource group and state storage. It can assign
+  It can change only this resource group and state storage, and has read-only
+  access to the subscription, which Azure needs to check the site name. It can assign
   only the one Key Vault role the app needs.
 - Only `main` can use that connection, so an unreviewed change cannot reach Azure.
 - To roll back, redeploy the previous version.

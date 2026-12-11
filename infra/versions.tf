@@ -23,7 +23,7 @@ terraform {
 provider "azurerm" {
   features {}
 
-  # The pipeline may only touch one resource group, so it cannot register
+  # The pipeline may only change one resource group, so it cannot register
   # Azure services for the whole subscription. bootstrap.ps1 does that.
   resource_provider_registrations = "none"
 }

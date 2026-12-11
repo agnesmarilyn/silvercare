@@ -56,3 +56,20 @@ def test_health(client):
 
 def test_security_header(client):
     assert client.get("/").headers["X-Content-Type-Options"] == "nosniff"
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "A coordinator will follow up",
+        "A place has been held for you",
+        "Reminder set for 10 minutes",
+    ],
+)
+def test_demo_never_claims_to_have_acted(page, claim):
+    assert claim not in page
+
+
+def test_text_size_buttons_resize_all_text(page):
+    # Most text is sized in rem, which follows the html element, not the body.
+    assert "html{font-size:calc(var(--base)*16/22)}" in page
