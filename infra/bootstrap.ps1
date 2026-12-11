@@ -42,6 +42,31 @@ foreach ($container in 'tfstate', 'tfplans') {
         --resource-group $group --output none
 }
 
+# Saved plans can hold sensitive values. Thirty days is the longest an approval can wait.
+$cleanup = @{
+    rules = @(@{
+        name       = 'delete-old-plans'
+        enabled    = $true
+        type       = 'Lifecycle'
+        definition = @{
+            filters = @{ blobTypes = @('blockBlob'); prefixMatch = @('tfplans/') }
+            actions = @{
+                baseBlob = @{ delete = @{ daysAfterModificationGreaterThan = 30 } }
+                version  = @{ delete = @{ daysAfterCreationGreaterThan = 30 } }
+            }
+        }
+    })
+}
+$cleanupFile = New-TemporaryFile
+try {
+    $cleanup | ConvertTo-Json -Depth 10 | Set-Content $cleanupFile
+    Invoke-Az storage account management-policy create --account-name $storage `
+        --resource-group $group --policy "@$cleanupFile" --output none
+}
+finally {
+    Remove-Item $cleanupFile
+}
+
 Write-Host ''
 Write-Host 'Done. Keep this line for the Azure DevOps setup:'
 Write-Host "TF_STATE_ACCOUNT=$storage"

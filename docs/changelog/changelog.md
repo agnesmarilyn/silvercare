@@ -17,6 +17,14 @@
   - Behavior: `main` is planned first, then deployed once approved, using that exact plan.
   - Constraints: only `main` can reach Azure, and no password is stored.
 - Setup guide for Azure and Azure DevOps.
+- Pull requests now also check Python, JavaScript and shell code, and Azure-specific Terraform mistakes.
+  - Purpose: catch mistakes before they are merged.
+  - Behavior: a failed check fails the pipeline.
+  - Constraints: JavaScript is checked for syntax errors only.
+- Saved Terraform plans are deleted after 30 days.
+  - Purpose: plans can hold sensitive values, so they should not be kept forever.
+  - Behavior: Azure deletes them automatically, including earlier versions.
+  - Constraints: starts only after the owner runs `infra/bootstrap.ps1` again.
 - Agent instructions (`AGENTS.md`) and the shared rules in `docs/agent-rules/`.
 
 ### Changed
