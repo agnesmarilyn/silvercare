@@ -1,4 +1,6 @@
+import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -15,6 +17,12 @@ def client():
 @pytest.fixture
 def page(client):
     return client.get("/").get_data(as_text=True)
+
+
+@pytest.fixture
+def translations():
+    path = Path(__file__).parents[1] / "silvercare" / "translations.json"
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def test_home_page(client, page):
@@ -64,12 +72,40 @@ def test_security_header(client):
         "A coordinator will follow up",
         "A place has been held for you",
         "Reminder set for 10 minutes",
+        "Access settings opened",
+        "Reminder marked as seen",
     ],
 )
-def test_demo_never_claims_to_have_acted(page, claim):
-    assert claim not in page
+def test_demo_never_claims_to_have_acted(client, page, claim):
+    script = client.get("/static/site.js").get_data(as_text=True)
+    assert claim not in page + script
 
 
-def test_text_size_buttons_resize_all_text(page):
+def test_every_demo_button_has_a_notice_in_every_language(page, translations):
+    keys = re.findall(r'data-notice="(\w+)"', page)
+    assert set(keys) == {"demoBooked", "demoSeen", "demoReminder", "demoAccess"}
+    for words in translations.values():
+        assert all(words[key] for key in [*keys, "demoSent", "chooseFirst"])
+
+
+def test_languages_have_the_same_words(translations):
+    assert set(translations) == {"en", "zh", "ta"}
+    assert translations["en"].keys() == translations["zh"].keys() == translations["ta"].keys()
+
+
+def test_every_label_can_be_translated(page, translations):
+    labels = set(re.findall(r'data-(?:i|placeholder)="(\w+)"', page))
+    assert labels
+    assert labels <= translations["en"].keys()
+
+
+@pytest.mark.parametrize("name", ["site.css", "site.js"])
+def test_page_files_load(client, page, name):
+    assert f"/static/{name}" in page
+    assert client.get(f"/static/{name}").status_code == 200
+
+
+def test_text_size_buttons_resize_all_text(client):
     # Most text is sized in rem, which follows the html element, not the body.
-    assert "html{font-size:calc(var(--base)*16/22)}" in page
+    css = client.get("/static/site.css").get_data(as_text=True)
+    assert re.search(r"html\s*{\s*font-size:\s*calc\(var\(--base\) \* 16 / 22\)", css)
