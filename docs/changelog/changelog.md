@@ -39,6 +39,7 @@
 - The agent rules now use East Asia (`eastasia`) as the default Azure region, because the student subscription blocks `southeastasia`.
 - The agent rules now record that resource tags are waived for now.
 - The setup script now says that it keeps anything that already exists.
+- Any one of the three group members can now approve pull requests and deployments. Before, only the owner could.
 
 ### Fixed
 

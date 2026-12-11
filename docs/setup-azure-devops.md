@@ -62,8 +62,9 @@ listed, stop and ask for help: there is another method, a managed identity.
 
 1. **Pipelines > Environments > New environment**: name `production`, resource
    **None**.
-2. In it, **Approvals and checks > + > Approvals**: add only yourself, and make
-   sure **Allow approvers to approve their own runs** is ticked.
+2. In it, **Approvals and checks > + > Approvals**: add yourself, and make
+   sure **Allow approvers to approve their own runs** is ticked. Section 9 adds
+   your group.
 3. Back in the service connection, **Approvals and checks > + > Branch control**:
    allowed branches `refs/heads/main`. This stops unreviewed code reaching Azure.
 
@@ -81,9 +82,7 @@ listed, stop and ask for help: there is another method, a managed identity.
 1. **Require a minimum number of reviewers**: 1, with **Allow requestors to
    approve their own changes** ticked.
 2. **Build validation > +**: choose the pipeline, **Required**.
-3. **Automatically included reviewers > +**: yourself, **Required**, with
-   **Allow requestors to approve their own changes** ticked.
-4. Under the reviewers policy, **When new changes are pushed: Reset all approval
+3. Under the reviewers policy, **When new changes are pushed: Reset all approval
    votes**. Otherwise someone could add code after you have approved it.
 
 ## 8. First deployment
@@ -105,6 +104,10 @@ listed, stop and ask for help: there is another method, a managed identity.
 1. [Organisation users](https://dev.azure.com/ZulhardyR/_settings/users) > **Add
    users**: their school emails, access level **Basic**, project `gen-capstone`,
    group **Project Contributors**.
+
+2. **Pipelines > Environments > production > Approvals and checks > Approvals**:
+   add them, and set the minimum number of approvals to **1**. Any one of you can
+   then put changes on the live site.
 
 They do not need access to the Azure subscription.
 

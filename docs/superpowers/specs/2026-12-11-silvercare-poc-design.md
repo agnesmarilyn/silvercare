@@ -28,8 +28,8 @@ student credit.
 - Green prototype with some art from the AI image.
 - App Service, Flask and PostgreSQL; website first, database after.
 - Everything in East Asia, which overrides the repo default. Tags ignored for now.
-- Code only in Azure DevOps Repos, shared with two group members; the user is
-  the only deployment approver.
+- Code only in Azure DevOps Repos, shared with two group members. Any one of
+  the three can approve a pull request or a deployment.
 - `mockup`, `mockups` and `capstone requirements` stay on the user's PC.
 
 ## Approaches considered
@@ -125,7 +125,7 @@ of concept; a real service would use a lesser account.
 
 - **Pull request:** Python tests against PostgreSQL, Terraform format and
   validate, TFLint, Checkov. No access to Azure. Required before merging.
-- **Merge to `main`:** show the Terraform plan, wait for the user's approval,
+- **Merge to `main`:** show the Terraform plan, wait for a group member's approval,
   apply that exact plan, deploy the app, check the health page.
 - Azure DevOps signs in with workload identity federation, no stored password.
   It can change only this resource group and state storage, and has read-only
