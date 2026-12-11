@@ -81,10 +81,11 @@ Avoid:
 Default:
 
 ```text
-southeastasia
+eastasia
 ```
 
-Use another region only when explicitly requested.
+The Azure for Students subscription allows only certain regions, and blocks
+`southeastasia`. Use another region only when explicitly requested.
 
 ---
 

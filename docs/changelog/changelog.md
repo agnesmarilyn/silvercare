@@ -15,6 +15,7 @@
 - Demo buttons now say that nothing was sent, booked or set.
 - The home page is split into a template, a stylesheet, a script and one file of translations. It looks and works the same, apart from the fixes below.
 - A missing translation now fails the tests instead of being skipped silently.
+- The agent rules now use East Asia (`eastasia`) as the default Azure region, because the student subscription blocks `southeastasia`.
 
 ### Fixed
 
