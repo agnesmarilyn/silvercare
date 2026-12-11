@@ -21,6 +21,8 @@ resource "azurerm_service_plan" "main" {
   sku_name            = "F1"
 }
 
+# Automatic restart rules are more than this proof of concept needs.
+# tflint-ignore: azurerm_app_service_missing_auto_heal_setting
 resource "azurerm_linux_web_app" "main" {
   #checkov:skip=CKV_AZURE_13:The site is public; its own login arrives in stage 2
   #checkov:skip=CKV_AZURE_17:Visitors use ordinary browsers without client certificates
