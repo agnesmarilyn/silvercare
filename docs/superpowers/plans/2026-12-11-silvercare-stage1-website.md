@@ -16,7 +16,7 @@
 - Code is stored only in Azure DevOps Repos. The user is the only deployment approver.
 - The agent never runs `terraform apply`, Azure write commands, or a push to `main`. The user does.
 - No AI author or co-author on commits. No subscription ID, tenant ID, key or email in any file.
-- `mockup/`, `mockups/`, `capstone requirements/`, `AGENTS.md`, `docs/agent-rules/` stay out of Git, and existing mockups are never edited. No test may read them.
+- `mockup/`, `mockups/` and `capstone requirements/` stay out of Git, and existing mockups are never edited. No test may read them. `AGENTS.md` and `docs/agent-rules/` were added to Git later.
 - Changes are recorded in `docs/changelog/changelog.md`.
 - Names: resource group `rg-gen-capstone`, plan `asp-gen-capstone`, app `app-silvercare-<6 random characters>`, state container `tfstate`, plan container `tfplans`, service connection `sc-azure-gen-capstone`, environment `production`.
 

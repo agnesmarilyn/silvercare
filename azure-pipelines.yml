@@ -18,9 +18,13 @@ stages:
           - script: |
               set -e
               python -m pip install --quiet -r requirements-dev.txt
+              python -m ruff check .
+              node --check silvercare/static/site.js
               python -m pytest -q
-            displayName: Test the website
+            displayName: Check and test the website
             workingDirectory: app
+          - script: shellcheck -x -P scripts scripts/*.sh
+            displayName: Check the scripts
           - script: bash scripts/install-tools.sh terraform tflint
             displayName: Install Terraform and TFLint
           - script: |

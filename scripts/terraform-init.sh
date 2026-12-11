@@ -11,5 +11,5 @@ export ARM_OIDC_TOKEN="$idToken"
 ARM_SUBSCRIPTION_ID=$(az account show --query id --output tsv)
 export ARM_SUBSCRIPTION_ID
 
-cd "$(dirname "${BASH_SOURCE[0]}")/../infra"
+cd "$(dirname "${BASH_SOURCE[0]}")/../infra" || return 1
 terraform init -input=false -no-color -backend-config="storage_account_name=$TF_STATE_ACCOUNT"

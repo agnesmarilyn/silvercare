@@ -19,7 +19,7 @@
 - The agent never runs `terraform apply`, Azure write commands, or a push to `main`. The user does.
 - No AI author or co-author on commits. No subscription ID, tenant ID, key or email in any file.
 - Existing files under `mockups/` and `mockup/` are never edited.
-- Do not commit `AGENTS.md`, `docs/agent-rules/` or `mockups.zip` (homelab details, duplicate archive). List them in `.git/info/exclude`.
+- Do not commit `mockups.zip` (duplicate archive). List it in `.git/info/exclude`. `AGENTS.md` and `docs/agent-rules/` were added to Git later, without the homelab details.
 - Changes are recorded in `docs/changelog/changelog.md`.
 - Names: resource group `rg-gen-capstone`, app `swa-gen-capstone`, state container `tfstate`, plan container `tfplans`, service connection `sc-azure-gen-capstone`, environment `production`.
 
