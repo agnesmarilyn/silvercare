@@ -8,12 +8,18 @@
   --focus: #b64c2c;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-[hidden] { display: none !important; }
+[hidden] {
+  display: none !important;
+}
 
 /* rem follows html, so the text size buttons must change it too (22px base = normal size). */
-html { font-size: calc(var(--base) * 16 / 22); }
+html {
+  font-size: calc(var(--base) * 16 / 22);
+}
 
 body {
   margin: 0;
@@ -31,7 +37,10 @@ body.hc {
   --line: #555;
 }
 
-button { font: inherit; cursor: pointer; }
+button {
+  font: inherit;
+  cursor: pointer;
+}
 
 button:focus-visible,
 textarea:focus {
@@ -65,7 +74,11 @@ textarea:focus {
   letter-spacing: -.6px;
 }
 
-.art-logo { width: 46px; height: 43px; flex: none; }
+.art-logo {
+  width: 46px;
+  height: 43px;
+  flex: none;
+}
 
 .help {
   max-width: 100%;
@@ -115,7 +128,10 @@ html[lang^=ta] .today h1 {
   line-height: 1.2;
 }
 
-.today-list { display: grid; gap: 12px; }
+.today-list {
+  display: grid;
+  gap: 12px;
+}
 
 .today-event {
   display: flex;
@@ -128,12 +144,28 @@ html[lang^=ta] .today h1 {
   background: #fffefa;
 }
 
-.today-event h2 { margin: 8px 0 3px; font: 700 1.35rem Arial; }
-.today-event p { margin: 0; color: #354f44; font-size: 1rem; }
+.today-event h2 {
+  margin: 8px 0 3px;
+  font: 700 1.35rem Arial;
+}
 
-.art-pill { width: 84px; height: 70px; flex: none; }
+.today-event p {
+  margin: 0;
+  color: #354f44;
+  font-size: 1rem;
+}
 
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.art-pill {
+  width: 84px;
+  height: 70px;
+  flex: none;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
 
 .tile {
   min-height: 160px;
@@ -147,10 +179,25 @@ html[lang^=ta] .today h1 {
   text-align: center;
 }
 
-.tile:nth-child(1) { background: #e8f1e8; border-color: #d1dfd1; }
-.tile:nth-child(2) { background: #f5efdf; border-color: #e7dcc1; }
-.tile:nth-child(3) { background: #e9eff7; border-color: #d4deeb; }
-.tile:nth-child(4) { background: #f5eae5; border-color: #e8d6cd; }
+.tile:nth-child(1) {
+  background: #e8f1e8;
+  border-color: #d1dfd1;
+}
+
+.tile:nth-child(2) {
+  background: #f5efdf;
+  border-color: #e7dcc1;
+}
+
+.tile:nth-child(3) {
+  background: #e9eff7;
+  border-color: #d4deeb;
+}
+
+.tile:nth-child(4) {
+  background: #f5eae5;
+  border-color: #e8d6cd;
+}
 
 .tile:nth-child(5) {
   grid-column: 1/3;
@@ -160,8 +207,14 @@ html[lang^=ta] .today h1 {
   border-color: #ddd2e9;
 }
 
-.tile:hover { background: var(--pale); border-color: #9cb6a4; }
-.tile:active { transform: scale(.99); }
+.tile:hover {
+  background: var(--pale);
+  border-color: #9cb6a4;
+}
+
+.tile:active {
+  transform: scale(.99);
+}
 
 .language {
   align-self: center;
@@ -191,9 +244,15 @@ html[lang^=ta] .today h1 {
   font-weight: 800;
 }
 
-.title { margin: 8px 0 22px; font: 400 clamp(34px, 5vw, 52px)/1.1 Georgia, serif; }
+.title {
+  margin: 8px 0 22px;
+  font: 400 clamp(34px, 5vw, 52px)/1.1 Georgia, serif;
+}
 
-.list { display: grid; gap: 14px; }
+.list {
+  display: grid;
+  gap: 14px;
+}
 
 .item {
   padding: 20px;
@@ -202,8 +261,15 @@ html[lang^=ta] .today h1 {
   background: white;
 }
 
-.item h2 { margin: 0 0 7px; font: 700 1.05rem Arial; }
-.item p { margin: 5px 0; color: #455c53; }
+.item h2 {
+  margin: 0 0 7px;
+  font: 700 1.05rem Arial;
+}
+
+.item p {
+  margin: 5px 0;
+  color: #455c53;
+}
 
 .tag {
   display: inline-block;
@@ -214,10 +280,20 @@ html[lang^=ta] .today h1 {
   font-weight: 800;
 }
 
-.hint { margin: 0 0 15px; color: #52665d; }
-.emergency { margin-top: 18px; }
+.hint {
+  margin: 0 0 15px;
+  color: #52665d;
+}
 
-.phrasegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.emergency {
+  margin-top: 18px;
+}
+
+.phrasegrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
 
 .phrase {
   min-height: 76px;
@@ -230,7 +306,10 @@ html[lang^=ta] .today h1 {
   text-align: left;
 }
 
-.phrase[aria-pressed=true] { background: var(--pale); border-color: var(--green); }
+.phrase[aria-pressed=true] {
+  background: var(--pale);
+  border-color: var(--green);
+}
 
 textarea {
   display: block;
@@ -270,8 +349,13 @@ textarea {
   justify-content: center;
 }
 
-.panel[open] { display: flex; }
-.panel::backdrop { background: none; }
+.panel[open] {
+  display: flex;
+}
+
+.panel::backdrop {
+  background: none;
+}
 
 .sheet {
   width: min(100%, 650px);
@@ -291,7 +375,10 @@ textarea {
   gap: 12px;
 }
 
-.sheet h2 { margin: 0; font: 400 29px Georgia; }
+.sheet h2 {
+  margin: 0;
+  font: 400 29px Georgia;
+}
 
 .close {
   width: 48px;
@@ -303,7 +390,12 @@ textarea {
   font-weight: 800;
 }
 
-.langopts { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.langopts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
 
 .langopts button {
   min-height: 52px;
@@ -335,10 +427,15 @@ textarea {
   font-weight: 800;
 }
 
-.settings .contrast { padding: 8px 14px; }
+.settings .contrast {
+  padding: 8px 14px;
+}
 
 .langopts button[aria-pressed=true],
-.settings button[aria-pressed=true] { background: var(--green); color: white; }
+.settings button[aria-pressed=true] {
+  background: var(--green);
+  color: white;
+}
 
 /* Stays on the page while empty, so screen readers announce each new message. */
 .status {
@@ -355,21 +452,74 @@ textarea {
   color: white;
 }
 
-.status:empty { padding: 0; }
+.status:empty {
+  padding: 0;
+}
 
 @media (max-width: 600px) {
-  .app { padding: 17px 16px 25px; }
-  .brand { gap: 8px; font-size: 23px; }
-  .art-logo { width: 34px; height: 32px; }
-  .help { padding: 8px 13px; font-size: calc(var(--base) * .82); }
-  .home { margin-top: 24px; }
-  .today { min-height: 170px; margin-bottom: 16px; padding: 20px 18px; }
-  .art-garden { width: calc(100% + 36px); margin: -20px -18px 18px; }
-  .art-pill { width: 64px; height: 54px; }
-  .tiles { gap: 12px; }
-  .tile { min-height: 140px; padding: 12px 9px; border-radius: 18px; font-size: 1.2rem; }
-  .language { margin-top: 18px; }
-  .screen { margin-top: 18px; }
-  .phrasegrid { grid-template-columns: 1fr; }
-  .item { padding: 17px; }
+  .app {
+    padding: 17px 16px 25px;
+  }
+
+  .brand {
+    gap: 8px;
+    font-size: 23px;
+  }
+
+  .art-logo {
+    width: 34px;
+    height: 32px;
+  }
+
+  .help {
+    padding: 8px 13px;
+    font-size: calc(var(--base) * .82);
+  }
+
+  .home {
+    margin-top: 24px;
+  }
+
+  .today {
+    min-height: 170px;
+    margin-bottom: 16px;
+    padding: 20px 18px;
+  }
+
+  .art-garden {
+    width: calc(100% + 36px);
+    margin: -20px -18px 18px;
+  }
+
+  .art-pill {
+    width: 64px;
+    height: 54px;
+  }
+
+  .tiles {
+    gap: 12px;
+  }
+
+  .tile {
+    min-height: 140px;
+    padding: 12px 9px;
+    border-radius: 18px;
+    font-size: 1.2rem;
+  }
+
+  .language {
+    margin-top: 18px;
+  }
+
+  .screen {
+    margin-top: 18px;
+  }
+
+  .phrasegrid {
+    grid-template-columns: 1fr;
+  }
+
+  .item {
+    padding: 17px;
+  }
 }
