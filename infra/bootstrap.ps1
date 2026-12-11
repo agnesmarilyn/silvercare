@@ -28,10 +28,10 @@ foreach ($service in 'Microsoft.Web', 'Microsoft.Storage') {
     Invoke-Az provider register --namespace $service --wait | Out-Null
 }
 
-Write-Host 'Creating the resource group...'
+Write-Host 'Creating the resource group, or keeping the existing one...'
 Invoke-Az group create --name $group --location $location --output none
 
-Write-Host 'Creating private storage...'
+Write-Host 'Creating private storage, or keeping the existing one...'
 Invoke-Az storage account create --name $storage --resource-group $group --location $location `
     --sku Standard_LRS --kind StorageV2 --min-tls-version TLS1_2 --https-only true `
     --allow-blob-public-access false --allow-shared-key-access false --output none
