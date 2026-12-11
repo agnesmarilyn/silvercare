@@ -1,6 +1,9 @@
 {%- set text = translations.en -%}
 {% macro label(tag, key, class="") -%}
-<{{ tag }}{% if class %} class="{{ class }}"{% endif %} data-i="{{ key }}">{{ text[key] }}</{{ tag }}>
+<{{ tag }}
+  {%- if class %} class="{{ class }}"{% endif %} data-i="{{ key }}">
+  {{- text[key] -}}
+</{{ tag }}>
 {%- endmacro -%}
 {% macro back() -%}
 <button class="back" data-open="home">← {{ label("span", "home") }}</button>
@@ -57,9 +60,17 @@
       </section>
       <div class="tiles">
         <button class="tile" data-open="plans" data-i="plans">{{ text.plans }}</button>
-        <button class="tile" data-open="activities" data-i="activities">{{ text.activities }}</button>
+        <button
+          class="tile"
+          data-open="activities"
+          data-i="activities"
+        >{{ text.activities }}</button>
         <button class="tile" data-open="people" data-i="people">{{ text.people }}</button>
-        <button class="tile" data-open="medication" data-i="medicationTab">{{ text.medicationTab }}</button>
+        <button
+          class="tile"
+          data-open="medication"
+          data-i="medicationTab"
+        >{{ text.medicationTab }}</button>
         <button class="tile" data-open="help" data-i="help">{{ text.help }}</button>
       </div>
       <button class="language" id="openLang" data-i="language">{{ text.language }}</button>
@@ -93,7 +104,12 @@
         {{ label("h2", "medicationTime") }}
         {{ label("p", "medicalNote", "hint") }}
         <div>
-          <button class="send" data-notice="demoSeen" data-i="seen">{{ text.seen }}</button><button class="language" data-notice="demoReminder" data-i="later">{{ text.later }}</button>
+          <button class="send" data-notice="demoSeen" data-i="seen">{{ text.seen }}</button>
+          <button
+            class="language"
+            data-notice="demoReminder"
+            data-i="later"
+          >{{ text.later }}</button>
         </div>
       </article>
     </section>
@@ -126,7 +142,11 @@
         <h2>Lina Tan</h2>
         {{ label("p", "daughter") }}
         {{ label("p", "consent", "hint") }}
-        <button class="send" data-notice="demoAccess" data-i="accessSettings">{{ text.accessSettings }}</button>
+        <button
+          class="send"
+          data-notice="demoAccess"
+          data-i="accessSettings"
+        >{{ text.accessSettings }}</button>
       </article>
     </section>
 
@@ -140,7 +160,11 @@
         <button class="phrase" aria-pressed="false" data-i="homeHelp">{{ text.homeHelp }}</button>
         <button class="phrase" aria-pressed="false" data-i="text">{{ text.text }}</button>
       </div>
-      <textarea id="message" data-placeholder="placeholder" placeholder="{{ text.placeholder }}"></textarea>
+      <textarea
+        id="message"
+        data-placeholder="placeholder"
+        placeholder="{{ text.placeholder }}"
+      ></textarea>
       <button class="send" id="send" data-i="send">{{ text.send }}</button>
       {{ label("p", "emergency", "hint emergency") }}
     </section>
@@ -167,7 +191,12 @@
     </div>
     <div class="settings">
       {{ label("span", "display") }}
-      <button class="contrast" id="contrast" aria-pressed="false" data-i="highContrast">{{ text.highContrast }}</button>
+      <button
+        class="contrast"
+        id="contrast"
+        aria-pressed="false"
+        data-i="highContrast"
+      >{{ text.highContrast }}</button>
     </div>
   </div>
 </dialog>

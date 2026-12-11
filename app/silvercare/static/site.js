@@ -81,5 +81,7 @@ onClick("#openLang", () => languagePanel.showModal());
 onClick("#closeLang", () => languagePanel.close());
 languagePanel.addEventListener("click", (event) => {
   // The panel fills the screen, so a click on it and not the sheet is outside.
-  if (event.target === languagePanel) languagePanel.close();
+  if (event.target === languagePanel) {
+    languagePanel.close();
+  }
 });
