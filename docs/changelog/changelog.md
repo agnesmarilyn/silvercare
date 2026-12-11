@@ -22,9 +22,9 @@
   - Behavior: a failed check fails the pipeline.
   - Constraints: JavaScript is checked for syntax errors only.
 - README for the project.
-  - Purpose: help group members understand, run and change the project.
-  - Behavior: covers progress, running and testing it, making changes, and where things are.
-  - Constraints: the progress table must be updated by hand.
+  - Purpose: help group members work on the project with their own AI.
+  - Behavior: covers getting a copy, connecting an AI, publishing work, and undoing it.
+  - Constraints: needs an AI app that can open a folder; an ordinary web chat cannot.
 - Saved Terraform plans are deleted after 30 days.
   - Purpose: plans can hold sensitive values, so they should not be kept forever.
   - Behavior: Azure deletes them automatically, including earlier versions.
