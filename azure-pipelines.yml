@@ -1,0 +1,95 @@
+# Pull requests run only "Checks". A merge to main also plans and, once
+# approved, deploys. See docs/setup-azure-devops.md.
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Checks
+    jobs:
+      - job: Checks
+        steps:
+          - task: UsePythonVersion@0
+            displayName: Use Python 3.13
+            inputs:
+              versionSpec: "3.13"
+          - script: |
+              set -e
+              python -m pip install --quiet -r requirements-dev.txt
+              python -m pytest -q
+            displayName: Test the website
+            workingDirectory: app
+          - script: bash scripts/install-tools.sh terraform tflint
+            displayName: Install Terraform and TFLint
+          - script: |
+              set -e
+              terraform fmt -check
+              terraform init -backend=false -input=false -no-color
+              terraform validate -no-color
+              tflint --no-color
+            displayName: Check the Azure code
+            workingDirectory: infra
+          - task: UsePythonVersion@0
+            displayName: Use Python 3.12 for Checkov
+            inputs:
+              versionSpec: "3.12"
+          - script: |
+              set -e
+              python -m pip install --quiet checkov==3.4.14
+              checkov -d infra --compact --quiet
+            displayName: Security check
+
+  - stage: Plan
+    displayName: Show planned changes
+    dependsOn: Checks
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - job: Plan
+        steps:
+          - script: bash scripts/install-tools.sh terraform
+            displayName: Install Terraform
+          - task: AzureCLI@2
+            displayName: Plan
+            inputs:
+              azureSubscription: sc-azure-gen-capstone
+              scriptType: bash
+              scriptLocation: scriptPath
+              scriptPath: scripts/plan.sh
+              addSpnToEnvironment: true
+
+  - stage: Deploy
+    dependsOn: Plan
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - deployment: Deploy
+        environment: production # Waits here for approval.
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - script: bash scripts/install-tools.sh terraform
+                  displayName: Install Terraform
+                - task: AzureCLI@2
+                  displayName: Apply the approved plan
+                  inputs:
+                    azureSubscription: sc-azure-gen-capstone
+                    scriptType: bash
+                    scriptLocation: scriptPath
+                    scriptPath: scripts/apply.sh
+                    addSpnToEnvironment: true
+                - script: zip -qr "$(Agent.TempDirectory)/site.zip" silvercare requirements.txt
+                  displayName: Package the website
+                  workingDirectory: app
+                - task: AzureWebApp@1
+                  displayName: Publish the website
+                  inputs:
+                    azureSubscription: sc-azure-gen-capstone
+                    appType: webAppLinux
+                    appName: $(appName)
+                    package: $(Agent.TempDirectory)/site.zip
+                    deploymentMethod: zipDeploy
+                - script: bash scripts/check-site.sh "$(siteUrl)"
+                  displayName: Check the live site
