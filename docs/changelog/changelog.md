@@ -5,8 +5,17 @@
 ### Added
 
 - SilverCare website (Flask) with the green design, new artwork and a friendly "page not found" page.
+  - Purpose: give seniors one simple page for activities, reminders and help.
+  - Behavior: large buttons, adjustable text size, high contrast, and English, Chinese or Tamil.
+  - Constraints: a demo with sample content; nothing is saved or sent, and it is not an emergency service.
 - Terraform for free Azure App Service hosting in East Asia, with a one-time setup script.
+  - Purpose: create the hosting the same way every time, at no cost.
+  - Behavior: the owner runs the setup script once; the pipeline manages everything after that.
+  - Constraints: the free plan sleeps when idle and runs one copy of the site.
 - Azure DevOps pipeline: checks on pull requests, and an approved deployment from `main`.
+  - Purpose: stop untested or unapproved changes reaching the live site.
+  - Behavior: `main` is planned first, then deployed once approved, using that exact plan.
+  - Constraints: only `main` can reach Azure, and no password is stored.
 - Setup guide for Azure and Azure DevOps.
 - Agent instructions (`AGENTS.md`) and the shared rules in `docs/agent-rules/`.
 
@@ -16,6 +25,7 @@
 - The home page is split into a template, a stylesheet, a script and one file of translations. It looks and works the same, apart from the fixes below.
 - A missing translation now fails the tests instead of being skipped silently.
 - The agent rules now use East Asia (`eastasia`) as the default Azure region, because the student subscription blocks `southeastasia`.
+- The agent rules now record that resource tags are waived for now.
 
 ### Fixed
 

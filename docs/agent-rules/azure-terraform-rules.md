@@ -105,6 +105,8 @@ Date format:
 YYYY-MM-DD
 ```
 
+For this student project the owner has waived tags for now.
+
 ---
 
 # Cost Controls

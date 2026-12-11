@@ -5,12 +5,14 @@
 - **Problem:** on the home page, most text stayed the same size.
 - **Cause:** most sizes are in `rem`, which follows the `html` element, but the buttons changed only the body.
 - **Fix:** the `html` size now follows the same setting.
+- **Regression risk:** low. A fixed size on `html` would break it again; a test checks this.
 
 ## 2026-12-11: text running off small phone screens
 
 - **Problem:** Tamil text was wider than a 360 px screen, and the language panel was taller than a 320 x 568 px screen, hiding its close button.
 - **Cause:** large headings could not wrap, and the panel had no maximum height.
 - **Fix:** long words now wrap, Tamil headings are smaller, and the panel scrolls.
+- **Regression risk:** medium. No automated test covers it, so check new text at 360 px in Tamil.
 
 ## 2026-12-11: demo buttons still claimed to have acted
 
@@ -32,3 +34,10 @@
 - **Cause:** the panel only looked like a dialog, and those buttons had no pressed state.
 - **Fix:** the panel is now a native dialog, and the buttons report whether they are pressed.
 - **Regression risk:** low. A pressed high contrast button now also turns green.
+
+## 2026-12-11: "Wed 16" was not translated
+
+- **Problem:** the date label on My plans stayed in English in Chinese and Tamil.
+- **Cause:** the label was not linked to a translation.
+- **Fix:** it now uses the translations file.
+- **Regression risk:** low. New text must be linked the same way; tests cannot spot plain English text.
