@@ -23,7 +23,7 @@ Rules for gen-capstone project. Repo lives in https://dev.azure.com/ZulhardyR/ge
 
 ## Change Tracking
 
-All significant repository changes must be recorded in:
+All significant repository changes must be dated and recorded in:
 
 - `docs/changelog/changelog.md`
 - `docs/changelog/bugfixes.md`

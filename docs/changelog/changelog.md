@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+Newest date first.
+
+## 2026-12-11
 
 ### Added
 
@@ -41,6 +43,7 @@
 - The setup script now says that it keeps anything that already exists.
 - Website code and drawings squeezed onto single lines are now spread out, so they are easier to read and change.
 - Any one of the three group members can now approve pull requests and deployments. Before, only the owner could.
+- The agent rules now require every recorded change to be dated. Entries already here now have dates.
 
 ### Fixed
 
