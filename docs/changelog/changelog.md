@@ -36,3 +36,4 @@
 - "Wed 16" on My plans is now translated.
 - The language panel closes with Escape and keeps keyboard focus inside it.
 - Screen readers are told which phrase is selected and whether high contrast is on.
+- The check after a deployment now also tests the home page and shows why it failed.

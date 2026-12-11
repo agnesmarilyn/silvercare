@@ -41,3 +41,10 @@
 - **Cause:** the label was not linked to a translation.
 - **Fix:** it now uses the translations file.
 - **Regression risk:** low. New text must be linked the same way; tests cannot spot plain English text.
+
+## 2026-12-11: deployment check could pass with a broken home page
+
+- **Problem:** a deployment passed if the health page worked, even if the home page did not. Connection errors were hidden.
+- **Cause:** the check opened only `/health` and discarded error messages.
+- **Fix:** it now opens the home page too and shows errors.
+- **Regression risk:** low. It expects the word "SilverCare" on the home page.
