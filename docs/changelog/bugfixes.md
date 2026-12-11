@@ -11,3 +11,24 @@
 - **Problem:** Tamil text was wider than a 360 px screen, and the language panel was taller than a 320 x 568 px screen, hiding its close button.
 - **Cause:** large headings could not wrap, and the panel had no maximum height.
 - **Fix:** long words now wrap, Tamil headings are smaller, and the panel scrolls.
+
+## 2026-12-11: demo buttons still claimed to have acted
+
+- **Problem:** "Access settings" said the settings had opened, and "I have seen this reminder" said it was marked as seen. Neither happened.
+- **Cause:** an earlier change reworded the other demo messages but missed these two, and no test covered them.
+- **Fix:** both now say "Demo only". A test checks every demo button in all three languages.
+- **Regression risk:** low. The new Chinese and Tamil wording needs a fluent speaker's check.
+
+## 2026-12-11: messages disappeared early
+
+- **Problem:** pressing a second button soon after the first hid the second message too early.
+- **Cause:** the first message's timer kept running.
+- **Fix:** a new message now cancels the earlier timer.
+- **Regression risk:** low.
+
+## 2026-12-11: language panel and buttons did not work fully with keyboards and screen readers
+
+- **Problem:** Escape did not close the panel, Tab could reach the page behind it, and selected phrases and high contrast were not announced.
+- **Cause:** the panel only looked like a dialog, and those buttons had no pressed state.
+- **Fix:** the panel is now a native dialog, and the buttons report whether they are pressed.
+- **Regression risk:** low. A pressed high contrast button now also turns green.
