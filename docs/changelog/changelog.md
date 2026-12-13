@@ -6,6 +6,13 @@ Newest date first.
 
 ### Added
 
+- Draft design for an administrator scaling demo page
+  (`docs/planned/scaling-demo-design.md`) and a
+  diagram of the planned final infrastructure in `docs/planned/`.
+  - Purpose: let the group agree how to show autoscaling live in the
+    presentation, and where the site is heading.
+  - Behavior: documents only; the app and Azure are unchanged.
+  - Constraints: not yet approved by the group, and needs stage 2 first.
 - Infrastructure diagram and brief in `docs/infra-diagrams/` (editable draw.io
   file, PNG, why each service was chosen, and how to set up an AI to update
   them).
