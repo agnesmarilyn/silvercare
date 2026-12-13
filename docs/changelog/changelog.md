@@ -7,7 +7,8 @@ Newest date first.
 ### Added
 
 - Infrastructure diagram and brief in `docs/infra-diagrams/` (editable draw.io
-  file, PNG, and why each service was chosen).
+  file, PNG, why each service was chosen, and how to set up an AI to update
+  them).
   - Purpose: show the group how the site is hosted and deployed.
   - Behavior: shows what was live in Azure on this date, and marks the
     monitoring resources that are not in Terraform.
