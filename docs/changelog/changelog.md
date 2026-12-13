@@ -41,6 +41,7 @@ Newest date first.
 
 - The "Get help" message box now has an accessible name, so screen readers
   announce what it is for instead of just "edit text".
+- The infrastructure diagram is now readable when draw.io uses its dark theme.
 
 ## 2026-12-11
 
