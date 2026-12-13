@@ -6,6 +6,12 @@ Newest date first.
 
 ### Added
 
+- Infrastructure diagram and brief in `docs/infra-diagrams/` (editable draw.io
+  file, PNG, and why each service was chosen).
+  - Purpose: show the group how the site is hosted and deployed.
+  - Behavior: shows what was live in Azure on this date, and marks the
+    monitoring resources that are not in Terraform.
+  - Constraints: drawn by hand, so update it when the infrastructure changes.
 - Stronger safety headers on every page.
   - Purpose: stop other sites from putting SilverCare in a hidden frame, stop
     the page from leaking the address it came from, and make browsers always

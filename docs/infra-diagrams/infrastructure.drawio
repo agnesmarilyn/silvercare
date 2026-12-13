@@ -1,0 +1,150 @@
+<?xml version="1.0" ?>
+<mxfile host="Claude" agent="Claude Code" version="1.0">
+  <diagram id="infra" name="Current infrastructure">
+    <mxGraphModel dx="1500" dy="1100" grid="1" gridSize="10" page="1" pageWidth="1440" pageHeight="1090" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" value="Resources" parent="0"/>
+        <mxCell id="ext" value="External zone (untrusted): public internet" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#FFEBEE;strokeColor=#B85450;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;fontColor=#1f2937;dashed=1;dashPattern=8 4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="1360" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="devops" value="Azure DevOps (mgmt)" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#E3F2FD;strokeColor=#6C8EBF;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=12;fontStyle=1;fontColor=#1f2937;dashed=1;dashPattern=8 4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="270" width="390" height="740" as="geometry"/>
+        </mxCell>
+        <mxCell id="sub" value="Azure subscription: Azure for Students" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#fafafa;strokeColor=#64748b;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;fontColor=#1f2937;" vertex="1" parent="1">
+          <mxGeometry x="620" y="270" width="780" height="740" as="geometry"/>
+        </mxCell>
+        <mxCell id="rg" value="Resource group: rg-gen-capstone (East Asia)" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#ffffff;strokeColor=#0078D4;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;fontColor=#1f2937;dashed=1;dashPattern=8 4;" vertex="1" parent="1">
+          <mxGeometry x="640" y="310" width="740" height="680" as="geometry"/>
+        </mxCell>
+        <mxCell id="planbox" value="asp-gen-capstone (Linux, F1 Free)" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#f3f9fd;strokeColor=#0078D4;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=11;fontStyle=1;fontColor=#1f2937;dashed=1;dashPattern=8 4;" vertex="1" parent="1">
+          <mxGeometry x="700" y="350" width="420" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="visitors" value="&lt;b&gt;Visitors&lt;/b&gt;&lt;br&gt;seniors, any browser" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;image=img/lib/azure2/general/Browser.svg;" vertex="1" parent="1">
+          <mxGeometry x="918" y="135" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="members" value="&lt;b&gt;Group members&lt;/b&gt;" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;image=img/lib/azure2/identity/Users.svg;" vertex="1" parent="1">
+          <mxGeometry x="208" y="135" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="plan_icon" value="" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/app_services/App_Service_Plans.svg;" vertex="1" parent="1">
+          <mxGeometry x="715" y="455" width="40" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="web" value="&lt;b&gt;app-silvercare-6u6bnx&lt;/b&gt;&lt;br&gt;Python 3.13 (Flask)&lt;br&gt;HTTPS only, TLS 1.2+&lt;br&gt;system-assigned identity" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;image=img/lib/azure2/app_services/App_Services.svg;" vertex="1" parent="1">
+          <mxGeometry x="918" y="395" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="storage" value="&lt;b&gt;stgencapd764ad8c&lt;/b&gt;&lt;br&gt;tfstate and tfplans containers&lt;br&gt;shared keys and public blobs off&lt;br&gt;created by bootstrap.ps1" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/storage/Storage_Accounts.svg;" vertex="1" parent="1">
+          <mxGeometry x="918" y="650" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="L-delivery" value="Delivery pipeline" parent="0"/>
+        <mxCell id="repos" value="&lt;b&gt;Azure Repos&lt;/b&gt;&lt;br&gt;gen-capstone&lt;br&gt;main: pull requests only" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;image=img/lib/azure2/devops/Azure_DevOps.svg;" vertex="1" parent="L-delivery">
+          <mxGeometry x="208" y="315" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="pipe" value="Pipeline" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#ffffff;strokeColor=#94a3b8;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=11;fontStyle=1;fontColor=#1f2937;dashed=1;dashPattern=8 4;" vertex="1" parent="L-delivery">
+          <mxGeometry x="110" y="420" width="260" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="checks" value="&lt;b&gt;1. Checks&lt;/b&gt;&lt;br&gt;tests, lint, Terraform checks, Checkov" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;fontColor=#1f2937;shadow=1;" vertex="1" parent="L-delivery">
+          <mxGeometry x="145" y="450" width="190" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="plan" value="&lt;b&gt;2. Plan&lt;/b&gt;&lt;br&gt;main only" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;fontColor=#1f2937;shadow=1;" vertex="1" parent="L-delivery">
+          <mxGeometry x="145" y="560" width="190" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="deploy" value="&lt;b&gt;3. Deploy&lt;/b&gt;&lt;br&gt;waits for approval" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;fontColor=#1f2937;shadow=1;" vertex="1" parent="L-delivery">
+          <mxGeometry x="145" y="670" width="190" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-visit" value="HTTPS 443" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#666666;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="L-delivery" source="visitors" target="web">
+          <mxGeometry x="-0.5" relative="1" as="geometry">
+            <mxPoint x="36" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-push" value="git over HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#666666;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="L-delivery" source="members" target="repos">
+          <mxGeometry x="-0.35" relative="1" as="geometry">
+            <mxPoint x="46" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-trig" value="triggers" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#666666;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="L-delivery" source="repos" target="checks">
+          <mxGeometry x="-0.4" relative="1" as="geometry">
+            <mxPoint x="28" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-cp" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#666666;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="L-delivery" source="checks" target="plan">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-pd" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#666666;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="L-delivery" source="plan" target="deploy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-plan" value="state + saved plan" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#B85450;strokeWidth=1.5;endArrow=diamond;endFill=0;" edge="1" parent="L-delivery" source="plan" target="storage">
+          <mxGeometry x="-0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="593"/>
+              <mxPoint x="720" y="682"/>
+            </Array>
+            <mxPoint x="0" y="-10" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-zip" value="HTTPS: terraform apply,&lt;br&gt;zip deploy, /health check" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#666666;strokeWidth=2;endArrow=block;endFill=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="L-delivery" source="deploy" target="web">
+          <mxGeometry x="0.55" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="703"/>
+              <mxPoint x="540" y="427"/>
+            </Array>
+            <mxPoint x="0" y="-20" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="L-identity" value="Identity and access" parent="0"/>
+        <mxCell id="sc" value="&lt;b&gt;Service connection&lt;/b&gt;&lt;br&gt;sc-azure-gen-capstone" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/identity/Managed_Identities.svg;" vertex="1" parent="L-identity">
+          <mxGeometry x="208" y="850" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="appreg" value="&lt;b&gt;Entra app registration&lt;/b&gt;&lt;br&gt;pipeline identity&lt;br&gt;no stored password" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/identity/App_Registrations.svg;" vertex="1" parent="L-identity">
+          <mxGeometry x="493" y="850" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-ds" value="signs in with" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#7c3aed;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="L-identity" source="deploy" target="sc">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <mxPoint x="40" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-fed" value="OIDC token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#7c3aed;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="L-identity" source="sc" target="appreg">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-role" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#7c3aed;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.8412;entryDx=0;entryDy=0;" edge="1" parent="L-identity" source="appreg" target="rg">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="roles" value="&lt;b&gt;Roles held by the pipeline&lt;/b&gt;&lt;br&gt;Contributor: resource group&lt;br&gt;Storage Blob Data Contributor: storage&lt;br&gt;Reader: subscription" style="text;html=1;whiteSpace=wrap;fontSize=11;fontColor=#1f2937;align=left;verticalAlign=top;fillColor=#f5f3ff;strokeColor=#7c3aed;spacing=6;" vertex="1" parent="L-identity">
+          <mxGeometry x="660" y="855" width="230" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="L-monitor" value="Monitoring (not in Terraform)" parent="0"/>
+        <mxCell id="mon" value="Monitoring: NOT in Terraform" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#fffbeb;strokeColor=#d97706;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=12;fontStyle=1;fontColor=#1f2937;dashed=1;dashPattern=8 4;" vertex="1" parent="L-monitor">
+          <mxGeometry x="1130" y="350" width="230" height="530" as="geometry"/>
+        </mxCell>
+        <mxCell id="appi_label" value="&lt;b&gt;Application Insights&lt;/b&gt;&lt;br&gt;app-silvercare-6u6bnx" style="text;html=1;whiteSpace=wrap;fontSize=11;fontColor=#1f2937;align=left;verticalAlign=top;align=center;" vertex="1" parent="L-monitor">
+          <mxGeometry x="1140" y="390" width="210" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="appi" value="" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/devops/Application_Insights.svg;" vertex="1" parent="L-monitor">
+          <mxGeometry x="1213" y="435" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="law" value="&lt;b&gt;Log Analytics&lt;/b&gt;&lt;br&gt;law-silvercare" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/analytics/Log_Analytics_Workspaces.svg;" vertex="1" parent="L-monitor">
+          <mxGeometry x="1213" y="580" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="ag" value="&lt;b&gt;Action group&lt;/b&gt;&lt;br&gt;Application Insights&lt;br&gt;Smart Detection" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/management_governance/Alerts.svg;" vertex="1" parent="L-monitor">
+          <mxGeometry x="1213" y="705" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-ai" value="logs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#999999;strokeWidth=1.5;dashed=1;dashPattern=4 4;endArrow=open;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="L-monitor" source="appi" target="law">
+          <mxGeometry x="0" relative="1" as="geometry">
+            <mxPoint x="22" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" value="The web app has no Application Insights connection setting, so no app telemetry is configured." style="text;html=1;whiteSpace=wrap;fontSize=10;fontColor=#1f2937;align=left;verticalAlign=top;fontColor=#92400e;" vertex="1" parent="L-monitor">
+          <mxGeometry x="1140" y="815" width="215" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="title" value="&lt;b&gt;SilverCare: current Azure infrastructure&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;fontSize=20;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="640" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="gen-capstone, main at f3470d3, checked against live Azure on 2026-12-13" style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="52" width="640" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color='#666666'&gt;&lt;b&gt;&amp;#9473;&amp;#9654;&lt;/b&gt; request / deploy&lt;/font&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color='#B85450'&gt;&lt;b&gt;&amp;#9472;&amp;#9671;&lt;/b&gt; stored data&lt;/font&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color='#7c3aed'&gt;&lt;b&gt;- - &amp;#9654;&lt;/b&gt; sign-in and permissions&lt;/font&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color='#999999'&gt;&lt;b&gt;- - &amp;gt;&lt;/b&gt; monitoring&lt;/font&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color='#d97706'&gt;&lt;b&gt;orange box&lt;/b&gt;: in Azure, not in code&lt;/font&gt;" style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;fillColor=#ffffff;strokeColor=#d1d5db;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1030" width="900" height="34" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
