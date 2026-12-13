@@ -2,6 +2,19 @@
 
 Newest date first.
 
+## 2026-12-13
+
+### Added
+
+- Stronger safety headers on every page.
+  - Purpose: stop other sites from putting SilverCare in a hidden frame, stop
+    the page from leaking the address it came from, and make browsers always
+    use HTTPS.
+  - Behavior: every answer now carries `X-Frame-Options`, `Referrer-Policy`
+    and `Strict-Transport-Security`, next to the existing `nosniff` header.
+  - Constraints: browsers ignore the HTTPS rule on a local, plain-HTTP copy,
+    so testing on your own computer still works.
+
 ## 2026-12-11
 
 ### Added

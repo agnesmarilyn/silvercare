@@ -62,8 +62,15 @@ def test_health(client):
     assert response.get_json() == {"status": "ok"}
 
 
-def test_security_header(client):
-    assert client.get("/").headers["X-Content-Type-Options"] == "nosniff"
+def test_security_headers(client):
+    response = client.get("/")
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert response.headers["Referrer-Policy"] == "no-referrer"
+    assert (
+        response.headers["Strict-Transport-Security"]
+        == "max-age=31536000; includeSubDomains"
+    )
 
 
 @pytest.mark.parametrize(
