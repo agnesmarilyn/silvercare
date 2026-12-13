@@ -106,6 +106,12 @@ def test_every_label_can_be_translated(page, translations):
     assert labels <= translations["en"].keys()
 
 
+def test_help_message_has_accessible_name(page):
+    textarea = re.search(r"<textarea[^>]*>", page)
+    assert textarea is not None
+    assert 'aria-label="' in textarea.group(0)
+
+
 @pytest.mark.parametrize("name", ["site.css", "site.js"])
 def test_page_files_load(client, page, name):
     assert f"/static/{name}" in page

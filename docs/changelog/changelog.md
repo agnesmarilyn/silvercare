@@ -30,6 +30,11 @@ Newest date first.
   - Constraints: only the main screens; the language panel already manages
     its own focus.
 
+### Fixed
+
+- The "Get help" message box now has an accessible name, so screen readers
+  announce what it is for instead of just "edit text".
+
 ## 2026-12-11
 
 ### Added

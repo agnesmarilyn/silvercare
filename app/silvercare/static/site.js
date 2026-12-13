@@ -57,6 +57,7 @@ function setLanguage(newLanguage) {
     element.textContent = words[element.dataset.i];
   });
   message.placeholder = words[message.dataset.placeholder];
+  message.setAttribute("aria-label", words[message.dataset.placeholder]);
   document.querySelectorAll("[data-lang]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.lang === language));
   });
