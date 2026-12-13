@@ -48,6 +48,11 @@ textarea:focus {
   outline-offset: 3px;
 }
 
+/* A screen's title is focused when the screen opens, but it is not a tab stop. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* Page frame */
 .app {
   max-width: 1250px;

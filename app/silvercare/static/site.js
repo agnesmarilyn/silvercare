@@ -67,6 +67,15 @@ function showScreen(name) {
   document.querySelectorAll("main > section").forEach((section) => {
     section.hidden = section.id !== `screen-${name}`;
   });
+  const screen = document.getElementById(`screen-${name}`);
+  if (screen) {
+    const heading = screen.querySelector("h1");
+    if (heading) {
+      // Titles are not tab stops, but moving focus here helps screen readers.
+      heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    }
+  }
   window.scrollTo(0, 0);
 }
 

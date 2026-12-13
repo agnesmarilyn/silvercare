@@ -22,6 +22,13 @@ Newest date first.
     again on the next visit.
   - Constraints: saved only on the visitor's device; nothing is sent to the
     server. If the browser blocks saving, the page still works as before.
+- Opening a screen now moves the keyboard focus to that screen's title.
+  - Purpose: screen-reader and keyboard users land at the start of the new
+    screen instead of losing their place.
+  - Behavior: the title receives focus but stays out of the Tab order, and
+    the page remains at the top.
+  - Constraints: only the main screens; the language panel already manages
+    its own focus.
 
 ## 2026-12-11
 
