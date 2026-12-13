@@ -14,6 +14,14 @@ Newest date first.
     and `Strict-Transport-Security`, next to the existing `nosniff` header.
   - Constraints: browsers ignore the HTTPS rule on a local, plain-HTTP copy,
     so testing on your own computer still works.
+- The website now remembers the chosen language, text size and high contrast
+  setting between visits.
+  - Purpose: seniors keep their chosen look and language instead of resetting
+    them every time the page loads.
+  - Behavior: the choices are saved in the visitor's own browser and applied
+    again on the next visit.
+  - Constraints: saved only on the visitor's device; nothing is sent to the
+    server. If the browser blocks saving, the page still works as before.
 
 ## 2026-12-11
 

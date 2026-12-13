@@ -3,6 +3,11 @@ const PAGE_LANGUAGES = { en: "en-SG", zh: "zh-SG", ta: "ta-SG" };
 const MIN_TEXT_SIZE = 18;
 const MAX_TEXT_SIZE = 30;
 const NOTICE_MS = 6000;
+const STORAGE = {
+  language: "silvercare-language",
+  textSize: "silvercare-text-size",
+  contrast: "silvercare-high-contrast",
+};
 
 const languagePanel = document.getElementById("panel");
 const notice = document.getElementById("status");
@@ -28,6 +33,22 @@ function showNotice(key) {
   }, NOTICE_MS);
 }
 
+function loadPreference(name) {
+  try {
+    return window.localStorage.getItem(name);
+  } catch {
+    return null;
+  }
+}
+
+function savePreference(name, value) {
+  try {
+    window.localStorage.setItem(name, value);
+  } catch {
+    // The browser may block saving; the page still works, it just forgets.
+  }
+}
+
 function setLanguage(newLanguage) {
   language = newLanguage;
   const words = translations[language];
@@ -39,6 +60,7 @@ function setLanguage(newLanguage) {
   document.querySelectorAll("[data-lang]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.lang === language));
   });
+  savePreference(STORAGE.language, language);
 }
 
 function showScreen(name) {
@@ -51,6 +73,7 @@ function showScreen(name) {
 function changeTextSize(change) {
   textSize = Math.min(MAX_TEXT_SIZE, Math.max(MIN_TEXT_SIZE, textSize + change));
   document.documentElement.style.setProperty("--base", `${textSize}px`);
+  savePreference(STORAGE.textSize, String(textSize));
 }
 
 function selectPhrase(selected) {
@@ -67,6 +90,7 @@ function sendRequest() {
 function toggleContrast() {
   const isOn = document.body.classList.toggle("hc");
   contrastButton.setAttribute("aria-pressed", String(isOn));
+  savePreference(STORAGE.contrast, String(isOn));
 }
 
 onClick("[data-open]", (button) => showScreen(button.dataset.open));
@@ -85,3 +109,23 @@ languagePanel.addEventListener("click", (event) => {
     languagePanel.close();
   }
 });
+
+const savedLanguage = loadPreference(STORAGE.language);
+if (savedLanguage && translations[savedLanguage]) {
+  setLanguage(savedLanguage);
+}
+
+const savedTextSize = Number(loadPreference(STORAGE.textSize));
+if (
+  Number.isInteger(savedTextSize) &&
+  savedTextSize >= MIN_TEXT_SIZE &&
+  savedTextSize <= MAX_TEXT_SIZE
+) {
+  textSize = savedTextSize;
+  document.documentElement.style.setProperty("--base", `${textSize}px`);
+}
+
+if (loadPreference(STORAGE.contrast) === "true") {
+  document.body.classList.add("hc");
+  contrastButton.setAttribute("aria-pressed", "true");
+}
