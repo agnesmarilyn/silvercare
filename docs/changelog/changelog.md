@@ -2,6 +2,39 @@
 
 Newest date first.
 
+## 2026-12-13
+
+### Added
+
+- Stronger safety headers on every page.
+  - Purpose: stop other sites from putting SilverCare in a hidden frame, stop
+    the page from leaking the address it came from, and make browsers always
+    use HTTPS.
+  - Behavior: every answer now carries `X-Frame-Options`, `Referrer-Policy`
+    and `Strict-Transport-Security`, next to the existing `nosniff` header.
+  - Constraints: browsers ignore the HTTPS rule on a local, plain-HTTP copy,
+    so testing on your own computer still works.
+- The website now remembers the chosen language, text size and high contrast
+  setting between visits.
+  - Purpose: seniors keep their chosen look and language instead of resetting
+    them every time the page loads.
+  - Behavior: the choices are saved in the visitor's own browser and applied
+    again on the next visit.
+  - Constraints: saved only on the visitor's device; nothing is sent to the
+    server. If the browser blocks saving, the page still works as before.
+- Opening a screen now moves the keyboard focus to that screen's title.
+  - Purpose: screen-reader and keyboard users land at the start of the new
+    screen instead of losing their place.
+  - Behavior: the title receives focus but stays out of the Tab order, and
+    the page remains at the top.
+  - Constraints: only the main screens; the language panel already manages
+    its own focus.
+
+### Fixed
+
+- The "Get help" message box now has an accessible name, so screen readers
+  announce what it is for instead of just "edit text".
+
 ## 2026-12-11
 
 ### Added
