@@ -1,5 +1,12 @@
 # Bug fixes
 
+## 2026-12-13: diagram unreadable in draw.io's dark theme
+
+- **Problem:** the title and some labels turned pale on a white page, and the zones turned dark.
+- **Cause:** draw.io changes a diagram's colours to suit a dark theme, and on some setups the page stays white.
+- **Fix:** the file now sets a white page and turns colour adapting off (`adaptiveColors="none"`).
+- **Regression risk:** medium. A newly drawn or rebuilt file would lose the setting, so check it in dark mode.
+
 ## 2026-12-11: text size buttons had little effect
 
 - **Problem:** on the home page, most text stayed the same size.
