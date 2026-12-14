@@ -28,6 +28,9 @@ Newest date first.
 
 ### Changed
 
+- Rewrote `docs/AI-skills/install.md`. It now starts with a table of the skills
+  and links the MCP Market pages for the security check and the architecture
+  diagram skill. The install commands are the same.
 - The planned infrastructure diagram in `docs/planned/` now shows scaling out
   only. The scale-up labels and the Azure DevOps box are gone, and an Azure
   box surrounds the resource group.
