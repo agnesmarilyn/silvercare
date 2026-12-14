@@ -121,7 +121,7 @@ languagePanel.addEventListener("click", (event) => {
 });
 
 const savedLanguage = loadPreference(STORAGE.language);
-if (savedLanguage && translations[savedLanguage]) {
+if (savedLanguage && Object.hasOwn(translations, savedLanguage)) {
   setLanguage(savedLanguage);
 }
 

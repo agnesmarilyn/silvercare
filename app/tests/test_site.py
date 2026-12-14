@@ -73,6 +73,18 @@ def test_security_headers(client):
     )
 
 
+@pytest.mark.parametrize("path", ["/", "/nope"])
+def test_pages_only_load_their_own_files(client, path):
+    response = client.get(path)
+    assert response.headers["Content-Security-Policy"] == (
+        "default-src 'self'; object-src 'none'; base-uri 'none'; "
+        "form-action 'self'; frame-ancestors 'none'"
+    )
+    # The rule above blocks styles and scripts written into the page.
+    page = response.get_data(as_text=True)
+    assert not re.search(r"<style|\sstyle=|\son\w+=", page)
+
+
 @pytest.mark.parametrize(
     "claim",
     [
