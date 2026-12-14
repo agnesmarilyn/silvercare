@@ -4,6 +4,12 @@ Newest date first.
 
 ## 2026-12-14
 
+### Removed
+
+- The Application Insights resource, Log Analytics workspace and action group
+  that were created outside Terraform, deleted in the Azure portal. The diagram
+  and brief now say no monitoring is provisioned.
+
 ### Changed
 
 - The planned infrastructure diagram in `docs/planned/` now shows scaling out
