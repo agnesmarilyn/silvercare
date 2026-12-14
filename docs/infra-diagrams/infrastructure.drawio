@@ -120,13 +120,13 @@
         <mxCell id="title" value="&lt;b&gt;SilverCare: current Azure infrastructure&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;fontSize=20;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
           <mxGeometry x="20" y="16" width="640" height="30" as="geometry"/>
         </mxCell>
-        <mxCell id="subtitle" value="gen-capstone, main at f3470d3, checked against live Azure on 2026-12-13" style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="gen-capstone, main at f3470d3, resources rechecked in Azure on 2026-12-14" style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
           <mxGeometry x="20" y="46" width="640" height="20" as="geometry"/>
         </mxCell>
         <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color='#666666'&gt;&lt;b&gt;&amp;#9473;&amp;#9654;&lt;/b&gt; request / deploy&lt;/font&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color='#B85450'&gt;&lt;b&gt;&amp;#9472;&amp;#9671;&lt;/b&gt; stored data&lt;/font&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color='#7c3aed'&gt;&lt;b&gt;- - &amp;#9654;&lt;/b&gt; sign-in and permissions&lt;/font&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;" style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;fillColor=#ffffff;strokeColor=#d1d5db;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="20" y="756" width="920" height="34" as="geometry"/>
         </mxCell>
-        <mxCell id="nomon" value="&lt;b&gt;Monitoring:&lt;/b&gt; none is provisioned by Terraform, and the website sends no telemetry." style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;fillColor=#fffbeb;strokeColor=#d97706;spacing=8;fontColor=#92400e;" vertex="1" parent="1">
+        <mxCell id="nomon" value="&lt;b&gt;Monitoring:&lt;/b&gt; none is provisioned. Application Insights is planned for stage 3." style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;fillColor=#fffbeb;strokeColor=#d97706;spacing=8;fontColor=#92400e;" vertex="1" parent="1">
           <mxGeometry x="20" y="800" width="920" height="32" as="geometry"/>
         </mxCell>
       </root>

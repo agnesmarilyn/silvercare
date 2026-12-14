@@ -1,6 +1,7 @@
 # SilverCare infrastructure brief
 
 Current state on 2026-12-13, `main` at `f3470d3`, checked against live Azure.
+The resources in the resource group were rechecked on 2026-12-14.
 The reasons below come from the
 [approved design](../superpowers/specs/2026-12-11-silvercare-poc-design.md), the
 Terraform in `infra/` and the pipeline file.
@@ -41,19 +42,14 @@ three: the website only, with no login and no database yet.
 
 ## Monitoring
 
-No monitoring is provisioned by Terraform, so the diagram only says so in a note
-at the bottom. Application Insights, Log Analytics and an action group do exist
-in Azure:
+No monitoring is provisioned. The Application Insights resource, Log Analytics
+workspace and action group that had been created outside Terraform were deleted
+on 2026-12-14.
 
+- Turning monitoring on in the portal does not last: the next deployment removes
+  the setting from the web app, because Terraform manages the app's settings.
 - The design plans Application Insights with a daily limit, a health page and a
-  server-error alert, to show the site can be watched.
-- Log Analytics is where Application Insights keeps its data.
-- The "Smart Detection" action group is normally added by Azure itself together
-  with Application Insights.
-- The web app has no connection setting for Application Insights, so no app
-  telemetry is configured. No alert rules were found.
-
-The group still needs to decide whether to keep these and add them to Terraform.
+  server-error alert, created by Terraform in stage 3.
 
 ## Planned next, not built yet
 

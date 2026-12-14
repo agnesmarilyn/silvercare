@@ -64,5 +64,4 @@ what you could not check.
 - The skill lists an older set of Azure shapes (`mxgraph.azure`). The diagram
   uses the newer icons.
 - Without Azure access, your AI can only check the code. Ask the project owner to
-  confirm what is live, including the monitoring resources that are not in
-  Terraform.
+  confirm what is live, including anything created outside Terraform.
