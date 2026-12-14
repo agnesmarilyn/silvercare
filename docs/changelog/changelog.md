@@ -2,6 +2,19 @@
 
 Newest date first.
 
+## 2026-12-14
+
+### Changed
+
+- The planned infrastructure diagram in `docs/planned/` now shows scaling out
+  only. The scale-up labels and the Azure DevOps box are gone, and an Azure
+  box surrounds the resource group.
+- Both infrastructure diagrams are laid out more compactly, with solid box
+  outlines.
+- The current infrastructure diagram no longer draws the monitoring resources
+  that are outside Terraform. A note at the bottom says none is provisioned by
+  Terraform, and the brief still lists what exists in Azure.
+
 ## 2026-12-13
 
 ### Added

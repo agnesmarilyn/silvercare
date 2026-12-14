@@ -41,8 +41,9 @@ three: the website only, with no login and no database yet.
 
 ## Monitoring
 
-Application Insights, Log Analytics and an action group exist in Azure but not in
-Terraform.
+No monitoring is provisioned by Terraform, so the diagram only says so in a note
+at the bottom. Application Insights, Log Analytics and an action group do exist
+in Azure:
 
 - The design plans Application Insights with a daily limit, a health page and a
   server-error alert, to show the site can be watched.
