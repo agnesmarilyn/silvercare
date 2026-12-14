@@ -13,6 +13,8 @@ Newest date first.
     styles moved into `static/not_found.css`; pages look the same.
   - Constraints: styles and scripts written inside a page are blocked, so put
     new ones in `static/`.
+- `docs/AI-skills/install.md`, which tells group members what to install to use
+  the project's AI skills.
 
 ### Fixed
 
