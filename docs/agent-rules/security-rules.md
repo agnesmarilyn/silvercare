@@ -3,6 +3,7 @@
 ## Security Priorities
 
 Security takes precedence over convenience.
+Use /senior-security-engineer skill to check final code.
 
 Protect:
 
