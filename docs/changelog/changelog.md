@@ -4,6 +4,20 @@ Newest date first.
 
 ## 2026-12-14
 
+### Added
+
+- A Content-Security-Policy header on every answer from the website.
+  - Purpose: if unwanted code ever gets into a page, the browser refuses to run
+    it.
+  - Behavior: pages may only load this site's own files. The "page not found"
+    styles moved into `static/not_found.css`; pages look the same.
+  - Constraints: styles and scripts written inside a page are blocked, so put
+    new ones in `static/`.
+
+### Fixed
+
+- A damaged saved language setting no longer blanks every label.
+
 ### Removed
 
 - The Application Insights resource, Log Analytics workspace and action group

@@ -1,5 +1,13 @@
 # Bug fixes
 
+## 2026-12-14: a damaged saved language blanked every label
+
+- **Problem:** if the browser's saved language was a word such as `constructor`,
+  all translated text disappeared.
+- **Cause:** the check also accepted names that every JavaScript object has.
+- **Fix:** only the languages in the translations file are accepted.
+- **Regression risk:** low. No automated test runs the browser script.
+
 ## 2026-12-13: diagram unreadable in draw.io's dark theme
 
 - **Problem:** the title and some labels turned pale on a white page, and the zones turned dark.

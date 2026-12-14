@@ -30,6 +30,11 @@ def create_app() -> Flask:
 
     @app.after_request
     def add_security_headers(response):
+        # Only this site's own files may load, so injected code cannot run.
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; object-src 'none'; base-uri 'none'; "
+            "form-action 'self'; frame-ancestors 'none'"
+        )
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
