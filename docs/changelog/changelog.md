@@ -17,6 +17,10 @@ Newest date first.
   box surrounds the resource group.
 - Both infrastructure diagrams are laid out more compactly, with solid box
   outlines.
+- The subscription box in the current infrastructure diagram is now labelled
+  just "Azure".
+- Both infrastructure diagrams now name things the same way: matching titles,
+  zones and legend words, and resource type followed by its real name.
 - The current infrastructure diagram no longer draws the monitoring resources
   that are outside Terraform. A note at the bottom says none is provisioned by
   Terraform, and the brief still lists what exists in Azure.
