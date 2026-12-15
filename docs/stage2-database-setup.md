@@ -150,13 +150,30 @@ az provider register --namespace Microsoft.KeyVault --wait
 $key = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 64 | ForEach-Object { [char]$_ }); az keyvault secret set --vault-name <key_vault_name> --name session-key --value $key --query id -o tsv; Remove-Variable key
 ```
 
-3. Restart the website so it reads the key:
+3. Make Azure look the key up again. The first lookup happens during the apply,
+   before the key exists, and Azure remembers that failure; a restart does not
+   clear it. Save this into a file named `kvref.json` (replace `<key_vault_name>`):
 
-```powershell
-az webapp restart -g rg-gen-capstone -n <app_name>
+```json
+{
+  "SILVERCARE_SECRET_KEY": "@Microsoft.KeyVault(SecretUri=https://<key_vault_name>.vault.azure.net/secrets/session-key/)"
+}
 ```
 
-To rotate the key, repeat step 2 and step 3. Everyone is signed out when it
+   Then re-save the setting from the file. Do not type the value on the command
+   line: the parentheses break `az` on Windows.
+
+```powershell
+az webapp config appsettings set -g rg-gen-capstone -n <app_name> --settings "@kvref.json" -o none
+```
+
+4. Check it. The status should say `Resolved`:
+
+```powershell
+az rest --method get --uri "https://management.azure.com/subscriptions/<subscription_id>/resourceGroups/rg-gen-capstone/providers/Microsoft.Web/sites/<app_name>/config/configreferences/appsettings/SILVERCARE_SECRET_KEY?api-version=2023-12-01" --query "properties.status" -o tsv
+```
+
+To rotate the key, repeat steps 2 and 3. Everyone is signed out when it
 changes.
 
 ## Things to know

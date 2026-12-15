@@ -4,6 +4,15 @@ Newest date first.
 
 ## 2026-12-15
 
+### Changed
+
+- `docs/stage2-database-setup.md` section 5 (Key Vault) now has the step that
+  makes Azure look the session key up again, and a check that it resolved.
+  - Purpose: a restart alone does not clear Azure's remembered failure.
+  - Behavior: documents only; nothing in the site or Terraform changes.
+  - Constraints: use a file for the setting, because the parentheses in the
+    value break `az` on Windows.
+
 ### Added
 
 - Terraform for a Key Vault (`infra/keyvault.tf`) that holds the key signing the
