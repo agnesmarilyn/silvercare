@@ -4,6 +4,18 @@ Newest date first.
 
 ## 2026-12-15
 
+### Changed
+
+- `app/requirements.txt` now lists `mssql-python==1.19.0`, the SQL driver the
+  website needs to reach the database.
+  - Purpose: let the website open a database connection with its own identity.
+  - Behavior: the next deployment installs the driver. Nothing in the site calls
+    the database yet.
+  - Constraints: the driver already worked on App Service in the throwaway
+    test, but check the site still starts after the deployment.
+- `docs/stage2-database-setup.md` uses the firewall rule name `owner-laptop`
+  throughout, matching the commands the owner actually ran.
+
 ### Added
 
 - A section in `docs/stage2-database-setup.md` for adding the other group
