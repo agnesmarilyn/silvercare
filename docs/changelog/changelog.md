@@ -2,6 +2,20 @@
 
 Newest date first.
 
+## 2026-12-15
+
+### Added
+
+- The "page not found" screen now shows SilverCare's logo and name, and the
+  heading, explanation and "go home" link follow the same three languages as the
+  rest of the site.
+  - Purpose: a senior who types a wrong address still meets the familiar,
+    trilingual SilverCare page instead of an English-only one.
+  - Behavior: the page loads the same translation file, applies the visitor's
+    saved language from their own browser, and offers the three language buttons.
+  - Constraints: saved only on the visitor's device; the new Chinese and Tamil
+    wording needs a check by a fluent speaker, as before.
+
 ## 2026-12-14
 
 ### Added
