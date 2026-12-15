@@ -43,6 +43,20 @@ Newest date first.
 - Rewrote `docs/AI-skills/install.md`. It now starts with a table of the skills
   and links the MCP Market pages for the security check and the architecture
   diagram skill. The install commands are the same.
+- The caregiver screen now says Lina can view and book activities on behalf
+  of her parents, and appointments can be amended at any time.
+- The Home navigation tile now says "Medication Plan" in all three languages;
+  its styling, layout and route are unchanged.
+- The Home navigation tile and its screen are now labelled "My caregivers"
+  in all three languages; the existing route and tile layout are unchanged.
+- The Home medication reminder now opens the medication screen, shows a
+  translated afternoon time, and reflects the taken time from that screen.
+  Its pill art sits directly on the card, with an upcoming-medication badge
+  and a visible chevron.
+- The medication reminder card now uses a short, translated water prompt
+  instead of repeating the medical disclaimer already shown above it.
+- The medication reminder now has a translated "I took my medication" action,
+  a localized taken-time state with Undo, and clearer time and reminder controls.
 - The planned infrastructure diagram in `docs/planned/` now shows scaling out
   only. The scale-up labels and the Azure DevOps box are gone, and an Azure
   box surrounds the resource group.
@@ -85,18 +99,18 @@ Newest date first.
 - The website now remembers the chosen language, text size and high contrast
   setting between visits.
   - Purpose: seniors keep their chosen look and language instead of resetting
-    them every time the page loads.
+  them every time the page loads.
   - Behavior: the choices are saved in the visitor's own browser and applied
-    again on the next visit.
+  again on the next visit.
   - Constraints: saved only on the visitor's device; nothing is sent to the
-    server. If the browser blocks saving, the page still works as before.
+  server. If the browser blocks saving, the page still works as before.
 - Opening a screen now moves the keyboard focus to that screen's title.
   - Purpose: screen-reader and keyboard users land at the start of the new
-    screen instead of losing their place.
-  - Behavior: the title receives focus but stays out of the Tab order, and
-    the page remains at the top.
+  screen instead of losing their place.
+  - Behavior: the title receives focus but stays out of the Tab order, and the
+  page remains at the top.
   - Constraints: only the main screens; the language panel already manages
-    its own focus.
+  its own focus.
 
 ### Fixed
 

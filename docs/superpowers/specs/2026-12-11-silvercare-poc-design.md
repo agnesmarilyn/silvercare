@@ -81,7 +81,7 @@ The nine tiles, "Lily" and the medicine names are left out.
 - **Get help:** the existing phrases and text box create a care request. It keeps
   the 995 notice and says requests are not monitored for emergencies.
 - **Medication:** sample reminders, with the existing no-medical-advice wording.
-- **My people:** stays as a clearly labelled example.
+- **My caregivers:** stays as a clearly labelled example.
 - **Admin:** simple tables for activities, bookings and requests, English only.
 - **Sign in and register:** asks for a username, display name and password only,
   with a notice not to enter real personal details.

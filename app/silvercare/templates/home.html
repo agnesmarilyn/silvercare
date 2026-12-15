@@ -48,13 +48,32 @@
               {{ label("p", "gardenTime") }}
             </div>
           </article>
-          <article class="today-event">
-            <div>
-              {{ label("span", "reminderLabel", "tag") }}
-              {{ label("h2", "todayMedTitle") }}
-              {{ label("p", "todayMedTime") }}
+          <article
+            class="today-event today-medication"
+            id="homeMedicationCard"
+            role="button"
+            tabindex="0"
+            data-open="medication"
+            aria-labelledby="homeMedicationTitle homeMedicationSummary"
+          >
+            <div class="today-medication-copy">
+              {{ label("span", "upcomingMedication", "tag") }}
+              <h2 id="homeMedicationTitle" data-i="todayMedTitle">{{ text.todayMedTitle }}</h2>
+              <div id="homeMedicationSummary">
+                <p class="today-medication-schedule" id="homeMedicationSchedule">
+                  <span class="time-icon" aria-hidden="true">☀</span>
+                  <span data-i="todayMedTime">{{ text.todayMedTime }}</span>
+                </p>
+                <span class="tag home-medication-taken" id="homeMedicationTaken" hidden>
+                  <span aria-hidden="true">✓</span>
+                  <span id="homeMedicationTakenAt"></span>
+                </span>
+              </div>
             </div>
-            <img class="art-pill" alt="" src="{{ url_for('static', filename='art/pill.svg') }}">
+            <span class="art-pill-wrap" aria-hidden="true">
+              <img class="art-pill" alt="" src="{{ url_for('static', filename='art/pill.svg') }}">
+            </span>
+            <span class="home-medication-chevron" aria-hidden="true">›</span>
           </article>
         </div>
       </section>
@@ -65,7 +84,7 @@
           data-open="activities"
           data-i="activities"
         >{{ text.activities }}</button>
-        <button class="tile" data-open="people" data-i="people">{{ text.people }}</button>
+        <button class="tile" data-open="people" data-i="caregivers">{{ text.caregivers }}</button>
         <button
           class="tile"
           data-open="medication"
@@ -99,17 +118,34 @@
       {{ back() }}
       {{ label("h1", "medicationTitle", "title") }}
       {{ label("p", "medicationIntro", "hint") }}
-      <article class="item">
+      <article class="item medication-card" id="medicationCard">
         {{ label("span", "reminderLabel", "tag") }}
-        {{ label("h2", "medicationTime") }}
-        {{ label("p", "medicalNote", "hint") }}
-        <div>
-          <button class="send" data-notice="demoSeen" data-i="seen">{{ text.seen }}</button>
+        <div class="medication-time">
+          <span class="time-icon" aria-hidden="true">☀</span>
+          {{ label("h2", "medicationTime") }}
+        </div>
+        {{ label("p", "medicationPrompt", "hint") }}
+        <div class="medication-actions" id="medicationActions">
+          <button class="send medication-take" data-medication-action="taken">
+            <span aria-hidden="true">✓</span>
+            <span data-i="takeMedication">{{ text.takeMedication }}</span>
+          </button>
           <button
-            class="language"
+            class="remind-later"
             data-notice="demoReminder"
-            data-i="later"
-          >{{ text.later }}</button>
+          >
+            <span class="clock-icon" aria-hidden="true"></span>
+            <span data-i="later">{{ text.later }}</span>
+          </button>
+        </div>
+        <div class="taken-state" id="takenState" hidden>
+          <div class="taken-badges" role="status" aria-live="polite">
+            {{ label("span", "taken", "tag taken-label") }}
+            <span class="tag taken-time" id="takenAt"></span>
+          </div>
+          <button class="undo" data-medication-action="undo">
+            <span data-i="undo">{{ text.undo }}</span>
+          </button>
         </div>
       </article>
     </section>
@@ -137,7 +173,7 @@
 
     <section class="screen" id="screen-people" hidden>
       {{ back() }}
-      {{ label("h1", "people", "title") }}
+      {{ label("h1", "caregivers", "title") }}
       <article class="item">
         <h2>Lina Tan</h2>
         {{ label("p", "daughter") }}

@@ -30,6 +30,35 @@ def test_home_page(client, page):
     assert "SilverCare" in page
 
 
+def test_caregivers_tile_keeps_existing_route(page, translations):
+    tile = re.search(r'<button class="tile" data-open="people"[^>]*>.*?</button>', page)
+    assert tile is not None
+    assert 'data-i="caregivers"' in tile.group(0)
+    assert translations["en"]["caregivers"] == "My caregivers"
+    assert 'id="screen-people"' in page
+    assert 'data-i="caregivers"' in page
+
+
+def test_caregiver_permissions_are_translated(page, translations):
+    assert 'data-i="consent"' in page
+    assert translations["en"]["consent"] == (
+        "Lina can see and book the activities on the behalf of her parents. "
+        "Appointment can be amended at any time."
+    )
+    assert all(words["consent"] for words in translations.values())
+
+
+def test_medication_plan_tile_keeps_existing_route(page, translations):
+    tile = re.search(
+        r'<button[^>]*class="tile"[^>]*data-open="medication"[^>]*>.*?</button>',
+        page,
+    )
+    assert tile is not None
+    assert 'data-i="medicationTab"' in tile.group(0)
+    assert translations["en"]["medicationTab"] == "Medication Plan"
+    assert all(words["medicationTab"] for words in translations.values())
+
+
 @pytest.mark.parametrize("name", ["logo", "garden", "pill"])
 def test_art_loads(client, page, name):
     src = f"/static/art/{name}.svg"
@@ -102,14 +131,46 @@ def test_demo_never_claims_to_have_acted(client, page, claim):
 
 def test_every_demo_button_has_a_notice_in_every_language(page, translations):
     keys = re.findall(r'data-notice="(\w+)"', page)
-    assert set(keys) == {"demoBooked", "demoSeen", "demoReminder", "demoAccess"}
+    assert set(keys) == {"demoBooked", "demoReminder", "demoAccess"}
     for words in translations.values():
-        assert all(words[key] for key in [*keys, "demoSent", "chooseFirst"])
+        assert all(
+            words[key]
+            for key in [*keys, "demoSeen", "demoSent", "chooseFirst"]
+        )
 
 
 def test_languages_have_the_same_words(translations):
     assert set(translations) == {"en", "zh", "ta"}
     assert translations["en"].keys() == translations["zh"].keys() == translations["ta"].keys()
+
+
+def test_medication_actions_are_translated(page, translations):
+    assert 'data-medication-action="taken"' in page
+    assert 'data-medication-action="undo"' in page
+    for words in translations.values():
+        assert all(
+            words[key] for key in ["takeMedication", "taken", "takenAt", "undo"]
+        )
+        assert "{time}" in words["takenAt"]
+
+
+def test_medication_prompt_is_translated(page, translations):
+    assert 'data-i="medicationPrompt"' in page
+    assert "This screen helps you remember your schedule." not in page
+    for words in translations.values():
+        assert words["medicationPrompt"]
+
+
+def test_home_medication_card_is_keyboard_operable_and_translated(page, translations):
+    assert 'id="homeMedicationCard"' in page
+    assert 'role="button"' in page
+    assert 'tabindex="0"' in page
+    assert 'data-open="medication"' in page
+    assert 'id="homeMedicationTakenAt"' in page
+    for words in translations.values():
+        assert words["todayMedTime"]
+        assert words["upcomingMedication"]
+        assert "{time}" in words["takenAt"]
 
 
 def test_every_label_can_be_translated(page, translations):
