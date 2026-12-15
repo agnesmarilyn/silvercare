@@ -1,0 +1,261 @@
+import sqlite3
+from collections import Counter
+from datetime import date, datetime
+
+import pytest
+
+import seed_demo
+from silvercare import db
+from silvercare.demo_data import (
+    ALMOST_FULL_ACTIVITY,
+    FULL_ACTIVITY,
+    build_demo_data,
+)
+
+TODAY = date(2026, 12, 15)
+GOOD_ENV = {
+    "SILVERCARE_SQL_SERVER": "silvercare-demo.database.windows.net",
+    "SILVERCARE_SQL_DATABASE": "silvercare",
+}
+
+
+# --- connection settings and wake-up retry ---------------------------------
+
+
+def test_connection_string_is_encrypted_and_has_no_password():
+    text = db.connection_string(GOOD_ENV)
+    assert "Encrypt=yes" in text
+    assert "TrustServerCertificate=no" in text
+    assert "Authentication=ActiveDirectoryMSI" in text
+    assert "Password" not in text and "UID" not in text
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"SILVERCARE_SQL_SERVER": "evil.example.com"},
+        {"SILVERCARE_SQL_SERVER": "a.database.windows.net;Encrypt=no"},
+        {"SILVERCARE_SQL_SERVER": ""},
+        {"SILVERCARE_SQL_DATABASE": "db;Authentication=SqlPassword"},
+        {"SILVERCARE_SQL_AUTH": "SqlPassword"},
+    ],
+)
+def test_bad_settings_are_refused(change):
+    with pytest.raises(db.ConfigError):
+        db.connection_string({**GOOD_ENV, **change})
+
+
+def test_connect_waits_for_a_paused_database_then_succeeds():
+    calls, sleeps = [], []
+
+    def open_connection(_conn_str):
+        calls.append(1)
+        if len(calls) < 3:
+            raise RuntimeError("Database is not currently available (40613)")
+        return "connected"
+
+    result = db.connect(GOOD_ENV, open_connection, attempts=5, delay_seconds=7, sleep=sleeps.append)
+    assert result == "connected"
+    assert sleeps == [7, 7]
+
+
+def test_connect_gives_up_after_the_last_attempt():
+    def open_connection(_conn_str):
+        raise RuntimeError("error 40613")
+
+    with pytest.raises(RuntimeError, match="40613"):
+        db.connect(GOOD_ENV, open_connection, attempts=3, sleep=lambda _s: None)
+
+
+def test_connect_does_not_retry_other_errors():
+    calls = []
+
+    def open_connection(_conn_str):
+        calls.append(1)
+        raise RuntimeError("Login failed for user")
+
+    with pytest.raises(RuntimeError, match="Login failed"):
+        db.connect(GOOD_ENV, open_connection, sleep=lambda _s: None)
+    assert len(calls) == 1
+
+
+def test_schema_has_the_six_tables_and_runs_again_safely():
+    statements = db.schema_statements()
+    assert len(statements) == 6
+    for table in ("users", "activities", "bookings", "care_requests", "reminders", "audit_events"):
+        assert any(f"dbo.{table} (" in s and "IF OBJECT_ID" in s for s in statements), table
+    assert "uq_bookings_activity_senior" in "\n".join(statements)
+
+
+# --- the demo data ----------------------------------------------------------
+
+
+@pytest.fixture
+def data():
+    return build_demo_data(TODAY)
+
+
+def test_demo_data_is_the_same_every_time():
+    assert build_demo_data(TODAY) == build_demo_data(TODAY)
+
+
+def test_demo_data_row_counts(data):
+    assert len(data["users"]) == 9
+    assert [u["role"] for u in data["users"]].count("Administrator") == 1
+    assert len(data["activities"]) == 10
+    assert 20 <= len(data["bookings"]) <= 40
+    assert len(data["care_requests"]) == 10
+    assert 15 <= len(data["reminders"]) <= 30
+    assert len(data["audit_events"]) == 15
+
+
+def test_demo_data_has_no_duplicates_and_stays_within_capacity(data):
+    pairs = Counter((b["username"], b["title"]) for b in data["bookings"])
+    assert max(pairs.values()) == 1
+    capacity = {a["title"]: a["capacity"] for a in data["activities"]}
+    booked = Counter(b["title"] for b in data["bookings"] if b["status"] == "Booked")
+    assert all(booked[title] <= capacity[title] for title in capacity)
+    assert booked[FULL_ACTIVITY] == capacity[FULL_ACTIVITY]
+    assert booked[ALMOST_FULL_ACTIVITY] == capacity[ALMOST_FULL_ACTIVITY] - 1
+    reminder_keys = Counter((r["username"], r["title"]) for r in data["reminders"])
+    assert max(reminder_keys.values()) == 1
+
+
+def test_demo_data_covers_every_care_request_status(data):
+    statuses = {r["status"] for r in data["care_requests"]}
+    assert statuses == {"Submitted", "In progress", "Completed", "Declined", "Cancelled"}
+
+
+def test_demo_activities_are_all_in_the_future(data):
+    midnight = datetime(TODAY.year, TODAY.month, TODAY.day)
+    assert all(a["starts_at"] > midnight for a in data["activities"])
+
+
+def test_demo_data_holds_no_passwords(data):
+    assert not any("password" in key for rows in data.values() for row in rows for key in row)
+
+
+# --- the seed script, checked on an in-memory SQLite copy -------------------
+# SQLite stands in for Azure SQL here, so this proves the seed's logic (adds,
+# updates, repeats, reset) but not that Azure SQL accepts it.
+
+SQLITE_SCHEMA = """
+CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT UNIQUE, display_name TEXT,
+    password_hash TEXT, role TEXT, failed_attempts INT DEFAULT 0, locked_until TEXT,
+    is_demo INT DEFAULT 0);
+CREATE TABLE activities (id INTEGER PRIMARY KEY, title TEXT, place TEXT, starts_at TEXT,
+    capacity INT, is_demo INT DEFAULT 0);
+CREATE TABLE bookings (id INTEGER PRIMARY KEY, senior_id INT, activity_id INT, status TEXT,
+    UNIQUE (activity_id, senior_id));
+CREATE TABLE care_requests (id INTEGER PRIMARY KEY, senior_id INT, type TEXT, message TEXT,
+    status TEXT);
+CREATE TABLE reminders (id INTEGER PRIMARY KEY, senior_id INT, title TEXT, remind_at TEXT,
+    seen INT);
+CREATE TABLE audit_events (id INTEGER PRIMARY KEY, actor_id INT, action TEXT, record TEXT,
+    occurred_at TEXT);
+"""
+TABLES = ("users", "activities", "bookings", "care_requests", "reminders", "audit_events")
+
+
+@pytest.fixture
+def cursor():
+    sqlite3.register_adapter(datetime, lambda value: value.isoformat(sep=" "))
+    conn = sqlite3.connect(":memory:")
+    conn.executescript(SQLITE_SCHEMA)
+    yield conn.cursor()
+    conn.close()
+
+
+def counts(cursor):
+    result = {}
+    for table in TABLES:
+        cursor.execute(f"SELECT COUNT(*) FROM {table}")
+        result[table] = cursor.fetchone()[0]
+    return result
+
+
+def hashes_for(data):
+    return {user["username"]: f"hash-of-{user['username']}" for user in data["users"]}
+
+
+def test_seed_fills_every_table(cursor, data):
+    seed_demo.seed(cursor, data, hashes_for(data))
+    found = counts(cursor)
+    assert found["users"] == 9
+    assert found["activities"] == 10
+    assert found["bookings"] == len(data["bookings"])
+    assert found["care_requests"] == 10
+    assert found["reminders"] == len(data["reminders"])
+    assert found["audit_events"] == 15
+
+
+def test_seeding_twice_adds_nothing(cursor, data):
+    seed_demo.seed(cursor, data, hashes_for(data))
+    first = counts(cursor)
+    seed_demo.seed(cursor, data, hashes_for(data))
+    assert counts(cursor) == first
+
+
+def test_seeding_again_refreshes_the_password_hash_and_clears_a_lockout(cursor, data):
+    seed_demo.seed(cursor, data, hashes_for(data))
+    cursor.execute("UPDATE users SET failed_attempts = 5, locked_until = 'later'")
+    changed = {name: "new-hash" for name in hashes_for(data)}
+    seed_demo.seed(cursor, data, changed)
+    cursor.execute("SELECT DISTINCT password_hash, failed_attempts FROM users")
+    assert cursor.fetchall() == [("new-hash", 0)]
+
+
+def test_seed_refuses_to_overwrite_a_real_account(cursor, data):
+    cursor.execute(
+        "INSERT INTO users (username, display_name, password_hash, role, is_demo) "
+        "VALUES ('mei.lim', 'A real person', 'x', 'Senior', 0)"
+    )
+    with pytest.raises(RuntimeError, match="not demo data"):
+        seed_demo.seed(cursor, data, hashes_for(data))
+
+
+def test_reset_removes_only_demo_rows(cursor, data):
+    cursor.execute(
+        "INSERT INTO users (username, display_name, password_hash, role, is_demo) "
+        "VALUES ('real.user', 'Real', 'x', 'Senior', 0)"
+    )
+    cursor.execute(
+        "INSERT INTO activities (title, place, starts_at, capacity, is_demo) "
+        "VALUES ('Real class', 'Hall', '2026-12-20 02:00:00', 10, 0)"
+    )
+    seed_demo.seed(cursor, data, hashes_for(data))
+    seed_demo.reset_demo_rows(cursor)
+    remaining = counts(cursor)
+    assert remaining == {
+        "users": 1,
+        "activities": 1,
+        "bookings": 0,
+        "care_requests": 0,
+        "reminders": 0,
+        "audit_events": 0,
+    }
+
+
+def test_reset_flag_needs_the_demo_environment(monkeypatch):
+    monkeypatch.delenv("SILVERCARE_ENV", raising=False)
+    with pytest.raises(SystemExit, match="SILVERCARE_ENV=demo"):
+        seed_demo.main(["--reset"])
+
+
+def test_short_passwords_are_refused(monkeypatch):
+    monkeypatch.setenv("DEMO_PASSWORD", "short")
+    with pytest.raises(SystemExit, match="at least 12"):
+        seed_demo.main([])
+
+
+def test_every_user_gets_a_different_salted_hash(data):
+    hashes = seed_demo.password_hashes(data, "demo-password-123", "admin-password-456")
+    assert len(set(hashes.values())) == len(data["users"])
+    assert all("password" not in value for value in hashes.values())
+
+
+def test_admin_and_demo_passwords_must_differ(monkeypatch):
+    monkeypatch.setenv("DEMO_PASSWORD", "the-same-password-1")
+    monkeypatch.setenv("ADMIN_PASSWORD", "the-same-password-1")
+    with pytest.raises(SystemExit, match="must differ"):
+        seed_demo.main([])
