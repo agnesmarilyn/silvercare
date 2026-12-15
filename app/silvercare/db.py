@@ -27,10 +27,16 @@ DATABASE_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 # Azure SQL errors that mean "the free database is waking up or busy".
 LOGIN_TIMEOUT_SECONDS = 60
 WAKE_UP_CODES = ("40613", "40197", "40501", "49918", "49919", "49920")
+# The SQL driver's message often has no number, only these words.
+WAKE_UP_PHRASES = ("is not currently available", "Please retry the connection later")
 
 
 class ConfigError(Exception):
     """A required setting is missing or not allowed."""
+
+
+class DatabaseUnavailable(Exception):
+    """The free database is paused or busy and did not wake in time."""
 
 
 def connection_string(environ=None) -> str:
@@ -57,6 +63,13 @@ def _open(conn_str):
     return mssql_python.connect(conn_str, timeout=LOGIN_TIMEOUT_SECONDS)
 
 
+def _is_waking(error) -> bool:
+    text = str(error)
+    return any(code in text for code in WAKE_UP_CODES) or any(
+        phrase in text for phrase in WAKE_UP_PHRASES
+    )
+
+
 def connect(environ=None, open_connection=_open, attempts=12, delay_seconds=10, sleep=time.sleep):
     """Open a connection, waiting for a paused free database to wake up."""
     conn_str = connection_string(environ)
@@ -64,9 +77,10 @@ def connect(environ=None, open_connection=_open, attempts=12, delay_seconds=10, 
         try:
             return open_connection(conn_str)
         except Exception as error:
-            waking = any(code in str(error) for code in WAKE_UP_CODES)
-            if not waking or attempt == attempts:
+            if not _is_waking(error):
                 raise
+            if attempt == attempts:
+                raise DatabaseUnavailable(str(error)) from error
             sleep(delay_seconds)
     raise AssertionError("unreachable")
 

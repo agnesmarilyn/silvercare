@@ -63,8 +63,38 @@ def test_connect_gives_up_after_the_last_attempt():
     def open_connection(_conn_str):
         raise RuntimeError("error 40613")
 
-    with pytest.raises(RuntimeError, match="40613"):
+    with pytest.raises(db.DatabaseUnavailable, match="40613"):
         db.connect(GOOD_ENV, open_connection, attempts=3, sleep=lambda _s: None)
+
+
+# The real driver's message has no error number, only these words.
+REAL_PAUSED_MESSAGE = (
+    "Driver Error: General error; DDBC Error: [Microsoft][SQL Server]Database "
+    "'silvercare' on server 'sql-silvercare-6u6bnx.database.windows.net' is not "
+    "currently available.  Please retry the connection later."
+)
+
+
+def test_connect_recognises_the_real_paused_message_with_no_number():
+    calls = []
+
+    def open_connection(_conn_str):
+        calls.append(1)
+        if len(calls) < 2:
+            raise RuntimeError(REAL_PAUSED_MESSAGE)
+        return "connected"
+
+    result = db.connect(GOOD_ENV, open_connection, attempts=3, sleep=lambda _s: None)
+    assert result == "connected"
+    assert len(calls) == 2
+
+
+def test_giving_up_on_the_real_message_raises_database_unavailable():
+    def open_connection(_conn_str):
+        raise RuntimeError(REAL_PAUSED_MESSAGE)
+
+    with pytest.raises(db.DatabaseUnavailable, match="not currently available"):
+        db.connect(GOOD_ENV, open_connection, attempts=2, sleep=lambda _s: None)
 
 
 def test_connect_does_not_retry_other_errors():

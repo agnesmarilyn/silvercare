@@ -21,6 +21,16 @@ def _utc_now() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
 
 
+# gunicorn stops a request after 30 seconds, so a page cannot wait for the database
+# as long as the seed script does. Three tries, five seconds apart, then a friendly page.
+WEB_ATTEMPTS = 3
+WEB_DELAY_SECONDS = 5
+
+
+def _web_connect(environ):
+    return db.connect(environ, attempts=WEB_ATTEMPTS, delay_seconds=WEB_DELAY_SECONDS)
+
+
 def create_app(*, store=None, clock=None, environ=None) -> Flask:
     """Build the site. `store` and `clock` are replaced in tests."""
     environ = os.environ if environ is None else environ
@@ -32,7 +42,7 @@ def create_app(*, store=None, clock=None, environ=None) -> Flask:
     key = environ.get("SILVERCARE_SECRET_KEY")
     app.config.update(
         AUTH_ENABLED=auth.usable_key(key),
-        STORE=store if store is not None else SqlUserStore(lambda: db.connect(environ)),
+        STORE=store if store is not None else SqlUserStore(lambda: _web_connect(environ)),
         CLOCK=clock if clock is not None else _utc_now,
         SESSION_COOKIE_SECURE=True,
         SESSION_COOKIE_HTTPONLY=True,
@@ -51,6 +61,13 @@ def create_app(*, store=None, clock=None, environ=None) -> Flask:
     @app.get("/health")
     def health():
         return {"status": "ok"}
+
+    @app.errorhandler(db.DatabaseUnavailable)
+    def database_waking(_error):
+        response = app.make_response(render_template("auth/database_waking.html"))
+        response.status_code = 503
+        response.headers["Retry-After"] = "30"
+        return response
 
     @app.errorhandler(404)
     def not_found(_error):
