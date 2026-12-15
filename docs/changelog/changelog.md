@@ -21,6 +21,8 @@ Newest date first.
 
 ### Fixed
 
+- A web request no longer waits so long for a paused database that gunicorn
+  kills it. See `docs/changelog/bugfixes.md`.
 - A paused free database no longer produces a raw server error on sign-in. See
   `docs/changelog/bugfixes.md`.
 

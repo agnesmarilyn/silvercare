@@ -1,5 +1,21 @@
 # Bug fixes
 
+## 2026-12-15: signing in could still show a raw server error while the database woke up
+
+- **Problem:** after the earlier retry fix, the first sign-in after a pause still
+  sometimes ended in "Internal Server Error".
+- **Cause:** a paused database can hold a connection open until it wakes instead
+  of refusing it. The driver waited up to 60 seconds, but gunicorn stops a
+  request after 30, so the request was killed before the friendly page could
+  show.
+- **Fix:** a web request now gives up on each connection try after 8 seconds and
+  tries twice (at most 19 seconds), then shows the "waking up" page. The
+  database keeps waking in the meantime. The seed script still waits 60 seconds
+  per try.
+- **Regression risk:** low. A test checks the worst case stays under 25 seconds.
+  If the database often needs more than one retry, raise gunicorn's timeout in
+  the start command instead of lengthening this.
+
 ## 2026-12-15: signing in after the database paused showed a raw server error
 
 - **Problem:** the first sign-in after the free database paused showed "Internal
