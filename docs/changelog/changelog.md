@@ -26,9 +26,16 @@ Newest date first.
 ### Changed
 
 - The stage 2 database is changing from PostgreSQL Flexible Server to the free
-  Azure SQL Database offer. The design, stage-2 plan and infrastructure brief
-  now say Azure SQL, and the site can stay on the free App Service plan because
-  Azure SQL does not need the private network that PostgreSQL did.
+  Azure SQL Database offer. The design and infrastructure brief now say Azure
+  SQL, and the site can stay on the free App Service plan because Azure SQL does
+  not need the private network that PostgreSQL did.
+
+### Removed
+
+- The two superseded hosting documents that were marked "replaced, do not build
+  from this": `docs/superpowers/specs/2026-12-11-silvercare-hosting-design.md`
+  and `docs/superpowers/plans/2026-12-11-silvercare-hosting.md`. The approved
+  design and its plan replace them.
 
 ## 2026-12-14
 
