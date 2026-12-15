@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 
 SCHEMA_FILE = Path(__file__).with_name("schema.sql")
+GRANTS_FILE = Path(__file__).with_name("grants.sql")
 
 # Entra sign-in modes the app allows. Anything else is refused.
 ALLOWED_AUTH = {
@@ -90,9 +91,9 @@ def connect(environ=None, open_connection=_open, attempts=12, delay_seconds=10, 
     raise AssertionError("unreachable")
 
 
-def schema_statements() -> list[str]:
-    text = SCHEMA_FILE.read_text(encoding="utf-8")
-    blocks = re.split(r"^GO\s*$", text, flags=re.MULTILINE)
+def _statements(path: Path) -> list[str]:
+    """Split a .sql file on lines that hold only GO, dropping comment lines."""
+    blocks = re.split(r"^GO\s*$", path.read_text(encoding="utf-8"), flags=re.MULTILINE)
     statements = []
     for block in blocks:
         lines = [line for line in block.splitlines() if not line.strip().startswith("--")]
@@ -102,8 +103,25 @@ def schema_statements() -> list[str]:
     return statements
 
 
-def apply_schema(conn) -> None:
+def schema_statements() -> list[str]:
+    return _statements(SCHEMA_FILE)
+
+
+def grants_statements() -> list[str]:
+    return _statements(GRANTS_FILE)
+
+
+def _run_all(conn, statements) -> None:
     cursor = conn.cursor()
-    for statement in schema_statements():
+    for statement in statements:
         cursor.execute(statement)
     conn.commit()
+
+
+def apply_schema(conn) -> None:
+    _run_all(conn, schema_statements())
+
+
+def apply_grants(conn) -> None:
+    """Create the website's database role. Run by the administrator, never by the website."""
+    _run_all(conn, grants_statements())

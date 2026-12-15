@@ -1,0 +1,28 @@
+-- What the website may do in the database. The administrator runs this file
+-- (see docs/stage2-database-setup.md, section 6); the website never does.
+-- Statements are separated by lines that contain only GO, and each one is safe
+-- to run again. It creates a role and gives it only what the code uses today.
+-- A new feature adds its own table here, in the same change as the feature.
+
+IF DATABASE_PRINCIPAL_ID('silvercare_app') IS NULL
+CREATE ROLE silvercare_app;
+GO
+
+-- Accounts: read them, add a Senior, and update only the lockout counters.
+-- No delete, and no way to change a password, a role or the demo flag.
+GRANT SELECT ON dbo.users TO silvercare_app;
+GO
+GRANT INSERT ON dbo.users (username, display_name, password_hash, role) TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.users (failed_attempts, locked_until) TO silvercare_app;
+GO
+DENY DELETE ON dbo.users TO silvercare_app;
+GO
+
+-- Audit trail: read it and add to it, never change or remove a row. The DENY
+-- wins over any other role the website is still in, so it protects the trail
+-- even before the old broad roles are removed.
+GRANT SELECT, INSERT ON dbo.audit_events TO silvercare_app;
+GO
+DENY UPDATE, DELETE ON dbo.audit_events TO silvercare_app;
+GO
