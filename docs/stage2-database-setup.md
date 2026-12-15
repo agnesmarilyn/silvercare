@@ -1,0 +1,96 @@
+# Stage 2 database: what the owner does
+
+The Terraform in `infra/sql.tf` creates a free Azure SQL server and database.
+Two things in it need a person: telling the pipeline who administers the
+database, and letting the website sign in to it. Do them in this order.
+
+## 1. Before merging: add two pipeline variables
+
+They name a person, so they are not in the repository. Without them the Plan
+stage on `main` stops with a message asking for them, and no deployment runs.
+
+1. Find your values (the sign-in name and the object ID):
+
+```powershell
+az ad signed-in-user show --query "{login:userPrincipalName, objectId:id}" -o table
+```
+
+2. In Azure DevOps: **Pipelines > the pipeline > Edit > Variables > New variable**.
+   Add `SQL_ADMIN_LOGIN` (the login) and `SQL_ADMIN_OBJECT_ID` (the object ID).
+   They are not secrets, so leave "Keep this value secret" off.
+
+The person named becomes the only database administrator. No SQL password is
+created: sign-in is Microsoft Entra only.
+
+## 2. What the first plan shows
+
+Expect these, and only these, in the first plan after the merge:
+
+- **Add:** the SQL server, the free database, the "Azure services" firewall rule.
+- **Change:** the web app gets three settings (`SILVERCARE_SQL_SERVER`,
+  `SILVERCARE_SQL_DATABASE`, `SILVERCARE_SQL_AUTH`).
+- **Change:** the web app gets its system-assigned identity back. On
+  2026-12-15 it was removed by hand while testing, so Terraform sees it as
+  missing. This creates a **new** identity, with a new ID.
+- **Destroy:** none. If the plan shows any destroy, stop and ask.
+
+The database costs nothing: `useFreeLimit` is on and it pauses when the free
+monthly allowance runs out. Check that the plan says `useFreeLimit = true` and
+`freeLimitExhaustionBehavior = "AutoPause"` before approving.
+
+## 3. After the apply: let the website sign in
+
+The pipeline prints the outputs. You need `sql_server_name`,
+`sql_database_name` and `app_principal_id`.
+
+1. Allow your own computer through the firewall for a short time:
+
+```powershell
+$ip = (Invoke-RestMethod https://api.ipify.org); az sql server firewall-rule create -g rg-gen-capstone -s <sql_server_name> -n my-laptop --start-ip-address $ip --end-ip-address $ip
+```
+
+2. Create the website's database user, as the administrator. This needs the
+   `mssql-python` package (`pip install mssql-python` in a throwaway virtual
+   environment). It signs in with your `az login`:
+
+```python
+import mssql_python
+
+SERVER = "<sql_server_name>.database.windows.net"
+APP = "<app_name>"
+PRINCIPAL_ID = "<app_principal_id>"
+
+conn = mssql_python.connect(
+    f"Server=tcp:{SERVER},1433;Database=silvercare;"
+    "Authentication=ActiveDirectoryDefault;Encrypt=yes;TrustServerCertificate=no",
+    timeout=60,
+)
+cur = conn.cursor()
+cur.execute(f"CREATE USER [{APP}] FROM EXTERNAL PROVIDER WITH OBJECT_ID='{PRINCIPAL_ID}'")
+cur.execute(f"ALTER ROLE db_datareader ADD MEMBER [{APP}]")
+cur.execute(f"ALTER ROLE db_datawriter ADD MEMBER [{APP}]")
+conn.commit()
+print("user created")
+```
+
+3. Fill the database with demo data (needs the two passwords; see the header of
+   `app/seed_demo.py`).
+4. Remove the laptop rule when you are done:
+
+```powershell
+az sql server firewall-rule delete -g rg-gen-capstone -s <sql_server_name> -n my-laptop
+```
+
+If the web app's identity is ever recreated, its ID changes. Repeat step 2 with
+the new ID, and drop the old user first.
+
+## Things to know
+
+- The database pauses after 60 minutes idle. The first request afterwards waits
+  for it to wake; `app/silvercare/db.py` retries for about two minutes.
+- The database has `prevent_destroy`, so Terraform will refuse to delete or
+  replace it. A person has to decide that.
+- The server allows "Azure services" through its firewall because the free plan's
+  address is not fixed. Entra-only sign-in and TLS 1.2 are the protection.
+- The app's database user can read and write every table. Narrow this before
+  stage 3 (see the stage 2 plan).

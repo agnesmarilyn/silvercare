@@ -6,6 +6,19 @@ Newest date first.
 
 ### Added
 
+- Terraform for the stage 2 database (`infra/sql.tf`): a free Azure SQL server
+  and database in East Asia, with Microsoft Entra-only sign-in and no SQL
+  password. The website gets three settings that point at it.
+  - Purpose: give the website a database at no cost, without the paid plan.
+  - Behavior: the database pauses when the monthly free allowance runs out
+    instead of billing. The website's own identity signs in. Nothing in the site
+    uses the database yet.
+  - Constraints: needs two pipeline variables (`SQL_ADMIN_LOGIN`,
+    `SQL_ADMIN_OBJECT_ID`) before merging, a one-time database user for the
+    website (`docs/stage2-database-setup.md`), and a new provider, AzAPI,
+    because the azurerm provider cannot create the free-offer database. The
+    database is reachable from the internet (firewall rule for Azure services),
+    not a private network.
 - Step-by-step instructions for the owner to run stage 2 Task 0
   (`docs/superpowers/plans/2026-12-15-stage2-task0-steps.md`): create a
   throwaway free Azure SQL database, test the driver and managed identity on App
@@ -37,6 +50,12 @@ Newest date first.
   - Behavior: documents only; the app and Azure are unchanged.
   - Constraints: not yet approved by the group. The database would be reachable
     from the internet instead of a private network.
+
+### Changed
+
+- `infra/bootstrap.ps1` now also registers the `Microsoft.Sql` service, and
+  `scripts/terraform-init.sh` now requires the pipeline variables
+  `SQL_ADMIN_LOGIN` and `SQL_ADMIN_OBJECT_ID`.
 
 ## 2026-12-14
 
