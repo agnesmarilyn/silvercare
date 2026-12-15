@@ -46,7 +46,7 @@ The pipeline prints the outputs. You need `sql_server_name`,
 1. Allow your own computer through the firewall for a short time:
 
 ```powershell
-$ip = (Invoke-RestMethod https://api.ipify.org); az sql server firewall-rule create -g rg-gen-capstone -s <sql_server_name> -n my-laptop --start-ip-address $ip --end-ip-address $ip
+$ip = (Invoke-RestMethod https://api.ipify.org); az sql server firewall-rule create -g rg-gen-capstone -s <sql_server_name> -n owner-laptop --start-ip-address $ip --end-ip-address $ip
 ```
 
 2. Create the website's database user, as the administrator. This needs the
@@ -78,7 +78,7 @@ print("user created")
 4. Remove the laptop rule when you are done:
 
 ```powershell
-az sql server firewall-rule delete -g rg-gen-capstone -s <sql_server_name> -n my-laptop
+az sql server firewall-rule delete -g rg-gen-capstone -s <sql_server_name> -n owner-laptop
 ```
 
 If the web app's identity is ever recreated, its ID changes. Repeat step 2 with
