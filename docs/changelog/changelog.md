@@ -2,6 +2,18 @@
 
 Newest date first.
 
+## 2026-12-15
+
+### Added
+
+- Draft plan for stage 2 on the free Azure SQL Database, with fictional demo data
+  (`docs/superpowers/plans/2026-12-15-silvercare-stage2-azure-sql-free.md`).
+  - Purpose: avoid the paid Basic B1 plan and PostgreSQL server, and give the
+    group a working demo with believable data.
+  - Behavior: documents only; the app and Azure are unchanged.
+  - Constraints: not yet approved by the group. The database would be reachable
+    from the internet instead of a private network.
+
 ## 2026-12-14
 
 ### Added
