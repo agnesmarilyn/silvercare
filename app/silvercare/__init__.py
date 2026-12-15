@@ -1,9 +1,14 @@
 import json
 import mimetypes
+import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from flask import Flask, render_template
 from jinja2 import StrictUndefined
+
+from silvercare import auth, db
+from silvercare.accounts import SqlUserStore
 
 # Windows can report a different type for SVG files, which browsers refuse to show.
 mimetypes.add_type("image/svg+xml", ".svg")
@@ -11,9 +16,32 @@ mimetypes.add_type("image/svg+xml", ".svg")
 TRANSLATIONS_FILE = Path(__file__).with_name("translations.json")
 
 
-def create_app() -> Flask:
+def _utc_now() -> datetime:
+    """Now in UTC with no time zone attached, the way the database stores it."""
+    return datetime.now(UTC).replace(tzinfo=None)
+
+
+def create_app(*, store=None, clock=None, environ=None) -> Flask:
+    """Build the site. `store` and `clock` are replaced in tests."""
+    environ = os.environ if environ is None else environ
     app = Flask(__name__)
     app.jinja_env.undefined = StrictUndefined
+
+    # Sign-in needs a key from Key Vault. Without a usable one the rest of the
+    # site still works and the sign-in pages say they are unavailable.
+    key = environ.get("SILVERCARE_SECRET_KEY")
+    app.config.update(
+        AUTH_ENABLED=auth.usable_key(key),
+        STORE=store if store is not None else SqlUserStore(lambda: db.connect(environ)),
+        CLOCK=clock if clock is not None else _utc_now,
+        SESSION_COOKIE_SECURE=True,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=auth.SESSION_HOURS),
+    )
+    if app.config["AUTH_ENABLED"]:
+        app.secret_key = key
+    app.register_blueprint(auth.bp)
     translations = json.loads(TRANSLATIONS_FILE.read_text(encoding="utf-8"))
 
     @app.get("/")
