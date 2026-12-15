@@ -120,3 +120,11 @@ class SqlUserStore:
             (user_id,),
             commit=True,
         )
+
+    def add_audit_event(self, actor_id, action, record):
+        """Note what happened and to which record. Never put secrets or typed text here."""
+        self._run(
+            "INSERT INTO audit_events (actor_id, action, record) VALUES (?, ?, ?)",
+            (actor_id, action, record),
+            commit=True,
+        )

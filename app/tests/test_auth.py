@@ -4,6 +4,7 @@ The tests use an in-memory stand-in for the database (FakeStore), because the
 real one is Azure SQL. A separate test checks the SQL the real store sends.
 """
 
+import logging
 import re
 from datetime import datetime, timedelta
 
@@ -24,6 +25,7 @@ class FakeStore:
     def __init__(self):
         self.users = {}
         self.next_id = 1
+        self.events = []
 
     def add(self, username, password, role="Senior", display_name="Test Person"):
         user = {
@@ -66,6 +68,9 @@ class FakeStore:
     def reset_failures(self, user_id):
         self.users[user_id]["failed_attempts"] = 0
         self.users[user_id]["locked_until"] = None
+
+    def add_audit_event(self, actor_id, action, record):
+        self.events.append((actor_id, action, record))
 
 
 class Clock:
@@ -541,3 +546,96 @@ def test_the_live_store_waits_only_a_few_seconds_for_a_paused_database(monkeypat
     assert app.config["STORE"]._connect() == "connection"
     # gunicorn stops a request after 30 seconds, so a web request cannot wait two minutes.
     assert seen["attempts"] * seen["delay_seconds"] < 30
+
+
+# --- audit events ----------------------------------------------------------------------------
+
+
+def actions(store):
+    return [action for _actor, action, _record in store.events]
+
+
+def test_a_sign_in_is_recorded_for_that_account(browser, store):
+    browser.login()
+    assert store.events == [(1, "sign_in", "users/1")]
+
+
+def test_a_wrong_password_is_recorded_for_a_known_account(browser, store):
+    browser.login(password="not the password")
+    assert store.events == [(1, "sign_in_failed", "users/1")]
+
+
+def test_the_fifth_failure_also_records_the_lock(browser, store):
+    fail(browser, 5)
+    assert actions(store) == ["sign_in_failed"] * 5 + ["account_locked"]
+
+
+def test_tries_on_a_locked_account_add_nothing(browser, store):
+    fail(browser, 5)
+    count = len(store.events)
+    fail(browser, 10)
+    assert len(store.events) == count
+
+
+def test_an_unknown_name_is_not_stored_and_its_text_is_not_logged(browser, store, caplog):
+    with caplog.at_level(logging.WARNING):
+        browser.login(username="mallory-typed-a-password-here", password="x")
+    assert store.events == []
+    assert "unknown username" in caplog.text
+    assert "mallory" not in caplog.text
+
+
+def test_registering_is_recorded(browser, store):
+    register_form(browser)
+    new_id = store.get_by_username("newperson")["id"]
+    assert store.events == [(new_id, "registered", f"users/{new_id}")]
+
+
+def test_signing_out_is_recorded(browser, store):
+    browser.login()
+    token = re.search(
+        r'name="csrf_token" value="([^"]+)"', browser.get("/account").get_data(as_text=True)
+    ).group(1)
+    browser.post("/logout", {"csrf_token": token})
+    assert actions(store) == ["sign_in", "sign_out"]
+
+
+def test_a_refused_form_records_nothing(browser, store):
+    browser.get("/login")
+    browser.post("/login", {"csrf_token": "wrong", "username": "rani", "password": "x"})
+    assert store.events == []
+
+
+def test_no_event_holds_a_password_or_a_name_typed_in(browser, store):
+    browser.login(password="a secret I typed wrong")
+    browser.login()
+    text = repr(store.events)
+    assert "secret" not in text and GOOD_PASSWORD not in text and "rani" not in text
+
+
+def test_the_sql_store_writes_an_audit_event_with_parameters():
+    cursor = FakeCursor()
+    store, connection = sql_store(cursor)
+    store.add_audit_event(7, "sign_in", "users/7")
+    sql, params = cursor.calls[0]
+    assert sql.startswith("INSERT INTO audit_events")
+    assert params == (7, "sign_in", "users/7")
+    assert connection.commits == 1
+
+
+# --- the session cannot be kept alive forever ------------------------------------------------
+
+
+def test_a_session_ends_after_eight_hours_even_if_it_is_still_used(browser, clock):
+    browser.login()
+    clock.now += timedelta(hours=7, minutes=59)
+    assert browser.get("/account").status_code == 200
+    clock.now += timedelta(minutes=2)
+    assert browser.get("/account").status_code == 302
+
+
+def test_a_session_without_a_start_time_is_refused(browser, app):
+    browser.login()
+    with browser.client.session_transaction(base_url="https://localhost") as session:
+        del session["iat"]
+    assert browser.get("/account").status_code == 302
