@@ -32,7 +32,7 @@ three: the website only, with no login and no database yet.
 | Service | Why we use it | Alternative and why not |
 |---|---|---|
 | App Service (Linux) | Runs the Flask app as it is, with HTTPS included, and matches the group's slides. One app to build and explain. | Static Web Apps with a separate API would split login and data across two parts. Container Apps with Docker scales well but is more to build and explain. |
-| App Service plan, F1 Free | Stage 1 needs no database or private network, so hosting costs about nothing. | Basic B1, about US$15 a month, is planned from stage 2 because the private network needs it. |
+| App Service plan, F1 Free | Stage 1 needs no database or private network, so hosting costs about nothing. | Azure SQL reaches the app over its normal endpoint, so the paid Basic B1 plan is no longer needed. |
 | East Asia region | The student subscription blocks Southeast Asia. | Southeast Asia is nearer to Singapore, but not available to us. |
 | Storage account | Keeps Terraform's state and saved plans private and shared by the pipeline. Shared keys and public access are off, and old plans are deleted after 30 days. | State on one person's computer could not be used by the pipeline. |
 | Terraform | Creates the same hosting every time, and shows changes before they happen. | Setting up by hand in the portal cannot be reviewed or repeated. |
@@ -55,7 +55,7 @@ on 2026-12-14.
 
 | Stage | Adds |
 |---|---|
-| 2. Login and database | PostgreSQL Flexible Server on a private network, Key Vault, two user roles, hosting on B1. About US$36 a month plus storage. |
+| 2. Login and database | Azure SQL Database (free offer), Key Vault, two user roles, staying on the free App Service plan. |
 | 3. Demo features | Activities, bookings, care requests, admin screens and monitoring. |
 
 Costs are US list-price estimates from the design, checked on 2026-12-11.

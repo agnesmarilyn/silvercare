@@ -134,12 +134,36 @@ Newest date first.
   - Behavior: documents only; the app and Azure are unchanged.
   - Constraints: not yet approved by the group. The database would be reachable
     from the internet instead of a private network.
+- The "page not found" screen now shows SilverCare's logo and name, and the
+  heading, explanation and "go home" link follow the same three languages as the
+  rest of the site.
+  - Purpose: a senior who types a wrong address still meets the familiar,
+    trilingual SilverCare page instead of an English-only one.
+  - Behavior: the page loads the same translation file, applies the visitor's
+    saved language from their own browser, and offers the three language buttons.
+  - Constraints: saved only on the visitor's device; the new Chinese and Tamil
+    wording needs a check by a fluent speaker, as before.
 
 ### Changed
+
+- The stage 2 database is changing from PostgreSQL Flexible Server to the free
+  Azure SQL Database offer. The design and infrastructure brief now say Azure
+  SQL, and the site can stay on the free App Service plan because Azure SQL does
+  not need the private network that PostgreSQL did.
+- Approved on 2026-12-15: the stage-2 driver `mssql-python` may be added to
+  `requirements.txt`, and the Terraform may use the `azapi` provider with the
+  `SQL_ADMIN_LOGIN` and `SQL_ADMIN_OBJECT_ID` pipeline variables.
 
 - `infra/bootstrap.ps1` now also registers the `Microsoft.Sql` service, and
   `scripts/terraform-init.sh` now requires the pipeline variables
   `SQL_ADMIN_LOGIN` and `SQL_ADMIN_OBJECT_ID`.
+
+### Removed
+
+- The two superseded hosting documents that were marked "replaced, do not build
+  from this": `docs/superpowers/specs/2026-12-11-silvercare-hosting-design.md`
+  and `docs/superpowers/plans/2026-12-11-silvercare-hosting.md`. The approved
+  design and its plan replace them.
 
 ## 2026-12-14
 
