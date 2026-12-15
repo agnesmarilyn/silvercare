@@ -1,0 +1,130 @@
+"""Accounts: the rules for names and passwords, and the SQL behind them.
+
+Every query sends values as parameters, never inside the SQL text. Times are
+UTC without a time zone, as in the database.
+"""
+
+import re
+
+USERNAME_PATTERN = re.compile(r"[A-Za-z0-9_.-]{3,50}")
+MIN_PASSWORD_LENGTH = 12
+# Hashing a huge password costs real time, so refuse it before hashing.
+MAX_PASSWORD_LENGTH = 128
+MAX_DISPLAY_NAME_LENGTH = 100
+
+COLUMNS = "id, username, display_name, password_hash, role, failed_attempts, locked_until"
+USER_KEYS = (
+    "id",
+    "username",
+    "display_name",
+    "password_hash",
+    "role",
+    "failed_attempts",
+    "locked_until",
+)
+# Azure SQL error numbers for "that value is already there".
+DUPLICATE_MARKERS = ("2627", "2601", "UNIQUE KEY", "duplicate key")
+
+
+class DuplicateUsername(Exception):
+    """The username is already taken."""
+
+
+def check_new_account(username: str, display_name: str, password: str) -> list[str]:
+    """Return what is wrong with a new account's details, in plain words."""
+    problems = []
+    if not USERNAME_PATTERN.fullmatch(username):
+        problems.append(
+            "The username must be 3 to 50 letters, numbers, dots, dashes or underscores."
+        )
+    if not 1 <= len(display_name) <= MAX_DISPLAY_NAME_LENGTH:
+        problems.append("Enter your name, up to 100 characters.")
+    elif not display_name.isprintable():
+        problems.append("Your name has characters that are not allowed.")
+    if not MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
+        problems.append(
+            f"The password must be {MIN_PASSWORD_LENGTH} to {MAX_PASSWORD_LENGTH} characters."
+        )
+    elif password.casefold() == username.casefold():
+        problems.append("The password must not be the same as the username.")
+    return problems
+
+
+def _user(row):
+    return None if row is None else dict(zip(USER_KEYS, row, strict=True))
+
+
+class SqlUserStore:
+    """Reads and writes the users table. `connect` returns a new connection."""
+
+    def __init__(self, connect):
+        self._connect = connect
+
+    def _run(self, sql, params=(), *, fetch=False, commit=False):
+        connection = self._connect()
+        try:
+            cursor = connection.cursor()
+            cursor.execute(sql, params)
+            row = cursor.fetchone() if fetch else None
+            if commit:
+                connection.commit()
+            return row
+        finally:
+            connection.close()
+
+    def get_by_username(self, username):
+        return _user(
+            self._run(f"SELECT {COLUMNS} FROM users WHERE username = ?", (username,), fetch=True)
+        )
+
+    def get_by_id(self, user_id):
+        return _user(
+            self._run(f"SELECT {COLUMNS} FROM users WHERE id = ?", (user_id,), fetch=True)
+        )
+
+    def create(self, username, display_name, password_hash):
+        """Add a Senior. The role is fixed here so no form can choose it."""
+        try:
+            row = self._run(
+                "INSERT INTO users (username, display_name, password_hash, role) "
+                "OUTPUT INSERTED.id VALUES (?, ?, ?, 'Senior')",
+                (username, display_name, password_hash),
+                fetch=True,
+                commit=True,
+            )
+        except Exception as error:
+            if any(marker in str(error) for marker in DUPLICATE_MARKERS):
+                raise DuplicateUsername(username) from error
+            raise
+        return row[0]
+
+    def increment_failures(self, user_id):
+        """Count one failed sign-in in a single statement, so parallel guesses all count."""
+        row = self._run(
+            "UPDATE users SET failed_attempts = failed_attempts + 1 "
+            "OUTPUT INSERTED.failed_attempts WHERE id = ?",
+            (user_id,),
+            fetch=True,
+            commit=True,
+        )
+        return row[0]
+
+    def lock(self, user_id, until):
+        self._run(
+            "UPDATE users SET locked_until = ? WHERE id = ?", (until, user_id), commit=True
+        )
+
+    def reset_failures(self, user_id):
+        self._run(
+            "UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?",
+            (user_id,),
+            commit=True,
+        )
+
+    def add_audit_event(self, actor_id, action, record):
+        """Note what happened and to which record. Never put secrets or typed text here."""
+        self._run(
+            "INSERT INTO audit_events (actor_id, action, record) VALUES (?, ?, ?)",
+            (actor_id, action, record),
+            commit=True,
+        )

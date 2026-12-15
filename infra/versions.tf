@@ -6,6 +6,12 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 5.16"
     }
+    # The free Azure SQL offer is not exposed by the azurerm provider, so the
+    # database alone is created through the Azure API directly.
+    azapi = {
+      source  = "Azure/azapi"
+      version = "~> 2.14"
+    }
     random = {
       source  = "hashicorp/random"
       version = "~> 3.0"
@@ -27,3 +33,5 @@ provider "azurerm" {
   # Azure services for the whole subscription. bootstrap.ps1 does that.
   resource_provider_registrations = "none"
 }
+
+provider "azapi" {}

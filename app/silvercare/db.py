@@ -1,0 +1,104 @@
+"""Connection to the Azure SQL database.
+
+Sign-in is Microsoft Entra only: the server has no SQL passwords. On App
+Service the app uses its managed identity; when the owner runs the seed script
+they use their own `az login`. This module never handles a password.
+
+The SQL driver is imported only when a connection is opened, so the rest of the
+app and its tests run without one. Which driver (and its sign-in options) works
+on App Service is still to be proven (stage 2 plan, Task 0).
+"""
+
+import os
+import re
+import time
+from pathlib import Path
+
+SCHEMA_FILE = Path(__file__).with_name("schema.sql")
+
+# Entra sign-in modes the app allows. Anything else is refused.
+ALLOWED_AUTH = {
+    "ActiveDirectoryDefault": "the owner's az login, for the seed script",
+    "ActiveDirectoryMSI": "the app's managed identity, for the live site",
+}
+SERVER_PATTERN = re.compile(r"^[a-z0-9-]+\.database\.windows\.net$")
+DATABASE_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+
+# Azure SQL errors that mean "the free database is waking up or busy".
+LOGIN_TIMEOUT_SECONDS = 60
+WAKE_UP_CODES = ("40613", "40197", "40501", "49918", "49919", "49920")
+# The SQL driver's message often has no number, only these words.
+WAKE_UP_PHRASES = ("is not currently available", "Please retry the connection later")
+
+
+class ConfigError(Exception):
+    """A required setting is missing or not allowed."""
+
+
+class DatabaseUnavailable(Exception):
+    """The free database is paused or busy and did not wake in time."""
+
+
+def connection_string(environ=None) -> str:
+    environ = os.environ if environ is None else environ
+    server = environ.get("SILVERCARE_SQL_SERVER", "")
+    database = environ.get("SILVERCARE_SQL_DATABASE", "")
+    auth = environ.get("SILVERCARE_SQL_AUTH", "ActiveDirectoryMSI")
+    if not SERVER_PATTERN.fullmatch(server):
+        raise ConfigError("SILVERCARE_SQL_SERVER must look like name.database.windows.net")
+    if not DATABASE_PATTERN.fullmatch(database):
+        raise ConfigError("SILVERCARE_SQL_DATABASE has characters that are not allowed")
+    if auth not in ALLOWED_AUTH:
+        raise ConfigError(f"SILVERCARE_SQL_AUTH must be one of: {', '.join(ALLOWED_AUTH)}")
+    return (
+        f"Server=tcp:{server},1433;Database={database};Authentication={auth};"
+        "Encrypt=yes;TrustServerCertificate=no"
+    )
+
+
+def _open(conn_str):
+    import mssql_python
+
+    # The driver takes the login timeout as an argument, not in the string.
+    return mssql_python.connect(conn_str, timeout=LOGIN_TIMEOUT_SECONDS)
+
+
+def _is_waking(error) -> bool:
+    text = str(error)
+    return any(code in text for code in WAKE_UP_CODES) or any(
+        phrase in text for phrase in WAKE_UP_PHRASES
+    )
+
+
+def connect(environ=None, open_connection=_open, attempts=12, delay_seconds=10, sleep=time.sleep):
+    """Open a connection, waiting for a paused free database to wake up."""
+    conn_str = connection_string(environ)
+    for attempt in range(1, attempts + 1):
+        try:
+            return open_connection(conn_str)
+        except Exception as error:
+            if not _is_waking(error):
+                raise
+            if attempt == attempts:
+                raise DatabaseUnavailable(str(error)) from error
+            sleep(delay_seconds)
+    raise AssertionError("unreachable")
+
+
+def schema_statements() -> list[str]:
+    text = SCHEMA_FILE.read_text(encoding="utf-8")
+    blocks = re.split(r"^GO\s*$", text, flags=re.MULTILINE)
+    statements = []
+    for block in blocks:
+        lines = [line for line in block.splitlines() if not line.strip().startswith("--")]
+        statement = "\n".join(lines).strip()
+        if statement:
+            statements.append(statement)
+    return statements
+
+
+def apply_schema(conn) -> None:
+    cursor = conn.cursor()
+    for statement in schema_statements():
+        cursor.execute(statement)
+    conn.commit()

@@ -1,0 +1,641 @@
+"""Sign-in, lockout, CSRF, cookies and role guards.
+
+The tests use an in-memory stand-in for the database (FakeStore), because the
+real one is Azure SQL. A separate test checks the SQL the real store sends.
+"""
+
+import logging
+import re
+from datetime import datetime, timedelta
+
+import pytest
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from silvercare import create_app, db
+from silvercare.accounts import DuplicateUsername, SqlUserStore
+
+KEY = "k" * 48
+GOOD_PASSWORD = "correct horse battery"
+START = datetime(2026, 12, 15, 9, 0, 0)  # naive UTC, like the database
+
+
+class FakeStore:
+    """Same behavior as SqlUserStore, kept in memory."""
+
+    def __init__(self):
+        self.users = {}
+        self.next_id = 1
+        self.events = []
+
+    def add(self, username, password, role="Senior", display_name="Test Person"):
+        user = {
+            "id": self.next_id,
+            "username": username,
+            "display_name": display_name,
+            "password_hash": generate_password_hash(password),
+            "role": role,
+            "failed_attempts": 0,
+            "locked_until": None,
+        }
+        self.users[self.next_id] = user
+        self.next_id += 1
+        return user
+
+    def get_by_username(self, username):
+        for user in self.users.values():
+            if user["username"].casefold() == username.casefold():
+                return dict(user)
+        return None
+
+    def get_by_id(self, user_id):
+        user = self.users.get(user_id)
+        return dict(user) if user else None
+
+    def create(self, username, display_name, password_hash):
+        if self.get_by_username(username):
+            raise DuplicateUsername(username)
+        user = self.add(username, "unused", display_name=display_name)
+        user["password_hash"] = password_hash
+        return user["id"]
+
+    def increment_failures(self, user_id):
+        self.users[user_id]["failed_attempts"] += 1
+        return self.users[user_id]["failed_attempts"]
+
+    def lock(self, user_id, until):
+        self.users[user_id]["locked_until"] = until
+
+    def reset_failures(self, user_id):
+        self.users[user_id]["failed_attempts"] = 0
+        self.users[user_id]["locked_until"] = None
+
+    def add_audit_event(self, actor_id, action, record):
+        self.events.append((actor_id, action, record))
+
+
+class Clock:
+    def __init__(self):
+        self.now = START
+
+    def __call__(self):
+        return self.now
+
+
+@pytest.fixture
+def store():
+    store = FakeStore()
+    store.add("rani", GOOD_PASSWORD, display_name="Rani Devi")
+    store.add("boss", GOOD_PASSWORD, role="Administrator", display_name="The Boss")
+    return store
+
+
+@pytest.fixture
+def clock():
+    return Clock()
+
+
+@pytest.fixture
+def app(store, clock):
+    app = create_app(store=store, clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
+    app.testing = True
+    return app
+
+
+class Browser:
+    """A test client that always talks HTTPS, like the live site."""
+
+    def __init__(self, app):
+        self.client = app.test_client()
+
+    def get(self, path):
+        return self.client.get(path, base_url="https://localhost")
+
+    def post(self, path, data=None):
+        return self.client.post(path, data=data or {}, base_url="https://localhost")
+
+    def token(self, path="/login"):
+        html = self.get(path).get_data(as_text=True)
+        return re.search(r'name="csrf_token" value="([^"]+)"', html).group(1)
+
+    def login(self, username="rani", password=GOOD_PASSWORD):
+        return self.post(
+            "/login",
+            {"csrf_token": self.token(), "username": username, "password": password},
+        )
+
+
+@pytest.fixture
+def browser(app):
+    return Browser(app)
+
+
+def register_form(browser, **overrides):
+    data = {
+        "csrf_token": browser.token("/register"),
+        "username": "newperson",
+        "display_name": "New Person",
+        "password": "a long enough phrase",
+    }
+    data.update(overrides)
+    return browser.post("/register", data)
+
+
+# --- the site works without a key, sign-in does not ---------------------------
+
+
+def test_sign_in_unavailable_without_a_key():
+    app = create_app(environ={})
+    client = app.test_client()
+    assert client.get("/login").status_code == 503
+    assert client.get("/").status_code == 200
+
+
+def test_an_unresolved_key_vault_reference_counts_as_no_key():
+    reference = "@Microsoft.KeyVault(SecretUri=https://kv.vault.azure.net/secrets/session-key/)"
+    app = create_app(environ={"SILVERCARE_SECRET_KEY": reference})
+    assert app.test_client().get("/login").status_code == 503
+
+
+def test_a_short_key_counts_as_no_key():
+    app = create_app(environ={"SILVERCARE_SECRET_KEY": "short"})
+    assert app.test_client().get("/login").status_code == 503
+
+
+# --- CSRF -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("path", ["/login", "/register", "/logout"])
+def test_forms_carry_a_csrf_token(browser, path):
+    browser.login()
+    assert re.search(r'name="csrf_token" value="[^"]{20,}"', browser.get(
+        "/account" if path == "/logout" else path
+    ).get_data(as_text=True))
+
+
+@pytest.mark.parametrize("path", ["/login", "/register", "/logout"])
+def test_post_without_csrf_token_is_refused(browser, path):
+    assert browser.post(path, {"username": "rani", "password": GOOD_PASSWORD}).status_code == 400
+
+
+def test_post_with_wrong_csrf_token_is_refused(browser):
+    browser.get("/login")
+    response = browser.post(
+        "/login", {"csrf_token": "wrong", "username": "rani", "password": GOOD_PASSWORD}
+    )
+    assert response.status_code == 400
+
+
+def test_a_csrf_failure_does_not_count_as_a_failed_sign_in(browser, store):
+    browser.get("/login")
+    browser.post("/login", {"csrf_token": "wrong", "username": "rani", "password": "x"})
+    assert store.get_by_username("rani")["failed_attempts"] == 0
+
+
+# --- register ---------------------------------------------------------------
+
+
+def test_register_makes_a_senior_with_a_hashed_password(browser, store):
+    response = register_form(browser)
+    assert response.status_code == 302
+    user = store.get_by_username("newperson")
+    assert user["role"] == "Senior"
+    assert user["password_hash"] != "a long enough phrase"
+    assert check_password_hash(user["password_hash"], "a long enough phrase")
+
+
+def test_register_signs_the_new_person_in(browser):
+    register_form(browser)
+    page = browser.get("/account")
+    assert page.status_code == 200
+    assert "New Person" in page.get_data(as_text=True)
+
+
+def test_register_ignores_a_role_in_the_form(browser, store):
+    register_form(browser, role="Administrator")
+    assert store.get_by_username("newperson")["role"] == "Senior"
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"password": "short"},
+        {"password": "x" * 129},
+        {"password": "newperson"},
+        {"username": "ab"},
+        {"username": "has space"},
+        {"username": "semi;colon"},
+        {"username": "<script>"},
+        {"display_name": ""},
+        {"display_name": "n" * 101},
+    ],
+)
+def test_register_refuses_bad_input(browser, store, overrides):
+    before = len(store.users)
+    response = register_form(browser, **overrides)
+    assert response.status_code == 400
+    assert len(store.users) == before
+
+
+def test_register_refuses_a_name_already_taken_in_any_letter_case(browser, store):
+    response = register_form(browser, username="RANI")
+    assert response.status_code == 400
+    assert "already" in response.get_data(as_text=True).lower()
+
+
+def test_register_page_escapes_what_was_typed(browser):
+    response = register_form(browser, username="<b>x</b>", display_name="<i>y</i>")
+    page = response.get_data(as_text=True)
+    assert "<b>x</b>" not in page and "&lt;b&gt;x&lt;/b&gt;" in page
+
+
+# --- sign in, sign out --------------------------------------------------------
+
+
+def test_sign_in_shows_the_account_page(browser):
+    assert browser.login().status_code == 302
+    page = browser.get("/account")
+    assert page.status_code == 200
+    assert "Rani Devi" in page.get_data(as_text=True)
+
+
+def test_wrong_password_and_unknown_name_look_the_same(browser):
+    wrong = browser.login(password="not the password")
+    unknown = browser.login(username="nobody", password="not the password")
+    assert wrong.status_code == unknown.status_code == 401
+    assert _message(wrong) == _message(unknown)
+    assert "incorrect" in _message(wrong).lower()
+
+
+def _message(response):
+    return re.search(r'<p class="error"[^>]*>(.*?)</p>', response.get_data(as_text=True), re.DOTALL).group(1)
+
+
+def test_sign_in_refuses_an_overlong_password_without_hashing_it(browser):
+    assert browser.login(password="x" * 5000).status_code == 401
+
+
+def test_sign_in_issues_a_new_csrf_token(browser):
+    before = browser.token()
+    browser.login()
+    html = browser.get("/account").get_data(as_text=True)
+    assert before not in html
+
+
+def test_sign_out_ends_the_session(browser):
+    browser.login()
+    token = re.search(r'name="csrf_token" value="([^"]+)"', browser.get("/account").get_data(as_text=True)).group(1)
+    assert browser.post("/logout", {"csrf_token": token}).status_code == 302
+    assert browser.get("/account").status_code == 302
+
+
+def test_sign_out_by_a_plain_link_does_not_work(browser):
+    browser.login()
+    assert browser.get("/logout").status_code == 405
+    assert browser.get("/account").status_code == 200
+
+
+# --- lockout: five failures, fifteen minutes ------------------------------------
+
+
+def fail(browser, times):
+    for _ in range(times):
+        browser.login(password="not the password")
+
+
+def test_four_failures_do_not_lock_the_account(browser):
+    fail(browser, 4)
+    assert browser.login().status_code == 302
+
+
+def test_five_failures_lock_the_account_even_for_the_right_password(browser):
+    fail(browser, 5)
+    response = browser.login()
+    assert response.status_code == 429
+    assert browser.get("/account").status_code == 302
+
+
+def test_the_lock_ends_after_fifteen_minutes(browser, clock):
+    fail(browser, 5)
+    clock.now += timedelta(minutes=14, seconds=59)
+    assert browser.login().status_code == 429
+    clock.now += timedelta(seconds=2)
+    assert browser.login().status_code == 302
+
+
+def test_a_success_clears_the_failures(browser, store):
+    fail(browser, 3)
+    browser.login()
+    assert store.get_by_username("rani")["failed_attempts"] == 0
+    browser2 = Browser(browser.client.application)
+    fail(browser2, 4)
+    assert browser2.login().status_code == 302
+
+
+def test_failures_after_a_lock_do_not_extend_it_forever(browser, clock, store):
+    fail(browser, 5)
+    locked_until = store.get_by_username("rani")["locked_until"]
+    fail(browser, 3)
+    assert store.get_by_username("rani")["locked_until"] == locked_until
+
+
+def test_an_expired_lock_gives_a_fresh_set_of_attempts(browser, clock):
+    fail(browser, 5)
+    clock.now += timedelta(minutes=16)
+    fail(browser, 4)
+    assert browser.login().status_code == 302
+
+
+# --- cookie -----------------------------------------------------------------------
+
+
+def test_session_cookie_is_secure_httponly_and_samesite(browser):
+    response = browser.get("/login")
+    cookie = response.headers["Set-Cookie"]
+    assert "Secure" in cookie
+    assert "HttpOnly" in cookie
+    assert "SameSite=Lax" in cookie
+
+
+def test_the_cookie_does_not_hold_the_password_or_role(browser):
+    browser.login()
+    cookie = browser.client.get_cookie("session", domain="localhost")
+    assert cookie is not None
+    assert GOOD_PASSWORD not in cookie.value
+    assert "Administrator" not in cookie.value
+
+
+def test_auth_pages_are_not_cached(browser):
+    for path in ("/login", "/register"):
+        assert "no-store" in browser.get(path).headers["Cache-Control"]
+    browser.login()
+    assert "no-store" in browser.get("/account").headers["Cache-Control"]
+
+
+# --- roles and guards ----------------------------------------------------------------
+
+
+def test_account_needs_sign_in(browser):
+    response = browser.get("/account")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
+
+
+def test_admin_page_needs_sign_in(browser):
+    response = browser.get("/admin")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
+
+
+def test_a_senior_gets_not_found_on_the_admin_page(browser):
+    browser.login()
+    assert browser.get("/admin").status_code == 404
+
+
+def test_an_administrator_can_open_the_admin_page(browser):
+    browser.login("boss")
+    response = browser.get("/admin")
+    assert response.status_code == 200
+    assert "The Boss" in response.get_data(as_text=True)
+
+
+def test_a_session_for_a_deleted_account_stops_working(browser, store):
+    browser.login()
+    store.users.clear()
+    assert browser.get("/account").status_code == 302
+
+
+def test_a_role_change_applies_at_once(browser, store):
+    browser.login("boss")
+    store.users[2]["role"] = "Senior"
+    assert browser.get("/admin").status_code == 404
+
+
+# --- the SQL the real store sends ----------------------------------------------------------
+
+
+class FakeCursor:
+    def __init__(self, rows=None, rowcount=1):
+        self.calls = []
+        self.rows = rows or []
+        self.rowcount = rowcount
+
+    def execute(self, sql, params=()):
+        self.calls.append((sql, tuple(params)))
+        return self
+
+    def fetchone(self):
+        return self.rows[0] if self.rows else None
+
+
+class FakeConnection:
+    def __init__(self, cursor):
+        self._cursor = cursor
+        self.commits = 0
+        self.closed = False
+
+    def cursor(self):
+        return self._cursor
+
+    def commit(self):
+        self.commits += 1
+
+    def close(self):
+        self.closed = True
+
+
+def sql_store(cursor):
+    connection = FakeConnection(cursor)
+    return SqlUserStore(lambda: connection), connection
+
+
+def test_sql_store_sends_the_name_as_a_parameter_never_in_the_text():
+    cursor = FakeCursor(rows=[(1, "x", "X", "hash", "Senior", 0, None)])
+    store, connection = sql_store(cursor)
+    store.get_by_username("x' OR '1'='1")
+    sql, params = cursor.calls[0]
+    assert "OR '1'" not in sql
+    assert params == ("x' OR '1'='1",)
+    assert connection.closed
+
+
+def test_sql_store_maps_a_row_to_a_user():
+    until = datetime(2026, 12, 15, 9, 15)
+    cursor = FakeCursor(rows=[(7, "rani", "Rani Devi", "hash", "Senior", 2, until)])
+    store, _ = sql_store(cursor)
+    assert store.get_by_username("rani") == {
+        "id": 7,
+        "username": "rani",
+        "display_name": "Rani Devi",
+        "password_hash": "hash",
+        "role": "Senior",
+        "failed_attempts": 2,
+        "locked_until": until,
+    }
+
+
+def test_sql_store_returns_none_for_no_row():
+    store, _ = sql_store(FakeCursor())
+    assert store.get_by_username("nobody") is None
+    assert store.get_by_id(99) is None
+
+
+def test_sql_store_creates_only_a_senior_account():
+    cursor = FakeCursor(rows=[(5,)])
+    store, connection = sql_store(cursor)
+    assert store.create("rani", "Rani", "hash") == 5
+    sql, params = cursor.calls[0]
+    assert "'Senior'" in sql
+    assert params == ("rani", "Rani", "hash")
+    assert connection.commits == 1
+
+
+def test_sql_store_reports_a_duplicate_name():
+    class DriverError(Exception):
+        pass
+
+    class Duplicate(FakeCursor):
+        def execute(self, sql, params=()):
+            raise DriverError("Violation of UNIQUE KEY constraint (2627)")
+
+    store, _ = sql_store(Duplicate())
+    with pytest.raises(DuplicateUsername):
+        store.create("rani", "Rani", "hash")
+
+
+def test_sql_store_counts_a_failure_in_one_statement():
+    cursor = FakeCursor(rows=[(3,)])
+    store, connection = sql_store(cursor)
+    assert store.increment_failures(7) == 3
+    sql, params = cursor.calls[0]
+    assert "failed_attempts + 1" in sql
+    assert params == (7,)
+    assert connection.commits == 1
+
+
+# --- a paused database ---------------------------------------------------------------------
+
+
+class PausedStore(FakeStore):
+    def get_by_username(self, username):
+        raise db.DatabaseUnavailable("Database 'silvercare' is not currently available")
+
+
+def test_a_paused_database_shows_a_friendly_page_not_a_crash(clock):
+    app = create_app(
+        store=PausedStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY}
+    )
+    app.testing = False  # in production the error handler decides, not the test runner
+    browser = Browser(app)
+    response = browser.login()
+    page = response.get_data(as_text=True)
+    assert response.status_code == 503
+    assert response.headers["Retry-After"] == "30"
+    assert "waking up" in page
+    assert "Traceback" not in page and "not currently available" not in page
+
+
+def test_the_live_store_waits_only_a_few_seconds_for_a_paused_database(monkeypatch):
+    seen = {}
+
+    def fake_connect(environ=None, **kwargs):
+        seen.update(kwargs)
+        return "connection"
+
+    monkeypatch.setattr(db, "connect", fake_connect)
+    app = create_app(environ={"SILVERCARE_SECRET_KEY": KEY})
+    assert app.config["STORE"]._connect() == "connection"
+    # gunicorn stops a request after 30 seconds, so a web request cannot wait two minutes.
+    assert seen["attempts"] * seen["delay_seconds"] < 30
+
+
+# --- audit events ----------------------------------------------------------------------------
+
+
+def actions(store):
+    return [action for _actor, action, _record in store.events]
+
+
+def test_a_sign_in_is_recorded_for_that_account(browser, store):
+    browser.login()
+    assert store.events == [(1, "sign_in", "users/1")]
+
+
+def test_a_wrong_password_is_recorded_for_a_known_account(browser, store):
+    browser.login(password="not the password")
+    assert store.events == [(1, "sign_in_failed", "users/1")]
+
+
+def test_the_fifth_failure_also_records_the_lock(browser, store):
+    fail(browser, 5)
+    assert actions(store) == ["sign_in_failed"] * 5 + ["account_locked"]
+
+
+def test_tries_on_a_locked_account_add_nothing(browser, store):
+    fail(browser, 5)
+    count = len(store.events)
+    fail(browser, 10)
+    assert len(store.events) == count
+
+
+def test_an_unknown_name_is_not_stored_and_its_text_is_not_logged(browser, store, caplog):
+    with caplog.at_level(logging.WARNING):
+        browser.login(username="mallory-typed-a-password-here", password="x")
+    assert store.events == []
+    assert "unknown username" in caplog.text
+    assert "mallory" not in caplog.text
+
+
+def test_registering_is_recorded(browser, store):
+    register_form(browser)
+    new_id = store.get_by_username("newperson")["id"]
+    assert store.events == [(new_id, "registered", f"users/{new_id}")]
+
+
+def test_signing_out_is_recorded(browser, store):
+    browser.login()
+    token = re.search(
+        r'name="csrf_token" value="([^"]+)"', browser.get("/account").get_data(as_text=True)
+    ).group(1)
+    browser.post("/logout", {"csrf_token": token})
+    assert actions(store) == ["sign_in", "sign_out"]
+
+
+def test_a_refused_form_records_nothing(browser, store):
+    browser.get("/login")
+    browser.post("/login", {"csrf_token": "wrong", "username": "rani", "password": "x"})
+    assert store.events == []
+
+
+def test_no_event_holds_a_password_or_a_name_typed_in(browser, store):
+    browser.login(password="a secret I typed wrong")
+    browser.login()
+    text = repr(store.events)
+    assert "secret" not in text and GOOD_PASSWORD not in text and "rani" not in text
+
+
+def test_the_sql_store_writes_an_audit_event_with_parameters():
+    cursor = FakeCursor()
+    store, connection = sql_store(cursor)
+    store.add_audit_event(7, "sign_in", "users/7")
+    sql, params = cursor.calls[0]
+    assert sql.startswith("INSERT INTO audit_events")
+    assert params == (7, "sign_in", "users/7")
+    assert connection.commits == 1
+
+
+# --- the session cannot be kept alive forever ------------------------------------------------
+
+
+def test_a_session_ends_after_eight_hours_even_if_it_is_still_used(browser, clock):
+    browser.login()
+    clock.now += timedelta(hours=7, minutes=59)
+    assert browser.get("/account").status_code == 200
+    clock.now += timedelta(minutes=2)
+    assert browser.get("/account").status_code == 302
+
+
+def test_a_session_without_a_start_time_is_refused(browser, app):
+    browser.login()
+    with browser.client.session_transaction(base_url="https://localhost") as session:
+        del session["iat"]
+    assert browser.get("/account").status_code == 302

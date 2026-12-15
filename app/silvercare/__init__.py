@@ -1,9 +1,14 @@
 import json
 import mimetypes
+import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from flask import Flask, render_template
 from jinja2 import StrictUndefined
+
+from silvercare import auth, db
+from silvercare.accounts import SqlUserStore
 
 # Windows can report a different type for SVG files, which browsers refuse to show.
 mimetypes.add_type("image/svg+xml", ".svg")
@@ -11,9 +16,42 @@ mimetypes.add_type("image/svg+xml", ".svg")
 TRANSLATIONS_FILE = Path(__file__).with_name("translations.json")
 
 
-def create_app() -> Flask:
+def _utc_now() -> datetime:
+    """Now in UTC with no time zone attached, the way the database stores it."""
+    return datetime.now(UTC).replace(tzinfo=None)
+
+
+# gunicorn stops a request after 30 seconds, so a page cannot wait for the database
+# as long as the seed script does. Three tries, five seconds apart, then a friendly page.
+WEB_ATTEMPTS = 3
+WEB_DELAY_SECONDS = 5
+
+
+def _web_connect(environ):
+    return db.connect(environ, attempts=WEB_ATTEMPTS, delay_seconds=WEB_DELAY_SECONDS)
+
+
+def create_app(*, store=None, clock=None, environ=None) -> Flask:
+    """Build the site. `store` and `clock` are replaced in tests."""
+    environ = os.environ if environ is None else environ
     app = Flask(__name__)
     app.jinja_env.undefined = StrictUndefined
+
+    # Sign-in needs a key from Key Vault. Without a usable one the rest of the
+    # site still works and the sign-in pages say they are unavailable.
+    key = environ.get("SILVERCARE_SECRET_KEY")
+    app.config.update(
+        AUTH_ENABLED=auth.usable_key(key),
+        STORE=store if store is not None else SqlUserStore(lambda: _web_connect(environ)),
+        CLOCK=clock if clock is not None else _utc_now,
+        SESSION_COOKIE_SECURE=True,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=auth.SESSION_HOURS),
+    )
+    if app.config["AUTH_ENABLED"]:
+        app.secret_key = key
+    app.register_blueprint(auth.bp)
     translations = json.loads(TRANSLATIONS_FILE.read_text(encoding="utf-8"))
 
     @app.get("/")
@@ -23,6 +61,13 @@ def create_app() -> Flask:
     @app.get("/health")
     def health():
         return {"status": "ok"}
+
+    @app.errorhandler(db.DatabaseUnavailable)
+    def database_waking(_error):
+        response = app.make_response(render_template("auth/database_waking.html"))
+        response.status_code = 503
+        response.headers["Retry-After"] = "30"
+        return response
 
     @app.errorhandler(404)
     def not_found(_error):

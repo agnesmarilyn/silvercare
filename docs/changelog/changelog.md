@@ -6,91 +6,127 @@ Newest date first.
 
 ### Added
 
-- The Chair yoga activity is now "Kampung get-together makan session" across
-  Home, My plans and Find activities, with the supplied makan illustration.
-  - Purpose: match the requested activity and artwork.
-  - Behavior: only the activity title and decorative icon change; its existing
-    time and venue remain.
-- The Medication reminders card now also shows the pill illustration used on
-  the Home screen.
-  - Purpose: make the medication reminder easier to recognise.
-  - Behavior: the decorative pill image appears in the reminder card header.
-- Find activities now shows the Chair yoga illustration and the supplied
-  watercolour palette beside their activity names.
-  - Purpose: help users recognise the activities visually.
-  - Behavior: both images are decorative; the text labels remain unchanged.
-- The Medication reminders screen now shows the supplied example medicines and
-  tablet strengths in a separate list.
-  - Purpose: make medication names and strengths visible without implying that
-    they are all part of the 2:00 pm reminder.
-  - Behavior: lists Atorvastatin Tablet 20mg, Apixaban Tablet 5mg and
-    AmLODIPine Tablet 2.5mg, with translated guidance to follow the prescription
-    for timing and number of tablets.
-  - Constraints: example information only; it does not set or verify a
-    medication schedule.
-- A full-width Medication refill bar below the medication reminder actions.
-  - Purpose: make the refill label visible and easy to find.
-  - Behavior: displays translated white text in a green bar.
-  - Constraints: informational only; it does not initiate a refill.
-- Chair yoga now shows two older Asian women, keeping the blue-and-red and
-  yellow-and-brown outfits from the previous illustration.
-  - Purpose: match the requested activity artwork and remove the third person.
-  - Behavior: both women remain visible together beside the Chair yoga title.
-  - Constraints: decorative only; the activity itself is unchanged.
-- The supplied illustration of three older adults doing chair yoga, with its white background removed, beside the Chair yoga title on the Home screen.
-  - Purpose: make the seated yoga activity easier to recognise at a glance.
-  - Behavior: the decorative icon sits right-aligned on the same row as the
-    activity title.
-  - Constraints: the icon does not change the booked activity or card behavior.
-- The attached sunflower artwork is used beside every "Community garden visit"
-  label on the home and My plans screens.
-  - Purpose: make the garden activity easier to recognise at a glance.
-  - Behavior: the icon appears next to the translated garden title and is hidden
-    from screen readers because the title already provides the meaning.
-  - Constraints: decorative only; it does not add a link or change activity
-    behaviour.
+- Audit events for sign-in, and an 8-hour limit on every session.
+  - Purpose: close two gaps from the security review of the sign-in code.
+  - Behavior: sign-ins, wrong passwords, lockouts, registrations and sign-outs
+    are written to `audit_events` as who and what (`users/<id>`), never a
+    password or anything typed in. A wrong password for a name that does not
+    exist cannot be stored (the table needs a real account), so it goes to the
+    app log without the name. Tries on an already locked account add nothing,
+    so the table cannot be flooded. A session now ends 8 hours after sign-in
+    however often it is used, on top of the 2-hour idle limit.
+  - Constraints: everyone who was signed in when this deploys has to sign in
+    once more, because old sessions have no start time. Reading the audit events
+    is not built yet; use the Query editor.
+
+### Fixed
+
+- A paused free database no longer produces a raw server error on sign-in. See
+  `docs/changelog/bugfixes.md`.
+
+### Added
+
+- Sign-in for the website: register, sign in and sign out, plus an account page
+  and an administrator page (`app/silvercare/auth.py`, `accounts.py`, templates
+  under `templates/auth/`).
+  - Purpose: stage 2 tasks 3 and 4, so seniors and administrators can have
+    their own accounts and the pages that follow can be protected.
+  - Behavior: passwords are hashed (never stored or logged). Five wrong
+    passwords lock the account for 15 minutes. Every form carries a CSRF token.
+    The session cookie is HTTPS-only, hidden from scripts and not sent across
+    sites, and lasts 2 hours. Whoever the cookie names is looked up again on
+    every protected page. Anyone can register, always as a Senior; only the seed
+    script makes administrators. A senior who opens `/admin` gets "not found".
+  - Constraints: needs the session key from Key Vault; without a usable key the
+    sign-in pages answer 503 and the rest of the site works. Nothing on the home
+    page links to sign-in yet. Not yet done: audit events, an absolute session
+    limit, per-address throttling, and a gunicorn timeout long enough for the
+    database wake-up. The SQL has only been tested against a stand-in database,
+    so check it on the live site after deployment.
 
 ### Changed
 
-- The Help screen now says "You don’t have to speak."
-  - Purpose: use the requested phrasing.
-  - Behavior: wording only; the available help options are unchanged.
-- The contact preference now says "Please contact me via text."
-  - Purpose: clarify the text-message contact option.
-  - Behavior: wording only; the contact preference is unchanged.
-- The caregiver copy now says "Cancellation is allowed up to 2 hours before
-  the appointment."
-  - Purpose: make the cancellation cutoff grammatically clear.
-  - Behavior: wording only; the two-hour cutoff is unchanged.
-- The caregiver description now says "Access and book activities on behalf."
-  - Purpose: align the description with the "Access activities" button.
-  - Behavior: copy only; booking permissions and cancellation policy are unchanged.
-- The caregiver action button now reads "Access activities", with a matching
-  demo notice.
-  - Purpose: describe the activity access action clearly.
-  - Behavior: the button remains a demo-only action.
-- The caregiver card now says "Daughter" and describes booking on behalf,
-  with cancellations allowed up to 2 hours before the appointment.
-  - Purpose: make the caregiver role and cancellation cutoff clear.
-  - Behavior: copy only; booking permissions and actions are unchanged.
-- The caregiver action button now reads "Booking", with a demo notice that
-  booking is unavailable.
-  - Purpose: label the caregiver's booking action clearly.
-  - Behavior: the button remains a demo-only action.
-- The medication prompt no longer says "scheduled", and the Medication refill
-  bar now matches the Remind me in 10 minutes control's width and colors.
-  - Purpose: simplify the prompt and visually group the reminder and refill
-    options.
-  - Behavior: the refill bar shares the reminder control's pale background,
-    dark text, height, and width.
-  - Constraints: the refill label remains informational only.
-- The Chair yoga illustration now shows one older Asian man and one older
-  Asian woman seated side by side. The woman remains in blue and red, and the
-  man wears yellow and brown.
-- The Home banner now uses the supplied SilverCare banner image, replacing the
-  original illustrated garden and separate gardening-group overlay.
-- The Home banner now uses the user's SC.jpeg image and preserves its full
-  aspect ratio so the older people remain visible at different screen sizes.
+- `docs/stage2-database-setup.md` section 5 (Key Vault) now has the step that
+  makes Azure look the session key up again, and a check that it resolved.
+  - Purpose: a restart alone does not clear Azure's remembered failure.
+  - Behavior: documents only; nothing in the site or Terraform changes.
+  - Constraints: use a file for the setting, because the parentheses in the
+    value break `az` on Windows.
+
+### Added
+
+- Terraform for a Key Vault (`infra/keyvault.tf`) that holds the key signing the
+  website's sign-in sessions, and a setting that points the website at it.
+  - Purpose: keep the session key out of the Terraform records, the repository
+    and the pipeline logs.
+  - Behavior: the website's own identity may read secrets; the owner may store
+    and rotate them. Terraform creates the vault but never the key. The owner
+    stores it once (`docs/stage2-database-setup.md`, section 5).
+  - Constraints: needs `Microsoft.KeyVault` registered first by the owner. Uses
+    access policies, because the pipeline cannot create role assignments. Purge
+    protection is off so the name can be reused; soft delete keeps deleted
+    secrets for 7 days. The vault accepts public requests because the free web
+    plan has no fixed address.
+
+### Changed
+
+- `app/requirements.txt` now lists `mssql-python==1.19.0`, the SQL driver the
+  website needs to reach the database.
+  - Purpose: let the website open a database connection with its own identity.
+  - Behavior: the next deployment installs the driver. Nothing in the site calls
+    the database yet.
+  - Constraints: the driver already worked on App Service in the throwaway
+    test, but check the site still starts after the deployment.
+- `docs/stage2-database-setup.md` uses the firewall rule name `owner-laptop`
+  throughout, matching the commands the owner actually ran.
+
+### Added
+
+- A section in `docs/stage2-database-setup.md` for adding the other group
+  members as database owners (`db_owner`).
+  - Purpose: Azure SQL allows one server administrator, and the school Entra
+    tenant cannot make groups, so the others join as database owners.
+  - Behavior: documents only; the administrator runs a short SQL command per
+    person. They can create tables and change data, but not server settings.
+  - Constraints: the users live in the database, not in Terraform, and each
+    person needs a temporary firewall rule for their own address.
+- Terraform for the stage 2 database (`infra/sql.tf`): a free Azure SQL server
+  and database in East Asia, with Microsoft Entra-only sign-in and no SQL
+  password. The website gets three settings that point at it.
+  - Purpose: give the website a database at no cost, without the paid plan.
+  - Behavior: the database pauses when the monthly free allowance runs out
+    instead of billing. The website's own identity signs in. Nothing in the site
+    uses the database yet.
+  - Constraints: needs two pipeline variables (`SQL_ADMIN_LOGIN`,
+    `SQL_ADMIN_OBJECT_ID`) before merging, a one-time database user for the
+    website (`docs/stage2-database-setup.md`), and a new provider, AzAPI,
+    because the azurerm provider cannot create the free-offer database. The
+    database is reachable from the internet (firewall rule for Azure services),
+    not a private network.
+- Step-by-step instructions for the owner to run stage 2 Task 0
+  (`docs/superpowers/plans/2026-12-15-stage2-task0-steps.md`): create a
+  throwaway free Azure SQL database, test the driver and managed identity on App
+  Service, measure the wake-up time, then delete it.
+  - Result: the owner ran it on 2026-12-15. The free database, Entra-only
+    sign-in, the app's managed identity on the Free plan and `mssql-python` all
+    worked on App Service. The wake-up time was not measured. Everything made
+    for the test was deleted.
+- Stage 2 database files for the free Azure SQL database: the six-table schema
+  (`app/silvercare/schema.sql`), a connection helper (`app/silvercare/db.py`),
+  fictional demo data (`app/silvercare/demo_data.py`) and a seed script
+  (`app/seed_demo.py`).
+  - Purpose: give the group believable data to log in and look at once the
+    database exists.
+  - Behavior: nothing in the website uses them yet, so the live site is
+    unchanged. The seed script is run by hand, adds one administrator and eight
+    seniors, and can be run again without making copies. `--reset` deletes only
+    demo rows and needs `SILVERCARE_ENV=demo`.
+  - Constraints: not yet run against Azure SQL. The tests use an in-memory
+    SQLite copy, so they check the seed's logic, not that Azure SQL accepts it.
+    The SQL driver (`mssql-python`) is not yet in `requirements.txt` because
+    adding it needs approval and a check that it works on App Service (plan
+    Task 0). Passwords come from the environment and are never stored.
+
 - Draft plan for stage 2 on the free Azure SQL Database, with fictional demo data
   (`docs/superpowers/plans/2026-12-15-silvercare-stage2-azure-sql-free.md`).
   - Purpose: avoid the paid Basic B1 plan and PostgreSQL server, and give the
@@ -101,46 +137,9 @@ Newest date first.
 
 ### Changed
 
-- Find activities now says "Seat available" for the kampung makan session.
-- Watercolour afternoon now starts at 3:00 pm at Ang Mo Kio Community Club.
-- The Find activities category for the kampung makan session now says "Eat".
-- Only Find activities now uses "Kampung get-together makan session" and its
-  supplied icon; Home and My plans retain Chair yoga and its icon.
-- The Home banner is now displayed smaller to reduce the sky and cloud area
-  while preserving the full image without cropping.
-- The Home banner is full-width again and shifted slightly upward, with its
-  natural aspect ratio preserved.
-- Parentheses have been removed from the Home medication time label in English,
-  Chinese and Tamil.
-- The Medication reminders pill icon now shares the afternoon reminder time row.
-- My plans now shows the Chair yoga illustration beside the activity name,
-  matching the Home screen.
-- The English activity detail now says "Seat available".
-- The medication instruction now refers to afternoon "doses" rather than a
-  single dose.
-- The medication disclaimer now reads "This is not a medical advice."
-- The medication names beneath the afternoon reminder now use slightly smaller
-  text while continuing to scale with the text-size setting.
-- The three medication names and strengths now appear directly beneath the
-  2:00 pm afternoon reminder time.
-  - Purpose: show which medicines are associated with that reminder.
-  - Behavior: lists Atorvastatin - 20mg, Apixaban - 5mg and AmLODIPine - 2.5mg.
-- The medication list no longer shows the "Example medicines" heading or the
-  explanatory tablet-strength note.
-  - Purpose: remove the requested heading and note.
-  - Behavior: the medication entries remain visible on the Medication screen.
-- The medication intro now says reminders are aligned with the user's medical
-  plan, while retaining the medical-advice disclaimer.
-  - Purpose: use the requested wording.
-- The green medication action now matches the width of the light-green reminder
-  and refill bars below it.
-  - Purpose: align the medication controls for easier scanning and tapping.
-  - Behavior: all three controls share the same width-controlled vertical group.
-- Upcoming activity dates now show the full date "16 Dec 26" in English, with
-  localized full dates in Chinese and Tamil.
-  - Purpose: remove ambiguity from the previous weekday-and-day-only label.
-  - Behavior: both Home and My plans use a day, month and year.
-- The English Medication tile now uses sentence case: "Medication plan".
+- `infra/bootstrap.ps1` now also registers the `Microsoft.Sql` service, and
+  `scripts/terraform-init.sh` now requires the pipeline variables
+  `SQL_ADMIN_LOGIN` and `SQL_ADMIN_OBJECT_ID`.
 
 ## 2026-12-14
 
@@ -171,20 +170,6 @@ Newest date first.
 - Rewrote `docs/AI-skills/install.md`. It now starts with a table of the skills
   and links the MCP Market pages for the security check and the architecture
   diagram skill. The install commands are the same.
-- The caregiver screen now says Lina can view and book activities on behalf
-  of her parents, and appointments can be amended at any time.
-- The Home navigation tile now says "Medication Plan" in all three languages;
-  its styling, layout and route are unchanged.
-- The Home navigation tile and its screen are now labelled "My caregivers"
-  in all three languages; the existing route and tile layout are unchanged.
-- The Home medication reminder now opens the medication screen, shows a
-  translated afternoon time, and reflects the taken time from that screen.
-  Its pill art sits directly on the card, with an upcoming-medication badge
-  and a visible chevron.
-- The medication reminder card now uses a short, translated water prompt
-  instead of repeating the medical disclaimer already shown above it.
-- The medication reminder now has a translated "I took my medication" action,
-  a localized taken-time state with Undo, and clearer time and reminder controls.
 - The planned infrastructure diagram in `docs/planned/` now shows scaling out
   only. The scale-up labels and the Azure DevOps box are gone, and an Azure
   box surrounds the resource group.
@@ -227,18 +212,18 @@ Newest date first.
 - The website now remembers the chosen language, text size and high contrast
   setting between visits.
   - Purpose: seniors keep their chosen look and language instead of resetting
-  them every time the page loads.
+    them every time the page loads.
   - Behavior: the choices are saved in the visitor's own browser and applied
-  again on the next visit.
+    again on the next visit.
   - Constraints: saved only on the visitor's device; nothing is sent to the
-  server. If the browser blocks saving, the page still works as before.
+    server. If the browser blocks saving, the page still works as before.
 - Opening a screen now moves the keyboard focus to that screen's title.
   - Purpose: screen-reader and keyboard users land at the start of the new
-  screen instead of losing their place.
-  - Behavior: the title receives focus but stays out of the Tab order, and the
-  page remains at the top.
+    screen instead of losing their place.
+  - Behavior: the title receives focus but stays out of the Tab order, and
+    the page remains at the top.
   - Constraints: only the main screens; the language panel already manages
-  its own focus.
+    its own focus.
 
 ### Fixed
 

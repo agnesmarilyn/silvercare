@@ -1,34 +1,47 @@
 # Bug fixes
 
-## 2026-12-15: activity update applied to the wrong screens
+## 2026-12-15: signing in after the database paused showed a raw server error
 
-- **Problem:** Home and My plans changed to the kampung makan activity even
-  though only Find activities was meant to change.
-- **Cause:** the replacement was applied to every screen using the Chair yoga
-  label.
-- **Fix:** restored Chair yoga on Home and My plans; the new title and icon are
-  limited to Find activities.
-- **Regression risk:** low. A regression test checks all three screen sections.
+- **Problem:** the first sign-in after the free database paused showed "Internal
+  Server Error". A second try a minute later worked.
+- **Cause:** the retry code looked for Azure error numbers (such as `40613`) in
+  the driver's message, but the real message has only words ("is not currently
+  available"), so it never retried. The error also had no friendly page, and a
+  web request cannot wait the two minutes the seed script waits (gunicorn stops
+  a request after 30 seconds).
+- **Fix:** the retry also recognises those words. Web pages try three times,
+  five seconds apart, then show a "the system is waking up, try again in a
+  minute" page (HTTP 503, with `Retry-After`). The seed script still waits up to
+  two minutes.
+- **Regression risk:** low. Tests use the real message text. If the driver is
+  upgraded, check that the paused-database message still contains those words.
 
-## 2026-12-15: activity label and artwork no longer matched
+## 2026-12-15: the website went down after a cancelled deployment
 
-- **Problem:** the Chair yoga title and illustration did not match the requested
-  kampung makan activity.
-- **Cause:** the activity label and icon were still configured for Chair yoga.
-- **Fix:** updated the title and decorative icon across Home, My plans and Find
-  activities.
-- **Regression risk:** low. The existing time and venue remain unchanged; tests
-  verify the replacement title and image on all three cards.
+- **Problem:** after a deployment hung for about 10 minutes, the run was
+  cancelled and the site returned HTTP 503 until the next deployment finished.
+- **Cause:** the build that runs on the server (`SCM_DO_BUILD_DURING_DEPLOYMENT`)
+  stalled with no output. Cancelling it left the site's folder with
+  `requirements.txt` and a half-written archive but no app code, so the web
+  server failed with `No module named 'silvercare'`. Restarting did not help.
+  Why the build stalled is not known; it did not happen on the next run.
+- **Fix:** a fresh pipeline run redeployed the code. Nothing in the repository
+  changed.
+- **Regression risk:** medium. Do not cancel a deployment mid-build if it can be
+  avoided; if you must, start a new run straight away. Building the packages in
+  the pipeline instead of on the server would remove this risk (not done yet).
 
-## 2026-12-15: home banner looked too small and low
+## 2026-12-15: the website could not read the session key from Key Vault
 
-- **Problem:** the banner looked undersized, and its artwork sat too low.
-- **Cause:** reducing the image width shrank the entire scene instead of raising
-  the artwork within the banner.
-- **Fix:** restored the banner to full width and shifted it upward while keeping
-  its natural proportions.
-- **Regression risk:** low. A small amount of sky is clipped at the top; check
-  that the garden and people remain visible at desktop and mobile widths.
+- **Problem:** after the key was stored, the setting still showed
+  `AccessToKeyVaultDenied`, and a restart did not change it.
+- **Cause:** Terraform saved the website's settings before the vault's access
+  policy existed (the policy needs the website's identity, so it comes second).
+  Azure tried the lookup once, was denied, and kept that result.
+- **Fix:** re-saving the same setting made Azure look again, and it showed
+  `Resolved`. `docs/stage2-database-setup.md` section 5 now includes this step.
+- **Regression risk:** low. It repeats if the vault is ever recreated, so do the
+  same re-save after it.
 
 ## 2026-12-14: a damaged saved language blanked every label
 
