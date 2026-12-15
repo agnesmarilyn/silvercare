@@ -23,6 +23,11 @@ resource "azurerm_mssql_server" "main" {
     object_id                   = var.sql_admin_object_id
     azuread_authentication_only = true
   }
+
+  lifecycle {
+    # Deleting the server deletes the database in it.
+    prevent_destroy = true
+  }
 }
 
 # Lets Azure services, including the website, reach the server. Its address
