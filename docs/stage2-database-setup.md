@@ -176,6 +176,51 @@ az rest --method get --uri "https://management.azure.com/subscriptions/<subscrip
 To rotate the key, repeat steps 2 and 3. Everyone is signed out when it
 changes.
 
+## 6. Narrow what the website may do in the database
+
+At first the website's database user could read and write every table. Now it gets
+a role, `silvercare_app` (`app/silvercare/grants.sql`), that allows only what the
+code uses: read accounts, add a Senior, update the lockout counters, and read and
+add audit events. It cannot delete accounts or change or delete audit events. The
+administrator does this once, in this order, checking sign-in between steps.
+
+1. Open a temporary firewall rule for your computer (section 3, step 1).
+2. Create the role, then put the website in it. This needs `mssql-python` and
+   Flask in a throwaway virtual environment, and is run from the `app` folder:
+
+```python
+from silvercare import db
+
+conn = db.connect({
+    "SILVERCARE_SQL_SERVER": "<sql_server_name>.database.windows.net",
+    "SILVERCARE_SQL_DATABASE": "silvercare",
+    "SILVERCARE_SQL_AUTH": "ActiveDirectoryDefault",
+})
+db.apply_grants(conn)
+cursor = conn.cursor()
+cursor.execute("ALTER ROLE silvercare_app ADD MEMBER [<app_name>]")
+conn.commit()
+print("role created and website added")
+```
+
+3. Check the website still signs in (the audit trail is already protected by now,
+   because a DENY beats any other role).
+4. Take the website out of the broad roles. Run the same kind of snippet:
+
+```python
+cursor.execute("ALTER ROLE db_datareader DROP MEMBER [<app_name>]")
+cursor.execute("ALTER ROLE db_datawriter DROP MEMBER [<app_name>]")
+conn.commit()
+```
+
+5. Check sign-in again, then remove the firewall rule (section 3, step 4).
+
+To undo step 4 if something breaks, add the two roles back with `ADD MEMBER`.
+
+When a new feature needs a table, add its `GRANT` lines to `grants.sql` in the same
+change, add the table to `TABLES_IN_USE` in `app/tests/test_grants.py`, and run
+`db.apply_grants` again (it is safe to repeat).
+
 ## Things to know
 
 - The database pauses after 60 minutes idle. The first request afterwards waits
@@ -184,5 +229,5 @@ changes.
   replace it. A person has to decide that.
 - The server allows "Azure services" through its firewall because the free plan's
   address is not fixed. Entra-only sign-in and TLS 1.2 are the protection.
-- The app's database user can read and write every table. Narrow this before
-  stage 3 (see the stage 2 plan).
+- Until section 6 is done, the app's database user can read and write every
+  table. Afterwards it has only the permissions in `grants.sql`.

@@ -6,6 +6,22 @@ Newest date first.
 
 ### Added
 
+- A narrow database role for the website (`app/silvercare/grants.sql`), the
+  steps to apply it (`docs/stage2-database-setup.md`, section 6), and tests
+  (`app/tests/test_grants.py`).
+  - Purpose: the website's database user could read and write every table,
+    including changing or deleting audit events. Narrowing it was planned before
+    stage 3.
+  - Behavior: nothing changes on the live site until the administrator runs the
+    steps. Afterwards the website can read accounts, add a Senior, update only
+    the lockout counters, and read and add audit events. It cannot delete
+    accounts, change passwords or roles, or change or delete audit events.
+  - Constraints: only the two tables in use are covered; each new feature adds
+    its own grants. The tests read the file as text, so they cannot prove how
+    Azure SQL behaves; check sign-in after each step.
+
+### Added
+
 - Audit events for sign-in, and an 8-hour limit on every session.
   - Purpose: close two gaps from the security review of the sign-in code.
   - Behavior: sign-ins, wrong passwords, lockouts, registrations and sign-outs
