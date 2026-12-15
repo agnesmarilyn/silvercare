@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 import pytest
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from silvercare import create_app
+from silvercare import create_app, db
 from silvercare.accounts import DuplicateUsername, SqlUserStore
 
 KEY = "k" * 48
@@ -505,3 +505,39 @@ def test_sql_store_counts_a_failure_in_one_statement():
     assert "failed_attempts + 1" in sql
     assert params == (7,)
     assert connection.commits == 1
+
+
+# --- a paused database ---------------------------------------------------------------------
+
+
+class PausedStore(FakeStore):
+    def get_by_username(self, username):
+        raise db.DatabaseUnavailable("Database 'silvercare' is not currently available")
+
+
+def test_a_paused_database_shows_a_friendly_page_not_a_crash(clock):
+    app = create_app(
+        store=PausedStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY}
+    )
+    app.testing = False  # in production the error handler decides, not the test runner
+    browser = Browser(app)
+    response = browser.login()
+    page = response.get_data(as_text=True)
+    assert response.status_code == 503
+    assert response.headers["Retry-After"] == "30"
+    assert "waking up" in page
+    assert "Traceback" not in page and "not currently available" not in page
+
+
+def test_the_live_store_waits_only_a_few_seconds_for_a_paused_database(monkeypatch):
+    seen = {}
+
+    def fake_connect(environ=None, **kwargs):
+        seen.update(kwargs)
+        return "connection"
+
+    monkeypatch.setattr(db, "connect", fake_connect)
+    app = create_app(environ={"SILVERCARE_SECRET_KEY": KEY})
+    assert app.config["STORE"]._connect() == "connection"
+    # gunicorn stops a request after 30 seconds, so a web request cannot wait two minutes.
+    assert seen["attempts"] * seen["delay_seconds"] < 30

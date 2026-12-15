@@ -4,6 +4,11 @@ Newest date first.
 
 ## 2026-12-15
 
+### Fixed
+
+- A paused free database no longer produces a raw server error on sign-in. See
+  `docs/changelog/bugfixes.md`.
+
 ### Added
 
 - Sign-in for the website: register, sign in and sign out, plus an account page

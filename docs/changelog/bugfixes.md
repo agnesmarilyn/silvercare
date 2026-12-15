@@ -1,5 +1,21 @@
 # Bug fixes
 
+## 2026-12-15: signing in after the database paused showed a raw server error
+
+- **Problem:** the first sign-in after the free database paused showed "Internal
+  Server Error". A second try a minute later worked.
+- **Cause:** the retry code looked for Azure error numbers (such as `40613`) in
+  the driver's message, but the real message has only words ("is not currently
+  available"), so it never retried. The error also had no friendly page, and a
+  web request cannot wait the two minutes the seed script waits (gunicorn stops
+  a request after 30 seconds).
+- **Fix:** the retry also recognises those words. Web pages try three times,
+  five seconds apart, then show a "the system is waking up, try again in a
+  minute" page (HTTP 503, with `Retry-After`). The seed script still waits up to
+  two minutes.
+- **Regression risk:** low. Tests use the real message text. If the driver is
+  upgraded, check that the paused-database message still contains those words.
+
 ## 2026-12-15: the website went down after a cancelled deployment
 
 - **Problem:** after a deployment hung for about 10 minutes, the run was
