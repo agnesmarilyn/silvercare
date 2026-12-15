@@ -133,9 +133,16 @@ def test_home_medication_time_has_no_parentheses(translations):
     )
 
 
-@pytest.mark.parametrize("lang", ["en", "zh", "ta"])
+@pytest.mark.parametrize("lang", ["en", "zh", "ms", "ta"])
 def test_languages_kept(page, lang):
     assert f'data-lang="{lang}"' in page
+
+
+def test_malay_option_is_between_chinese_and_tamil(page, translations):
+    assert page.index('data-lang="zh"') < page.index('data-lang="ms"')
+    assert page.index('data-lang="ms"') < page.index('data-lang="ta"')
+    assert 'data-lang="ms" aria-pressed="false">Bahasa Melayu</button>' in page
+    assert translations["ms"]["language"] == "Bahasa · Melayu"
 
 
 def test_unprovided_personal_or_medicine_names_are_absent(page):
@@ -203,14 +210,20 @@ def test_every_demo_button_has_a_notice_in_every_language(page, translations):
 
 
 def test_languages_have_the_same_words(translations):
-    assert set(translations) == {"en", "zh", "ta"}
-    assert translations["en"].keys() == translations["zh"].keys() == translations["ta"].keys()
+    assert set(translations) == {"en", "zh", "ms", "ta"}
+    assert (
+        translations["en"].keys()
+        == translations["zh"].keys()
+        == translations["ms"].keys()
+        == translations["ta"].keys()
+    )
 
 
 def test_upcoming_date_includes_day_month_and_year(page, translations):
     assert translations["en"]["comingUp"] == "COMING UP · 16 Dec 26"
     assert translations["en"]["wed16"] == "16 Dec 26"
     assert translations["zh"]["wed16"] == "2026年12月16日"
+    assert translations["ms"]["wed16"] == "16 Dis 2026"
     assert translations["ta"]["wed16"] == "16 டிசம்பர் 2026"
     assert 'data-i="comingUp"' in page
     assert 'data-i="wed16"' in page
@@ -324,13 +337,15 @@ def test_kampung_activity_uses_supplied_icon(client, page, translations):
     assert "kampung-makan.png" in icons[2]
     assert page.count('data-i="yoga"') == 2
     assert page.count('data-i="kampung"') == 1
-    assert "Kampung get-together makan session" in page
+    assert "Kampung makan session" in page
     assert "Chair yoga" in page
-    assert translations["en"]["kampung"] == "Kampung get-together makan session"
+    assert translations["en"]["kampung"] == "Kampung makan session"
     assert translations["en"]["yoga"] == "Chair yoga"
     response = client.get("/static/art/kampung-makan.png")
     assert response.status_code == 200
     assert response.mimetype == "image/png"
+    assert len(response.data) < 1_000_000
+    assert response.data[25] == 6
 
     home_section = page.split('id="screen-home"', maxsplit=1)[1].split(
         'id="screen-plans"', maxsplit=1
@@ -362,12 +377,13 @@ def test_activity_cards_show_the_supplied_watercolour_palette(client, page, tran
     assert palette is not None
     assert 'alt=""' in palette.group(0)
     assert 'data-i="painting"' in activities
-    assert 'src="/static/art/watercolour-palette.png"' in palette.group(0)
+    assert 'src="/static/art/watercolour-palette.png?v=20261215"' in palette.group(0)
     assert "3:00 pm · Ang Mo Kio Community Club" in activities
     assert translations["en"]["paintingTime"] == "3:00 pm · Ang Mo Kio Community Club"
     response = client.get("/static/art/watercolour-palette.png")
     assert response.status_code == 200
     assert response.mimetype == "image/png"
+    assert response.data[25] == 6
 
 
 def test_garden_labels_have_icons(client, page):

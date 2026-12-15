@@ -1,5 +1,14 @@
 # Bug fixes
 
+## 2026-12-15: Malay did not have all shared interface translations
+
+- **Problem:** some interface messages were missing when the app used Malay.
+- **Cause:** the Malay translations did not include the access-settings notice
+  or the not-found page strings.
+- **Fix:** added Malay translations for those four messages.
+- **Regression risk:** low. The locale key parity test checks that all languages
+  contain the same keys.
+
 ## 2026-12-15: signing in could still show a raw server error while the database woke up
 
 - **Problem:** after the earlier retry fix, the first sign-in after a pause still

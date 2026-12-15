@@ -1,5 +1,5 @@
 const translations = JSON.parse(document.getElementById("translations").textContent);
-const PAGE_LANGUAGES = { en: "en-SG", zh: "zh-SG", ta: "ta-SG" };
+const PAGE_LANGUAGES = { en: "en-SG", zh: "zh-SG", ms: "ms-SG", ta: "ta-SG" };
 const MIN_TEXT_SIZE = 18;
 const MAX_TEXT_SIZE = 30;
 const NOTICE_MS = 6000;

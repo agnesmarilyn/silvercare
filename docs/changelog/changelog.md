@@ -20,6 +20,17 @@ Newest date first.
     its own grants. The tests read the file as text, so they cannot prove how
     Azure SQL behaves; check sign-in after each step.
 
+- Malay is available as a fully translated app language, between Chinese and
+  Tamil.
+
+### Changed
+
+- The Find activities title is now "Kampung makan session".
+- The kampung makan and watercolour icons now have transparent backgrounds.
+  The kampung icon is optimized to less than 1 MB.
+- The kampung makan illustration has been replaced with the latest supplied
+  image, retaining its transparent background and sub-1 MB size.
+
 ### Added
 
 - Audit events for sign-in, and an 8-hour limit on every session.
@@ -52,15 +63,14 @@ Newest date first.
   - Behavior: passwords are hashed (never stored or logged). Five wrong
     passwords lock the account for 15 minutes. Every form carries a CSRF token.
     The session cookie is HTTPS-only, hidden from scripts and not sent across
-    sites, and lasts 2 hours. Whoever the cookie names is looked up again on
-    every protected page. Anyone can register, always as a Senior; only the seed
-    script makes administrators. A senior who opens `/admin` gets "not found".
+    sites, and has a 2-hour idle timeout. Whoever the cookie names is looked
+    up again on every protected page. Anyone can register, always as a Senior;
+    only the seed script makes administrators. A senior who opens `/admin`
+    gets "not found".
   - Constraints: needs the session key from Key Vault; without a usable key the
     sign-in pages answer 503 and the rest of the site works. Nothing on the home
-    page links to sign-in yet. Not yet done: audit events, an absolute session
-    limit, per-address throttling, and a gunicorn timeout long enough for the
-    database wake-up. The SQL has only been tested against a stand-in database,
-    so check it on the live site after deployment.
+    page links to sign-in yet. The SQL has only been tested against a stand-in
+    database, so check it on the live site after deployment.
 
 ### Changed
 
@@ -141,9 +151,7 @@ Newest date first.
     demo rows and needs `SILVERCARE_ENV=demo`.
   - Constraints: not yet run against Azure SQL. The tests use an in-memory
     SQLite copy, so they check the seed's logic, not that Azure SQL accepts it.
-    The SQL driver (`mssql-python`) is not yet in `requirements.txt` because
-    adding it needs approval and a check that it works on App Service (plan
-    Task 0). Passwords come from the environment and are never stored.
+    Passwords come from the environment and are never stored.
 
 - Draft plan for stage 2 on the free Azure SQL Database, with fictional demo data
   (`docs/superpowers/plans/2026-12-15-silvercare-stage2-azure-sql-free.md`).
