@@ -1,5 +1,35 @@
 # Bug fixes
 
+## 2026-12-15: activity update applied to the wrong screens
+
+- **Problem:** Home and My plans changed to the kampung makan activity even
+  though only Find activities was meant to change.
+- **Cause:** the replacement was applied to every screen using the Chair yoga
+  label.
+- **Fix:** restored Chair yoga on Home and My plans; the new title and icon are
+  limited to Find activities.
+- **Regression risk:** low. A regression test checks all three screen sections.
+
+## 2026-12-15: activity label and artwork no longer matched
+
+- **Problem:** the Chair yoga title and illustration did not match the requested
+  kampung makan activity.
+- **Cause:** the activity label and icon were still configured for Chair yoga.
+- **Fix:** updated the title and decorative icon across Home, My plans and Find
+  activities.
+- **Regression risk:** low. The existing time and venue remain unchanged; tests
+  verify the replacement title and image on all three cards.
+
+## 2026-12-15: home banner looked too small and low
+
+- **Problem:** the banner looked undersized, and its artwork sat too low.
+- **Cause:** reducing the image width shrank the entire scene instead of raising
+  the artwork within the banner.
+- **Fix:** restored the banner to full width and shifted it upward while keeping
+  its natural proportions.
+- **Regression risk:** low. A small amount of sky is clipped at the top; check
+  that the garden and people remain visible at desktop and mobile widths.
+
 ## 2026-12-14: a damaged saved language blanked every label
 
 - **Problem:** if the browser's saved language was a word such as `constructor`,

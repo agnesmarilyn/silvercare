@@ -103,7 +103,9 @@ function updateTakenAt() {
 
 function setMedicationTaken(isTaken) {
   medicationTakenAt = isTaken ? new Date() : null;
-  medicationActions.hidden = isTaken;
+  medicationActions.querySelectorAll("button").forEach((button) => {
+    button.hidden = isTaken;
+  });
   takenState.hidden = !isTaken;
   homeMedicationSchedule.hidden = isTaken;
   homeMedicationTaken.hidden = !isTaken;
