@@ -71,5 +71,8 @@ resource "azurerm_linux_web_app" "main" {
 
   app_settings = {
     SCM_DO_BUILD_DURING_DEPLOYMENT = "true"
+    SILVERCARE_SQL_SERVER          = azurerm_mssql_server.main.fully_qualified_domain_name
+    SILVERCARE_SQL_DATABASE        = local.sql_database_name
+    SILVERCARE_SQL_AUTH            = "ActiveDirectoryMSI"
   }
 }

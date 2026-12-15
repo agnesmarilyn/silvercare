@@ -24,7 +24,7 @@ $hash = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($account.id))
 $storage = 'stgencap' + [BitConverter]::ToString($hash, 0, 4).Replace('-', '').ToLower()
 
 Write-Host 'Turning on the Azure services we need...'
-foreach ($service in 'Microsoft.Web', 'Microsoft.Storage') {
+foreach ($service in 'Microsoft.Web', 'Microsoft.Storage', 'Microsoft.Sql') {
     Invoke-Az provider register --namespace $service --wait | Out-Null
 }
 
