@@ -1,0 +1,170 @@
+"""Fictional demo data for the SilverCare proof of concept.
+
+Nothing here is real: names, places and messages are made up, and no medical,
+phone or identity details appear. Passwords are not stored here; the seed
+script hashes them when it runs.
+
+Dates are built from `today`, so "upcoming" is never empty. The same day and
+seed always give the same data.
+"""
+
+import random
+from datetime import UTC, date, datetime, time, timedelta, timezone
+
+SEED = 20261215
+SINGAPORE = timezone(timedelta(hours=8))
+
+ADMIN = {"username": "admin", "display_name": "Care Centre Administrator", "role": "Administrator"}
+
+SENIORS = [
+    ("mei.lim", "Mei Ling Lim"),
+    ("raj.kumar", "Raj Kumar"),
+    ("sofia.tan", "Sofia Tan"),
+    ("ahmad.hassan", "Ahmad Hassan"),
+    ("grace.ong", "Grace Ong"),
+    ("kumar.pillay", "Kumar Pillay"),
+    ("aisha.rahman", "Aisha Rahman"),
+    ("david.goh", "David Goh"),
+]
+
+# title, place, days from today, hour in Singapore, capacity
+ACTIVITIES = [
+    ("Craft hour", "Community Club, Room 2", 2, 14, 5),
+    ("Tai chi in the park", "Bishan Park, Lawn A", 1, 8, 20),
+    ("Tea and chat", "Community Club, Hall B", 1, 15, 15),
+    ("Phone skills class", "Library, Meeting Room 3", 3, 10, 6),
+    ("Karaoke afternoon", "Community Club, Hall A", 4, 14, 20),
+    ("Walking club", "Riverside Walk, Gate 2", 5, 7, 12),
+    ("Chair yoga", "Active Ageing Centre", 6, 9, 10),
+    ("Board games", "Community Club, Room 1", 7, 15, 8),
+    ("Gardening morning", "Rooftop Garden", 9, 9, 8),
+    ("Movie matinee", "Community Club, Hall B", 12, 14, 25),
+]
+FULL_ACTIVITY = "Craft hour"
+ALMOST_FULL_ACTIVITY = "Phone skills class"
+
+# senior index, type, message, status
+CARE_REQUESTS = [
+    (0, "Call me", "Please call me about the class time.", "Submitted"),
+    (1, "Ride", "I would like a lift to the tea and chat on Thursday.", "In progress"),
+    (2, "Call me", "Could someone explain how to join the phone skills class?", "Completed"),
+    (3, "Home help", "My porch light needs a new bulb.", "In progress"),
+    (4, "Other", "Is there a quiet seat near the front at karaoke?", "Completed"),
+    (5, "Ride", "I need a wheelchair space on the walking club bus.", "Submitted"),
+    (6, "Call me", "I would like to change my booking.", "Cancelled"),
+    (7, "Home help", "Please send someone to look at a loose handrail.", "Declined"),
+    (0, "Other", "Thank you for the tai chi class. It was lovely.", "Completed"),
+    (3, "Call me", "Please remind me about next week's schedule.", "Submitted"),
+]
+
+REMINDER_TITLES = [
+    "Morning walk",
+    "Drink a glass of water",
+    "Call a family member",
+    "Tea time",
+    "Take your pills",
+    "Water the plants",
+    "Evening stretch",
+]
+
+AUDIT_ACTIONS = [
+    ("activity.create", "Craft hour"),
+    ("activity.create", "Tai chi in the park"),
+    ("activity.edit", "Tea and chat"),
+    ("booking.cancel", "Gardening morning"),
+    ("care_request.status", "In progress"),
+    ("care_request.status", "Completed"),
+    ("activity.edit", "Karaoke afternoon"),
+    ("booking.cancel", "Board games"),
+    ("care_request.status", "Declined"),
+    ("activity.create", "Movie matinee"),
+    ("activity.edit", "Walking club"),
+    ("care_request.status", "Completed"),
+    ("booking.cancel", "Chair yoga"),
+    ("activity.edit", "Phone skills class"),
+    ("activity.create", "Gardening morning"),
+]
+
+
+def _utc(day: date, hour: int) -> datetime:
+    local = datetime.combine(day, time(hour), SINGAPORE)
+    return local.astimezone(UTC).replace(tzinfo=None)
+
+
+def build_demo_data(today: date, seed: int = SEED) -> dict:
+    rng = random.Random(seed)
+    usernames = [username for username, _ in SENIORS]
+
+    users = [ADMIN] + [
+        {"username": username, "display_name": name, "role": "Senior"}
+        for username, name in SENIORS
+    ]
+
+    activities = [
+        {
+            "title": title,
+            "place": place,
+            "starts_at": _utc(today + timedelta(days=days), hour),
+            "capacity": capacity,
+        }
+        for title, place, days, hour, capacity in ACTIVITIES
+    ]
+
+    bookings = []
+    for title, _place, _days, _hour, capacity in ACTIVITIES:
+        if title == FULL_ACTIVITY:
+            booked = capacity
+        elif title == ALMOST_FULL_ACTIVITY:
+            booked = capacity - 1
+        else:
+            booked = rng.randint(1, 4)
+        for username in rng.sample(usernames, booked):
+            bookings.append({"username": username, "title": title, "status": "Booked"})
+        # A cancelled booking never counts towards capacity.
+        if title not in (FULL_ACTIVITY, ALMOST_FULL_ACTIVITY) and rng.random() < 0.4:
+            booked_names = {b["username"] for b in bookings if b["title"] == title}
+            spare = [name for name in usernames if name not in booked_names]
+            if spare:
+                bookings.append(
+                    {"username": rng.choice(spare), "title": title, "status": "Cancelled"}
+                )
+
+    care_requests = [
+        {"username": usernames[index], "type": kind, "message": message, "status": status}
+        for index, kind, message, status in CARE_REQUESTS
+    ]
+
+    reminders = []
+    for number, username in enumerate(usernames):
+        for offset in range(2 + number % 2 + 1):
+            title = REMINDER_TITLES[(number * 3 + offset) % len(REMINDER_TITLES)]
+            if any(r["username"] == username and r["title"] == title for r in reminders):
+                continue
+            reminders.append(
+                {
+                    "username": username,
+                    "title": title,
+                    "remind_at": _utc(today + timedelta(days=offset), 8 + offset * 4),
+                    "seen": rng.random() < 0.3,
+                }
+            )
+
+    now = datetime.combine(today, time(4), UTC).replace(tzinfo=None)
+    audit_events = [
+        {
+            "actor": ADMIN["username"],
+            "action": action,
+            "record": record,
+            "occurred_at": now - timedelta(hours=7 * (len(AUDIT_ACTIONS) - number)),
+        }
+        for number, (action, record) in enumerate(AUDIT_ACTIONS)
+    ]
+
+    return {
+        "users": users,
+        "activities": activities,
+        "bookings": bookings,
+        "care_requests": care_requests,
+        "reminders": reminders,
+        "audit_events": audit_events,
+    }

@@ -1,0 +1,79 @@
+-- SilverCare stage 2 schema for Azure SQL. Statements are separated by lines
+-- that contain only GO, and each one is safe to run again.
+-- All times are UTC. The website shows them in Singapore time.
+
+IF OBJECT_ID('dbo.users', 'U') IS NULL
+CREATE TABLE dbo.users (
+    id              INT IDENTITY(1,1) PRIMARY KEY,
+    username        NVARCHAR(50)  NOT NULL UNIQUE,
+    display_name    NVARCHAR(100) NOT NULL,
+    password_hash   NVARCHAR(255) NOT NULL,
+    role            NVARCHAR(20)  NOT NULL
+        CONSTRAINT ck_users_role CHECK (role IN ('Senior', 'Administrator')),
+    failed_attempts INT           NOT NULL DEFAULT 0,
+    locked_until    DATETIME2     NULL,
+    is_demo         BIT           NOT NULL DEFAULT 0,
+    created_at      DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
+);
+GO
+
+IF OBJECT_ID('dbo.activities', 'U') IS NULL
+CREATE TABLE dbo.activities (
+    id         INT IDENTITY(1,1) PRIMARY KEY,
+    title      NVARCHAR(100) NOT NULL,
+    place      NVARCHAR(100) NOT NULL,
+    starts_at  DATETIME2     NOT NULL,
+    capacity   INT           NOT NULL
+        CONSTRAINT ck_activities_capacity CHECK (capacity > 0),
+    is_demo    BIT           NOT NULL DEFAULT 0,
+    created_at DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
+);
+GO
+
+-- The unique key stops a senior booking the same activity twice.
+IF OBJECT_ID('dbo.bookings', 'U') IS NULL
+CREATE TABLE dbo.bookings (
+    id          INT IDENTITY(1,1) PRIMARY KEY,
+    senior_id   INT NOT NULL REFERENCES dbo.users (id),
+    activity_id INT NOT NULL REFERENCES dbo.activities (id),
+    status      NVARCHAR(20) NOT NULL
+        CONSTRAINT ck_bookings_status CHECK (status IN ('Booked', 'Cancelled')),
+    created_at  DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT uq_bookings_activity_senior UNIQUE (activity_id, senior_id)
+);
+GO
+
+IF OBJECT_ID('dbo.care_requests', 'U') IS NULL
+CREATE TABLE dbo.care_requests (
+    id         INT IDENTITY(1,1) PRIMARY KEY,
+    senior_id  INT NOT NULL REFERENCES dbo.users (id),
+    type       NVARCHAR(30)   NOT NULL,
+    message    NVARCHAR(1000) NOT NULL,
+    status     NVARCHAR(20)   NOT NULL
+        CONSTRAINT ck_care_requests_status CHECK (
+            status IN ('Submitted', 'In progress', 'Completed', 'Declined', 'Cancelled')
+        ),
+    created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+);
+GO
+
+IF OBJECT_ID('dbo.reminders', 'U') IS NULL
+CREATE TABLE dbo.reminders (
+    id        INT IDENTITY(1,1) PRIMARY KEY,
+    senior_id INT NOT NULL REFERENCES dbo.users (id),
+    title     NVARCHAR(100) NOT NULL,
+    remind_at DATETIME2     NOT NULL,
+    seen      BIT           NOT NULL DEFAULT 0
+);
+GO
+
+IF OBJECT_ID('dbo.audit_events', 'U') IS NULL
+CREATE TABLE dbo.audit_events (
+    id          INT IDENTITY(1,1) PRIMARY KEY,
+    actor_id    INT NOT NULL REFERENCES dbo.users (id),
+    action      NVARCHAR(50)  NOT NULL,
+    record      NVARCHAR(100) NOT NULL,
+    occurred_at DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
+);
+GO
