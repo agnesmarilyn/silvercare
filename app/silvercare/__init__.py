@@ -21,14 +21,22 @@ def _utc_now() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
 
 
-# gunicorn stops a request after 30 seconds, so a page cannot wait for the database
-# as long as the seed script does. Three tries, five seconds apart, then a friendly page.
-WEB_ATTEMPTS = 3
-WEB_DELAY_SECONDS = 5
+# gunicorn stops a request after 30 seconds. A paused database can hold a connection
+# open until it wakes, so one web request tries twice and gives up on each try after
+# 8 seconds (at most 19 seconds in all). The database keeps waking meanwhile, and the
+# visitor sees a friendly "try again in a minute" page. The seed script waits much longer.
+WEB_ATTEMPTS = 2
+WEB_DELAY_SECONDS = 3
+WEB_LOGIN_TIMEOUT_SECONDS = 8
 
 
 def _web_connect(environ):
-    return db.connect(environ, attempts=WEB_ATTEMPTS, delay_seconds=WEB_DELAY_SECONDS)
+    return db.connect(
+        environ,
+        open_connection=db.opener(WEB_LOGIN_TIMEOUT_SECONDS),
+        attempts=WEB_ATTEMPTS,
+        delay_seconds=WEB_DELAY_SECONDS,
+    )
 
 
 def create_app(*, store=None, clock=None, environ=None) -> Flask:
@@ -71,7 +79,7 @@ def create_app(*, store=None, clock=None, environ=None) -> Flask:
 
     @app.errorhandler(404)
     def not_found(_error):
-        return render_template("not_found.html"), 404
+        return render_template("not_found.html", translations=translations), 404
 
     @app.after_request
     def add_security_headers(response):

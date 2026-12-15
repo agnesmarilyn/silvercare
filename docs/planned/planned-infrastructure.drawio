@@ -17,17 +17,8 @@
         <mxCell id="rg" value="Resource group: rg-gen-capstone (East Asia)" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#ffffff;strokeColor=#0078D4;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;fontColor=#1f2937;" vertex="1" parent="1">
           <mxGeometry x="36" y="228" width="1080" height="490" as="geometry"/>
         </mxCell>
-        <mxCell id="plan" value="App Service plan: asp-gen-capstone (Linux, B1; S1 for autoscale)" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#f3f9fd;strokeColor=#0078D4;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=11;fontStyle=1;fontColor=#1f2937;" vertex="1" parent="1">
+        <mxCell id="plan" value="App Service plan: asp-gen-capstone (Linux, F1; S1 for the autoscale demo)" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#f3f9fd;strokeColor=#0078D4;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=11;fontStyle=1;fontColor=#1f2937;" vertex="1" parent="1">
           <mxGeometry x="236" y="264" width="480" height="200" as="geometry"/>
-        </mxCell>
-        <mxCell id="vnet" value="Virtual network (private)" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#ecfeff;strokeColor=#0e7490;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=12;fontStyle=1;fontColor=#1f2937;" vertex="1" parent="1">
-          <mxGeometry x="236" y="496" width="480" height="204" as="geometry"/>
-        </mxCell>
-        <mxCell id="sub1" value="subnet: app outbound" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#ffffff;strokeColor=#0e7490;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=10;fontStyle=1;fontColor=#1f2937;" vertex="1" parent="1">
-          <mxGeometry x="252" y="524" width="448" height="44" as="geometry"/>
-        </mxCell>
-        <mxCell id="sub2" value="subnet: database, no public access" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#ffffff;strokeColor=#0e7490;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=10;fontStyle=1;fontColor=#1f2937;" vertex="1" parent="1">
-          <mxGeometry x="252" y="576" width="448" height="112" as="geometry"/>
         </mxCell>
         <mxCell id="mon" value="Monitoring (all in Terraform)" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#fafafa;strokeColor=#64748b;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=12;fontStyle=1;fontColor=#1f2937;" vertex="1" parent="1">
           <mxGeometry x="756" y="264" width="340" height="270" as="geometry"/>
@@ -35,7 +26,7 @@
         <mxCell id="future" value="Future growth (not in the plan)" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=12;fontStyle=1;fontColor=#1f2937;" vertex="1" parent="1">
           <mxGeometry x="756" y="552" width="340" height="148" as="geometry"/>
         </mxCell>
-        <mxCell id="futuretext" value="&amp;#8226; Second region behind Azure Front Door, for new markets or a regional outage&lt;br&gt;&amp;#8226; PostgreSQL read replicas&lt;br&gt;&amp;#8226; CDN for images and scripts&lt;br&gt;&amp;#8226; Zone redundancy on a Premium plan" style="text;html=1;whiteSpace=wrap;fontSize=11;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
+        <mxCell id="futuretext" value="&amp;#8226; Second region behind Azure Front Door, for new markets or a regional outage&lt;br&gt;&amp;#8226; database read replicas (paid tier)&lt;br&gt;&amp;#8226; CDN for images and scripts&lt;br&gt;&amp;#8226; Zone redundancy on a Premium plan" style="text;html=1;whiteSpace=wrap;fontSize=11;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
           <mxGeometry x="768" y="584" width="320" height="108" as="geometry"/>
         </mxCell>
         <mxCell id="users" value="&lt;b&gt;Visitors&lt;/b&gt;&lt;br&gt;seniors and administrators, signed in" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;image=img/lib/azure2/identity/Users.svg;" vertex="1" parent="1">
@@ -59,11 +50,8 @@
         <mxCell id="st" value="&lt;b&gt;Storage account&lt;/b&gt;&lt;br&gt;stgencapd764ad8c&lt;br&gt;Terraform state&lt;br&gt;and saved plans" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/storage/Storage_Accounts.svg;" vertex="1" parent="1">
           <mxGeometry x="90" y="572" width="52" height="52" as="geometry"/>
         </mxCell>
-        <mxCell id="pg" value="&lt;b&gt;PostgreSQL Flexible Server&lt;/b&gt;&lt;br&gt;B1ms, 7-day backups" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;image=img/lib/azure2/databases/Azure_Database_PostgreSQL_Server.svg;" vertex="1" parent="1">
-          <mxGeometry x="446" y="610" width="52" height="52" as="geometry"/>
-        </mxCell>
-        <mxCell id="dns" value="Private DNS zone" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/networking/DNS_Zones.svg;" vertex="1" parent="1">
-          <mxGeometry x="288" y="614" width="44" height="44" as="geometry"/>
+        <mxCell id="sql" value="&lt;b&gt;Azure SQL Database&lt;/b&gt;&lt;br&gt;free offer, 32 GB,&lt;br&gt;auto-pause" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;image=img/lib/azure2/databases/SQL_Database.svg;" vertex="1" parent="1">
+          <mxGeometry x="446" y="560" width="52" height="52" as="geometry"/>
         </mxCell>
         <mxCell id="appi" value="&lt;b&gt;Application Insights&lt;/b&gt;&lt;br&gt;response time, errors,&lt;br&gt;instance count" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;image=img/lib/azure2/devops/Application_Insights.svg;" vertex="1" parent="1">
           <mxGeometry x="782" y="294" width="48" height="48" as="geometry"/>
@@ -82,7 +70,7 @@
         <mxCell id="e-kv" value="managed&lt;br&gt;identity" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;labelBackgroundColor=#ffffff;strokeColor=#7c3aed;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;exitX=0;exitY=0.47;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="plan" target="kv">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e-db" value="private connection, managed identity" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;labelBackgroundColor=#ffffff;strokeColor=#B85450;strokeWidth=1.5;endArrow=diamond;endFill=0;exitX=0.4917;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="plan" target="pg">
+        <mxCell id="e-db" value="public endpoint, firewall and TLS, managed identity" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;labelBackgroundColor=#ffffff;strokeColor=#B85450;strokeWidth=1.5;endArrow=diamond;endFill=0;exitX=0.4917;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="plan" target="sql">
           <mxGeometry x="-0.78" relative="1" as="geometry">
             <mxPoint x="0" y="0" as="offset"/>
           </mxGeometry>
@@ -99,7 +87,7 @@
         <mxCell id="title" value="&lt;b&gt;SilverCare: planned infrastructure&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;fontSize=20;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
           <mxGeometry x="20" y="16" width="620" height="30" as="geometry"/>
         </mxCell>
-        <mxCell id="subtitle" value="Proposed design for stages 2 and 3, updated 2026-12-14. Not built yet." style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="Proposed design for stages 2 and 3, updated 2026-12-15. Not built yet." style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
           <mxGeometry x="20" y="46" width="620" height="20" as="geometry"/>
         </mxCell>
         <mxCell id="badge" value="&lt;b&gt;PROPOSED&lt;/b&gt;" style="rounded=1;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontColor=#92400e;fontSize=14;" vertex="1" parent="1">

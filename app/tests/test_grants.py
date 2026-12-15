@@ -1,0 +1,157 @@
+"""The database permissions the website gets (silvercare/grants.sql).
+
+These tests read the file as text. They cannot prove what Azure SQL will do,
+but they stop the file from drifting away from what the code needs, and from
+quietly giving the website more than it should have.
+"""
+
+import re
+from pathlib import Path
+
+import pytest
+
+from silvercare import db
+
+PACKAGE = Path(__file__).parents[1] / "silvercare"
+ROLE = "silvercare_app"
+# Tables the website's code touches today. A new feature adds its own table here
+# and in grants.sql in the same change.
+TABLES_IN_USE = {"users", "audit_events"}
+
+
+@pytest.fixture(scope="module")
+def statements():
+    return db.grants_statements()
+
+
+@pytest.fixture(scope="module")
+def sql(statements):
+    return "\n".join(statements)
+
+
+def grants(statements):
+    return [s for s in statements if re.match(r"(GRANT|DENY)\b", s, re.IGNORECASE)]
+
+
+def test_the_file_splits_into_statements(statements):
+    assert len(statements) >= 5
+
+
+def test_the_role_is_created_only_if_missing(statements):
+    first = statements[0]
+    assert "DATABASE_PRINCIPAL_ID" in first and f"CREATE ROLE {ROLE}" in first
+
+
+def test_every_grant_and_deny_is_for_the_website_role_only(statements):
+    for statement in grants(statements):
+        assert re.search(rf"\b(TO)\s+{ROLE}\s*;?\s*$", statement, re.IGNORECASE), statement
+
+
+def test_nothing_is_granted_to_public_or_a_broad_role(sql):
+    for word in ("db_owner", "db_datawriter", "db_datareader", "db_ddladmin", "PUBLIC", "WITH GRANT OPTION"):
+        assert not re.search(word, sql, re.IGNORECASE), word
+
+
+def test_the_file_adds_no_member_so_the_admin_chooses_who_joins(sql):
+    assert not re.search(r"ADD\s+MEMBER", sql, re.IGNORECASE)
+
+
+def test_only_tables_in_use_are_mentioned(statements):
+    for statement in grants(statements):
+        table = re.search(r"ON\s+(?:OBJECT::)?dbo\.(\w+)", statement, re.IGNORECASE)
+        assert table and table.group(1) in TABLES_IN_USE, statement
+
+
+def test_no_table_level_update_or_delete_is_granted(statements):
+    for statement in grants(statements):
+        if statement.upper().startswith("GRANT"):
+            verbs = re.match(r"GRANT\s+(.*?)\s+ON\b", statement, re.IGNORECASE | re.DOTALL).group(1)
+            assert "DELETE" not in verbs.upper(), statement
+            if "UPDATE" in verbs.upper():
+                # The column list follows the table name: ON dbo.users (a, b)
+                assert re.search(r"ON\s+dbo\.\w+\s*\(", statement, re.IGNORECASE), statement
+
+
+def test_audit_events_cannot_be_changed_or_deleted_by_the_website(sql):
+    assert re.search(
+        r"DENY\s+UPDATE,\s*DELETE\s+ON\s+dbo\.audit_events\s+TO\s+" + ROLE, sql, re.IGNORECASE
+    )
+
+
+def test_users_cannot_be_deleted_by_the_website(sql):
+    assert re.search(r"DENY\s+DELETE\s+ON\s+dbo\.users\s+TO\s+" + ROLE, sql, re.IGNORECASE)
+
+
+def test_users_can_only_have_the_lockout_columns_updated(sql):
+    updates = re.findall(r"GRANT\s+UPDATE\s+ON\s+dbo\.users\s*\(([^)]*)\)", sql, re.IGNORECASE)
+    assert len(updates) == 1
+    assert {c.strip() for c in updates[0].split(",")} == {"failed_attempts", "locked_until"}
+
+
+# --- the grants match what the code actually does --------------------------------------------
+
+CODE_SQL = (PACKAGE / "accounts.py").read_text(encoding="utf-8")
+
+
+def test_the_code_touches_only_the_tables_that_are_granted():
+    tables = set(re.findall(r"(?:FROM|INTO|UPDATE)\s+(\w+)", CODE_SQL))
+    tables -= {"the", "a", "one"}  # words in comments and docstrings
+    assert tables <= TABLES_IN_USE, tables
+
+
+def test_every_update_in_the_code_stays_inside_the_granted_columns(sql):
+    granted = {
+        c.strip()
+        for c in re.search(r"GRANT\s+UPDATE\s+ON\s+dbo\.users\s*\(([^)]*)\)", sql, re.IGNORECASE)
+        .group(1)
+        .split(",")
+    }
+    for assignments in re.findall(r"UPDATE users SET (.*?)(?:OUTPUT|WHERE)", CODE_SQL, re.DOTALL):
+        columns = set(re.findall(r"(\w+)\s*=", assignments))
+        assert columns <= granted, columns
+
+
+def test_the_user_insert_in_the_code_stays_inside_the_granted_columns(sql):
+    granted = {
+        c.strip()
+        for c in re.search(r"GRANT\s+INSERT\s+ON\s+dbo\.users\s*\(([^)]*)\)", sql, re.IGNORECASE)
+        .group(1)
+        .split(",")
+    }
+    inserted = re.search(r"INSERT INTO users \(([^)]*)\)", CODE_SQL).group(1)
+    assert {c.strip() for c in inserted.split(",")} <= granted
+
+
+def test_the_code_reads_users_and_audit_events_and_adds_audit_rows(sql):
+    assert re.search(r"GRANT\s+SELECT\s+ON\s+dbo\.users\s+TO\s+" + ROLE, sql, re.IGNORECASE)
+    assert re.search(r"GRANT\s+SELECT,\s*INSERT\s+ON\s+dbo\.audit_events\s+TO\s+" + ROLE, sql, re.IGNORECASE)
+
+
+# --- applying the file ---------------------------------------------------------------------------
+
+
+class Cursor:
+    def __init__(self):
+        self.executed = []
+
+    def execute(self, statement):
+        self.executed.append(statement)
+
+
+class Connection:
+    def __init__(self):
+        self.cursor_ = Cursor()
+        self.commits = 0
+
+    def cursor(self):
+        return self.cursor_
+
+    def commit(self):
+        self.commits += 1
+
+
+def test_apply_grants_runs_every_statement_then_commits():
+    connection = Connection()
+    db.apply_grants(connection)
+    assert connection.cursor_.executed == db.grants_statements()
+    assert connection.commits == 1

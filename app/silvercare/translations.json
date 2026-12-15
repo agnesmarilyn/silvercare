@@ -61,7 +61,11 @@
     "demoBooked": "Demo only: no place was booked.",
     "demoReminder": "Demo only: no reminder was set.",
     "demoSeen": "Demo only: nothing was saved.",
-    "demoActivityAccess": "Demo only: activity access is not available."
+    "demoActivityAccess": "Demo only: activity access is not available.",
+    "demoAccess": "Demo only: access settings are not available.",
+    "notFoundTitle": "We can't find that page",
+    "notFoundBody": "The address may be wrong. You can start again from the home page.",
+    "notFoundHome": "Go to Home"
   },
   "zh": {
     "needHelp": "需要帮助？",
@@ -125,7 +129,11 @@
     "demoBooked": "仅供演示：未实际预订。",
     "demoReminder": "仅供演示：未设置提醒。",
     "demoSeen": "仅供演示：未保存任何内容。",
-    "demoActivityAccess": "仅供演示：无法访问活动。"
+    "demoActivityAccess": "仅供演示：无法访问活动。",
+    "demoAccess": "仅供演示：授权设置不可用。",
+    "notFoundTitle": "我们找不到这个页面",
+    "notFoundBody": "地址可能不对。您可以从主页重新开始。",
+    "notFoundHome": "前往主页"
   },
   "ta": {
     "needHelp": "உதவி வேண்டுமா?",
@@ -189,6 +197,10 @@
     "demoBooked": "இது ஒரு மாதிரி: எதுவும் பதிவு செய்யப்படவில்லை.",
     "demoReminder": "இது ஒரு மாதிரி: நினைவூட்டல் அமைக்கப்படவில்லை.",
     "demoSeen": "இது ஒரு மாதிரி: எதுவும் சேமிக்கப்படவில்லை.",
-    "demoActivityAccess": "இது ஒரு மாதிரி: செயல்பாடுகளை அணுக முடியாது."
+    "demoActivityAccess": "இது ஒரு மாதிரி: செயல்பாடுகளை அணுக முடியாது.",
+    "demoAccess": "இது ஒரு மாதிரி: அணுகல் அமைப்புகள் கிடைக்கவில்லை.",
+    "notFoundTitle": "அந்தப் பக்கத்தை எங்களால் கண்டுபிடிக்க முடியவில்லை",
+    "notFoundBody": "முகவரி தவறாக இருக்கலாம். முகப்புப் பக்கத்திலிருந்து மீண்டும் தொடங்கலாம்.",
+    "notFoundHome": "முகப்புக்குச் செல்லவும்"
   }
 }

@@ -409,3 +409,22 @@ def test_text_size_buttons_resize_all_text(client):
     # Most text is sized in rem, which follows the html element, not the body.
     css = client.get("/static/site.css").get_data(as_text=True)
     assert re.search(r"html\s*{\s*font-size:\s*calc\(var\(--base\) \* 16 / 22\)", css)
+
+
+def test_not_found_page_matches_site_language(client):
+    page = client.get("/nope").get_data(as_text=True)
+    for lang in ["en", "zh", "ta"]:
+        assert f'data-lang="{lang}"' in page
+    assert 'data-i="notFoundTitle"' in page
+    assert "/static/art/logo.svg" in page
+    assert "/static/not_found.js" in page
+
+
+@pytest.mark.parametrize("lang", ["en", "zh", "ta"])
+def test_not_found_words_exist(translations, lang):
+    for key in ["notFoundTitle", "notFoundBody", "notFoundHome"]:
+        assert translations[lang][key]
+
+
+def test_not_found_script_loads(client):
+    assert client.get("/static/not_found.js").status_code == 200
