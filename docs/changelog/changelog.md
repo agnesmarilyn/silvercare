@@ -6,6 +6,14 @@ Newest date first.
 
 ### Added
 
+- A section in `docs/stage2-database-setup.md` for adding the other group
+  members as database owners (`db_owner`).
+  - Purpose: Azure SQL allows one server administrator, and the school Entra
+    tenant cannot make groups, so the others join as database owners.
+  - Behavior: documents only; the administrator runs a short SQL command per
+    person. They can create tables and change data, but not server settings.
+  - Constraints: the users live in the database, not in Terraform, and each
+    person needs a temporary firewall rule for their own address.
 - Terraform for the stage 2 database (`infra/sql.tf`): a free Azure SQL server
   and database in East Asia, with Microsoft Entra-only sign-in and no SQL
   password. The website gets three settings that point at it.

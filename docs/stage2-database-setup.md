@@ -84,6 +84,52 @@ az sql server firewall-rule delete -g rg-gen-capstone -s <sql_server_name> -n my
 If the web app's identity is ever recreated, its ID changes. Repeat step 2 with
 the new ID, and drop the old user first.
 
+## 4. Add the other group members as database owners
+
+Azure SQL allows only one Entra administrator per server, so the pipeline
+variables name one person. The others become **database owners** (`db_owner`):
+they can create tables, change data and run the seed script, but they are not
+server administrators and cannot change firewall or server settings.
+
+Do this once per person, after step 3. The server administrator (the person
+named in `SQL_ADMIN_LOGIN`) runs it.
+
+1. Ask the person for their sign-in name and object ID. Neither is secret. They
+   find them with:
+
+```powershell
+az ad signed-in-user show --query "{login:userPrincipalName, objectId:id}" -o table
+```
+
+2. Add a firewall rule for that person's own address while they work (they can
+   look it up at `https://api.ipify.org`):
+
+```powershell
+az sql server firewall-rule create -g rg-gen-capstone -s <sql_server_name> -n <their-name> --start-ip-address <their-ip> --end-ip-address <their-ip>
+```
+
+3. Run this as the administrator, using the same Python snippet as step 3
+   (item 2), or the **Query editor** for the database in the Azure portal (sign in with
+   your Entra account):
+
+```sql
+CREATE USER [<their sign-in name>] FROM EXTERNAL PROVIDER WITH OBJECT_ID='<their object ID>';
+ALTER ROLE db_owner ADD MEMBER [<their sign-in name>];
+```
+
+4. The new owner signs in with their own `az login` (or the portal Query
+   editor). Remove their firewall rule when they are done:
+
+```powershell
+az sql server firewall-rule delete -g rg-gen-capstone -s <sql_server_name> -n <their-name>
+```
+
+These users live inside the database, not in Terraform. If the database is ever
+recreated, add them again.
+
+If someone adds or changes a table by hand, make the same change in
+`app/silvercare/schema.sql` and the changelog, so a fresh database matches.
+
 ## Things to know
 
 - The database pauses after 60 minutes idle. The first request afterwards waits
