@@ -56,11 +56,16 @@ def connection_string(environ=None) -> str:
     )
 
 
-def _open(conn_str):
+def _open(conn_str, login_timeout=LOGIN_TIMEOUT_SECONDS):
     import mssql_python
 
     # The driver takes the login timeout as an argument, not in the string.
-    return mssql_python.connect(conn_str, timeout=LOGIN_TIMEOUT_SECONDS)
+    return mssql_python.connect(conn_str, timeout=login_timeout)
+
+
+def opener(login_timeout):
+    """An `open_connection` for `connect` that gives up on one attempt after this long."""
+    return lambda conn_str: _open(conn_str, login_timeout)
 
 
 def _is_waking(error) -> bool:

@@ -1,4 +1,6 @@
 import sqlite3
+import sys
+import types
 from collections import Counter
 from datetime import date, datetime
 
@@ -289,3 +291,29 @@ def test_admin_and_demo_passwords_must_differ(monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", "the-same-password-1")
     with pytest.raises(SystemExit, match="must differ"):
         seed_demo.main([])
+
+
+# --- how long one connection attempt may take ----------------------------------------------
+
+
+def test_opener_gives_the_driver_the_login_timeout_it_was_asked_for(monkeypatch):
+    seen = {}
+
+    def fake_connect(conn_str, timeout):
+        seen["timeout"] = timeout
+        return "connection"
+
+    fake_driver = types.SimpleNamespace(connect=fake_connect)
+    monkeypatch.setitem(sys.modules, "mssql_python", fake_driver)
+    assert db.opener(8)("Server=x") == "connection"
+    assert seen["timeout"] == 8
+
+
+def test_the_default_login_timeout_is_unchanged_for_the_seed_script(monkeypatch):
+    seen = {}
+    fake_driver = types.SimpleNamespace(
+        connect=lambda conn_str, timeout: seen.setdefault("timeout", timeout)
+    )
+    monkeypatch.setitem(sys.modules, "mssql_python", fake_driver)
+    db._open("Server=x")
+    assert seen["timeout"] == db.LOGIN_TIMEOUT_SECONDS == 60

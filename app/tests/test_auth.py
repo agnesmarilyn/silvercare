@@ -534,7 +534,9 @@ def test_a_paused_database_shows_a_friendly_page_not_a_crash(clock):
     assert "Traceback" not in page and "not currently available" not in page
 
 
-def test_the_live_store_waits_only_a_few_seconds_for_a_paused_database(monkeypatch):
+def test_one_web_request_cannot_outlast_gunicorns_thirty_second_limit(monkeypatch):
+    import silvercare
+
     seen = {}
 
     def fake_connect(environ=None, **kwargs):
@@ -544,8 +546,14 @@ def test_the_live_store_waits_only_a_few_seconds_for_a_paused_database(monkeypat
     monkeypatch.setattr(db, "connect", fake_connect)
     app = create_app(environ={"SILVERCARE_SECRET_KEY": KEY})
     assert app.config["STORE"]._connect() == "connection"
-    # gunicorn stops a request after 30 seconds, so a web request cannot wait two minutes.
-    assert seen["attempts"] * seen["delay_seconds"] < 30
+    worst = (
+        silvercare.WEB_ATTEMPTS * silvercare.WEB_LOGIN_TIMEOUT_SECONDS
+        + (silvercare.WEB_ATTEMPTS - 1) * silvercare.WEB_DELAY_SECONDS
+    )
+    assert worst < 25, "leave room for the page itself"
+    assert seen["attempts"] == silvercare.WEB_ATTEMPTS
+    assert seen["delay_seconds"] == silvercare.WEB_DELAY_SECONDS
+    assert callable(seen["open_connection"])
 
 
 # --- audit events ----------------------------------------------------------------------------
