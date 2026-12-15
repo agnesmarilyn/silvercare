@@ -70,18 +70,16 @@ Newest date first.
   `requirements.txt`, and the Terraform may use the `azapi` provider with the
   `SQL_ADMIN_LOGIN` and `SQL_ADMIN_OBJECT_ID` pipeline variables.
 
+- `infra/bootstrap.ps1` now also registers the `Microsoft.Sql` service, and
+  `scripts/terraform-init.sh` now requires the pipeline variables
+  `SQL_ADMIN_LOGIN` and `SQL_ADMIN_OBJECT_ID`.
+
 ### Removed
 
 - The two superseded hosting documents that were marked "replaced, do not build
   from this": `docs/superpowers/specs/2026-12-11-silvercare-hosting-design.md`
   and `docs/superpowers/plans/2026-12-11-silvercare-hosting.md`. The approved
   design and its plan replace them.
-
-### Changed
-
-- `infra/bootstrap.ps1` now also registers the `Microsoft.Sql` service, and
-  `scripts/terraform-init.sh` now requires the pipeline variables
-  `SQL_ADMIN_LOGIN` and `SQL_ADMIN_OBJECT_ID`.
 
 ## 2026-12-14
 
