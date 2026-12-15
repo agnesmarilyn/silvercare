@@ -1,5 +1,32 @@
 # Bug fixes
 
+## 2026-12-15: the website went down after a cancelled deployment
+
+- **Problem:** after a deployment hung for about 10 minutes, the run was
+  cancelled and the site returned HTTP 503 until the next deployment finished.
+- **Cause:** the build that runs on the server (`SCM_DO_BUILD_DURING_DEPLOYMENT`)
+  stalled with no output. Cancelling it left the site's folder with
+  `requirements.txt` and a half-written archive but no app code, so the web
+  server failed with `No module named 'silvercare'`. Restarting did not help.
+  Why the build stalled is not known; it did not happen on the next run.
+- **Fix:** a fresh pipeline run redeployed the code. Nothing in the repository
+  changed.
+- **Regression risk:** medium. Do not cancel a deployment mid-build if it can be
+  avoided; if you must, start a new run straight away. Building the packages in
+  the pipeline instead of on the server would remove this risk (not done yet).
+
+## 2026-12-15: the website could not read the session key from Key Vault
+
+- **Problem:** after the key was stored, the setting still showed
+  `AccessToKeyVaultDenied`, and a restart did not change it.
+- **Cause:** Terraform saved the website's settings before the vault's access
+  policy existed (the policy needs the website's identity, so it comes second).
+  Azure tried the lookup once, was denied, and kept that result.
+- **Fix:** re-saving the same setting made Azure look again, and it showed
+  `Resolved`. `docs/stage2-database-setup.md` section 5 now includes this step.
+- **Regression risk:** low. It repeats if the vault is ever recreated, so do the
+  same re-save after it.
+
 ## 2026-12-14: a damaged saved language blanked every label
 
 - **Problem:** if the browser's saved language was a word such as `constructor`,
