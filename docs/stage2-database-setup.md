@@ -130,6 +130,35 @@ recreated, add them again.
 If someone adds or changes a table by hand, make the same change in
 `app/silvercare/schema.sql` and the changelog, so a fresh database matches.
 
+## 5. Key Vault for the session key
+
+The website signs its sign-in sessions with a secret key. It lives in Key Vault
+(`infra/keyvault.tf`), never in Terraform or the repository. Do these once, one
+at a time.
+
+1. Before the pipeline applies the Key Vault change, register the service. The
+   pipeline may not do this itself:
+
+```powershell
+az provider register --namespace Microsoft.KeyVault --wait
+```
+
+2. After the pipeline applies, make a random key and store it. The key never
+   appears on screen:
+
+```powershell
+$key = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 64 | ForEach-Object { [char]$_ }); az keyvault secret set --vault-name <key_vault_name> --name session-key --value $key --query id -o tsv; Remove-Variable key
+```
+
+3. Restart the website so it reads the key:
+
+```powershell
+az webapp restart -g rg-gen-capstone -n <app_name>
+```
+
+To rotate the key, repeat step 2 and step 3. Everyone is signed out when it
+changes.
+
 ## Things to know
 
 - The database pauses after 60 minutes idle. The first request afterwards waits

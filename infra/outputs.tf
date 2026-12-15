@@ -19,3 +19,7 @@ output "sql_database_name" {
 output "app_principal_id" {
   value = azurerm_linux_web_app.main.identity[0].principal_id
 }
+
+output "key_vault_name" {
+  value = azurerm_key_vault.main.name
+}

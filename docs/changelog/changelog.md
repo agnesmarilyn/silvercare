@@ -4,6 +4,21 @@ Newest date first.
 
 ## 2026-12-15
 
+### Added
+
+- Terraform for a Key Vault (`infra/keyvault.tf`) that holds the key signing the
+  website's sign-in sessions, and a setting that points the website at it.
+  - Purpose: keep the session key out of the Terraform records, the repository
+    and the pipeline logs.
+  - Behavior: the website's own identity may read secrets; the owner may store
+    and rotate them. Terraform creates the vault but never the key. The owner
+    stores it once (`docs/stage2-database-setup.md`, section 5).
+  - Constraints: needs `Microsoft.KeyVault` registered first by the owner. Uses
+    access policies, because the pipeline cannot create role assignments. Purge
+    protection is off so the name can be reused; soft delete keeps deleted
+    secrets for 7 days. The vault accepts public requests because the free web
+    plan has no fixed address.
+
 ### Changed
 
 - `app/requirements.txt` now lists `mssql-python==1.19.0`, the SQL driver the
