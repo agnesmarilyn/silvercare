@@ -51,7 +51,7 @@ The figures above are made up.
 Admin browser --load requests--> App Service: instance A (and later B)
                                    |  each instance saves ID, CPU, time
                                    v
-                                PostgreSQL <-- the page reads this every few seconds
+                                Azure SQL <-- the page reads this every few seconds
 
 Azure Monitor (plan CPU) --> autoscale rule --> adds or removes instance B
 ```

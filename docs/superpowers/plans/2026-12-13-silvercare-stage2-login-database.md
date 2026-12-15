@@ -5,22 +5,22 @@
 > `docs/superpowers/specs/2026-12-11-silvercare-poc-design.md`, stage 2.
 
 **Goal:** Add registration, login, logout and the Senior / Administrator roles,
-backed by PostgreSQL, and move hosting from the Free F1 plan to Basic B1 so the
-app can reach the database over a private network. Stage 1 stays live and
-unchanged until this stage is approved and merged.
+backed by Azure SQL, and keep the site on the Free F1 plan. Stage 1 stays live
+and unchanged until this stage is approved and merged.
 
 ## Decisions the team must approve first
 
 - **New dependencies.** Smallest proposed set:
-  - `psycopg` (PostgreSQL driver) with direct SQL, no object-relational layer.
+  - `pyodbc` (the SQL Server driver) with direct SQL, no object-relational layer.
   - Flask's built-in `werkzeug.security` for password hashing.
   - Flask's built-in signed session cookie for the session.
 
   No ORM, no extra web framework, no JavaScript framework.
 
-- **Paid tier.** Basic B1 App Service and a PostgreSQL Flexible Server (B1ms,
-  smallest storage). The approved design estimates about USD 15 + 21 a month at
-  list prices. This is a cost decision for the owner.
+- **Free tier.** The site stays on Free F1 App Service and uses the free
+  Azure SQL Database offer (one serverless database per subscription, with
+  automatic backups). The app also needs the Microsoft ODBC Driver 18 installed
+  on the App Service. No paid plan is needed for stage 2.
 
 ## What the design already decided (do not re-decide)
 
@@ -58,9 +58,9 @@ unchanged until this stage is approved and merged.
 - **Task 3 — Roles and access control.** A small `login_required` and
   `admin_required` guard used on every protected route. Admin pages stay English
   only, as decided.
-- **Task 4 — Azure and Terraform.** Add PostgreSQL Flexible Server (private
-  network, no public access), Key Vault (session key and first admin password),
-  the app's database role assignment, and move the service plan from F1 to B1.
+- **Task 4 — Azure and Terraform.** Add an Azure SQL server and its free-offer
+  database, Key Vault (session key and first admin password), and the app's
+  database role assignment. The site stays on Free F1.
   Terraform only plans and validates; the owner approves and deploys.
 - **Task 5 — Tests.** Registration and login, role isolation (a senior cannot
   read another senior or reach admin pages), lockout, and data surviving a

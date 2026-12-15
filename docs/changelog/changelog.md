@@ -16,6 +16,13 @@ Newest date first.
   - Constraints: saved only on the visitor's device; the new Chinese and Tamil
     wording needs a check by a fluent speaker, as before.
 
+### Changed
+
+- The stage 2 database is changing from PostgreSQL Flexible Server to the free
+  Azure SQL Database offer. The design, stage-2 plan and infrastructure brief
+  now say Azure SQL, and the site can stay on the free App Service plan because
+  Azure SQL does not need the private network that PostgreSQL did.
+
 ## 2026-12-14
 
 ### Added
