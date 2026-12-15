@@ -74,5 +74,9 @@ resource "azurerm_linux_web_app" "main" {
     SILVERCARE_SQL_SERVER          = azurerm_mssql_server.main.fully_qualified_domain_name
     SILVERCARE_SQL_DATABASE        = local.sql_database_name
     SILVERCARE_SQL_AUTH            = "ActiveDirectoryMSI"
+
+    # Azure fills this in from the vault at start-up. Until the owner stores the
+    # secret, the setting stays unresolved and the site must not use it.
+    SILVERCARE_SECRET_KEY = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault.main.vault_uri}secrets/session-key/)"
   }
 }
