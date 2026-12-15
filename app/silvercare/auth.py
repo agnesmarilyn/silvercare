@@ -4,13 +4,15 @@ Rules in one place:
 - Forms are protected by a per-session token (CSRF) checked on every POST.
 - Five wrong passwords lock the account for fifteen minutes.
 - The cookie is HTTPS-only, hidden from scripts and not sent across sites.
+- A session ends 8 hours after sign-in however often it is used.
+- Sign-ins, failures, locks, registrations and sign-outs go in the audit table.
 - Whoever the cookie names is looked up again on every protected page, so a
   deleted account or a changed role takes effect at once.
 """
 
 import hmac
 import secrets
-from datetime import timedelta
+from datetime import UTC, timedelta
 from functools import wraps
 
 from flask import (
@@ -36,6 +38,7 @@ MAX_FAILURES = 5
 LOCK_MINUTES = 15
 SESSION_HOURS = 2
 MIN_KEY_LENGTH = 32
+ABSOLUTE_SESSION_HOURS = 8
 
 # Checked when the name is unknown, so a missing account takes as long as a wrong password.
 DUMMY_HASH = generate_password_hash("not a real password")
@@ -72,7 +75,21 @@ def _start_session(user_id: int) -> None:
     # A new session, so nothing from before sign-in (including the CSRF token) carries over.
     session.clear()
     session["uid"] = user_id
+    session["iat"] = int(_now().replace(tzinfo=UTC).timestamp())
     session.permanent = True
+
+
+def _session_expired() -> bool:
+    """True when the session has no start time or is older than the absolute limit."""
+    started = session.get("iat")
+    if not isinstance(started, int):
+        return True
+    age = _now().replace(tzinfo=UTC).timestamp() - started
+    return age > ABSOLUTE_SESSION_HOURS * 3600
+
+
+def _audit(user_id, action):
+    _store().add_audit_event(user_id, action, f"users/{user_id}")
 
 
 @bp.before_request
@@ -95,6 +112,9 @@ def no_cache(response):
 def current_user():
     if "user" not in g:
         user_id = session.get("uid")
+        if user_id is not None and _session_expired():
+            session.clear()
+            user_id = None
         g.user = _store().get_by_id(user_id) if user_id is not None else None
     return g.user
 
@@ -137,6 +157,7 @@ def register():
             problems = ["That username is already taken."]
         else:
             _start_session(user_id)
+            _audit(user_id, "registered")
             return redirect(url_for("auth.account"))
     form = {"username": username, "display_name": display_name}
     return (
@@ -166,10 +187,17 @@ def login():
     if user and matches:
         store.reset_failures(user["id"])
         _start_session(user["id"])
+        _audit(user["id"], "sign_in")
         return redirect(url_for("auth.account"))
 
-    if user and store.increment_failures(user["id"]) >= MAX_FAILURES:
-        store.lock(user["id"], now + timedelta(minutes=LOCK_MINUTES))
+    if user:
+        _audit(user["id"], "sign_in_failed")
+        if store.increment_failures(user["id"]) >= MAX_FAILURES:
+            store.lock(user["id"], now + timedelta(minutes=LOCK_MINUTES))
+            _audit(user["id"], "account_locked")
+    else:
+        # No account to attach it to, and the typed name could be a mistyped password.
+        current_app.logger.warning("sign-in failed for an unknown username")
     return _login_page(username, WRONG, 401)
 
 
@@ -182,6 +210,9 @@ def _login_page(username, error, status):
 
 @bp.post("/logout")
 def logout():
+    user = current_user()
+    if user:
+        _audit(user["id"], "sign_out")
     session.clear()
     return redirect(url_for("auth.login"))
 

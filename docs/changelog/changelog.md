@@ -4,6 +4,21 @@ Newest date first.
 
 ## 2026-12-15
 
+### Added
+
+- Audit events for sign-in, and an 8-hour limit on every session.
+  - Purpose: close two gaps from the security review of the sign-in code.
+  - Behavior: sign-ins, wrong passwords, lockouts, registrations and sign-outs
+    are written to `audit_events` as who and what (`users/<id>`), never a
+    password or anything typed in. A wrong password for a name that does not
+    exist cannot be stored (the table needs a real account), so it goes to the
+    app log without the name. Tries on an already locked account add nothing,
+    so the table cannot be flooded. A session now ends 8 hours after sign-in
+    however often it is used, on top of the 2-hour idle limit.
+  - Constraints: everyone who was signed in when this deploys has to sign in
+    once more, because old sessions have no start time. Reading the audit events
+    is not built yet; use the Query editor.
+
 ### Fixed
 
 - A paused free database no longer produces a raw server error on sign-in. See
