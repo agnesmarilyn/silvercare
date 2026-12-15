@@ -4,6 +4,26 @@ Newest date first.
 
 ## 2026-12-15
 
+### Added
+
+- Sign-in for the website: register, sign in and sign out, plus an account page
+  and an administrator page (`app/silvercare/auth.py`, `accounts.py`, templates
+  under `templates/auth/`).
+  - Purpose: stage 2 tasks 3 and 4, so seniors and administrators can have
+    their own accounts and the pages that follow can be protected.
+  - Behavior: passwords are hashed (never stored or logged). Five wrong
+    passwords lock the account for 15 minutes. Every form carries a CSRF token.
+    The session cookie is HTTPS-only, hidden from scripts and not sent across
+    sites, and lasts 2 hours. Whoever the cookie names is looked up again on
+    every protected page. Anyone can register, always as a Senior; only the seed
+    script makes administrators. A senior who opens `/admin` gets "not found".
+  - Constraints: needs the session key from Key Vault; without a usable key the
+    sign-in pages answer 503 and the rest of the site works. Nothing on the home
+    page links to sign-in yet. Not yet done: audit events, an absolute session
+    limit, per-address throttling, and a gunicorn timeout long enough for the
+    database wake-up. The SQL has only been tested against a stand-in database,
+    so check it on the live site after deployment.
+
 ### Changed
 
 - `docs/stage2-database-setup.md` section 5 (Key Vault) now has the step that
