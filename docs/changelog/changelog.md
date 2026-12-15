@@ -19,6 +19,29 @@ Newest date first.
     because the azurerm provider cannot create the free-offer database. The
     database is reachable from the internet (firewall rule for Azure services),
     not a private network.
+- Step-by-step instructions for the owner to run stage 2 Task 0
+  (`docs/superpowers/plans/2026-12-15-stage2-task0-steps.md`): create a
+  throwaway free Azure SQL database, test the driver and managed identity on App
+  Service, measure the wake-up time, then delete it.
+  - Result: the owner ran it on 2026-12-15. The free database, Entra-only
+    sign-in, the app's managed identity on the Free plan and `mssql-python` all
+    worked on App Service. The wake-up time was not measured. Everything made
+    for the test was deleted.
+- Stage 2 database files for the free Azure SQL database: the six-table schema
+  (`app/silvercare/schema.sql`), a connection helper (`app/silvercare/db.py`),
+  fictional demo data (`app/silvercare/demo_data.py`) and a seed script
+  (`app/seed_demo.py`).
+  - Purpose: give the group believable data to log in and look at once the
+    database exists.
+  - Behavior: nothing in the website uses them yet, so the live site is
+    unchanged. The seed script is run by hand, adds one administrator and eight
+    seniors, and can be run again without making copies. `--reset` deletes only
+    demo rows and needs `SILVERCARE_ENV=demo`.
+  - Constraints: not yet run against Azure SQL. The tests use an in-memory
+    SQLite copy, so they check the seed's logic, not that Azure SQL accepts it.
+    The SQL driver (`mssql-python`) is not yet in `requirements.txt` because
+    adding it needs approval and a check that it works on App Service (plan
+    Task 0). Passwords come from the environment and are never stored.
 
 - Draft plan for stage 2 on the free Azure SQL Database, with fictional demo data
   (`docs/superpowers/plans/2026-12-15-silvercare-stage2-azure-sql-free.md`).
