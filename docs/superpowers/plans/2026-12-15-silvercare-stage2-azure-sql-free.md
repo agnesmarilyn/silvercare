@@ -54,8 +54,10 @@ say so (Task 7).
    only the rights it needs (read, write, no schema changes). The pipeline
    cannot do this. The same Entra admin runs the seed script.
 4. **Driver.** The Linux App Service image has no ODBC driver, so `pyodbc`
-   fails. Try `mssql-python` first, then `pymssql` (Task 0). It must also support
-   managed-identity sign-in; that is part of the spike. No ORM; direct SQL.
+   fails. **`mssql-python` 1.19.0 is proven (Task 0, below)**; `pymssql` is not an
+   option because it cannot do managed-identity sign-in. It pulls in
+   `azure-identity` and about fifteen other packages (`cryptography`, `msal`,
+   `requests` and more), so approve the whole set. No ORM; direct SQL.
 5. **Firewall.** The free F1 plan shares outbound addresses that can change, so
    the simplest rule is "allow Azure services". That admits any Azure customer
    to the firewall, which makes Entra-only sign-in and TLS the real protection.
@@ -131,6 +133,27 @@ Rules for the seed:
   plan's status line, and `docs/changelog/`. Record the public endpoint and the
   weaker network protection openly.
 
+## Task 0 results (run by the owner on 2026-12-15)
+
+| Question | Result |
+|---|---|
+| Free offer in `eastasia` on Azure for Students? | **Yes.** Created `GP_S_Gen5_2`, 32 GB, `useFreeLimit: true`, `freeLimitExhaustionBehavior: AutoPause`. |
+| Entra-only server? | **Yes.** Created with `--enable-ad-only-auth`; no SQL password exists. |
+| Managed identity on the Free F1 plan? | **Yes.** `az webapp identity assign` worked. |
+| Driver installs on App Service? | **Yes.** `mssql-python` 1.19.0 installed on Python 3.13.18 (Linux) with its own ODBC driver and no missing libraries. |
+| Managed-identity sign-in from App Service? | **Yes.** `Authentication=ActiveDirectoryMSI` connected and ran a query in 2.0 seconds. |
+| Database user for the app? | **Yes.** `CREATE USER ... FROM EXTERNAL PROVIDER WITH OBJECT_ID='<identity id>'` from the owner's `az login` worked, so no directory permissions were needed. |
+| Wake-up time after a pause | **Not measured.** The database pauses after **60 minutes** idle (`autoPauseDelay: 60`, not the 15 in the docs summary). Measure it on the real database. |
+
+Things Task 0 changed:
+
+- The driver takes the login timeout as `timeout=` on `connect()`, not in the
+  connection string (`Connection Timeout` is rejected).
+- `mssql-python` has its own connection retry policy (`retry_policy`). `db.py`
+  keeps its own wake-up retry for now, and now waits up to about two minutes.
+- The throwaway server, database, firewall rules and the app's manual identity
+  were all deleted afterwards, so Terraform starts clean.
+
 ## Order and checkpoints
 
 Task 0 first. If no driver works on F1, stop and bring it back to the group:
@@ -161,5 +184,9 @@ plan with two instances, so it is a later cost decision, not part of this plan.
 - First request after a pause is slow: warm the site before the demo.
 - Free offer unavailable in `eastasia`: stop and report; do not change region
   without approval.
+- Broad grants: the app's database user gets read and write on every table
+  (`db_datareader`, `db_datawriter`), so a compromised app could edit or delete
+  audit rows and read every password hash. Before stage 3 goes live, replace
+  these with per-table grants and make `audit_events` insert-only.
 - Public endpoint: never put real personal data in it. The sign-in page already
   says so.
