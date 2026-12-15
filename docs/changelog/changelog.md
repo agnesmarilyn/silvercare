@@ -29,6 +29,9 @@ Newest date first.
   Azure SQL Database offer. The design and infrastructure brief now say Azure
   SQL, and the site can stay on the free App Service plan because Azure SQL does
   not need the private network that PostgreSQL did.
+- Approved on 2026-12-15: the stage-2 driver `mssql-python` may be added to
+  `requirements.txt`, and the Terraform may use the `azapi` provider with the
+  `SQL_ADMIN_LOGIN` and `SQL_ADMIN_OBJECT_ID` pipeline variables.
 
 ### Removed
 
