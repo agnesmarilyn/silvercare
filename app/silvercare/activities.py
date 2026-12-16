@@ -1,0 +1,80 @@
+"""Activities: the list of upcoming activities a signed-in person can browse.
+
+This is the worked example for the other features: a small store class that
+holds the SQL (every value sent as a parameter), a blueprint with the route,
+and a template. Times are UTC without a time zone in the database and shown in
+Singapore time.
+"""
+
+from datetime import UTC, timedelta, timezone
+
+from flask import Blueprint, current_app, render_template
+
+from silvercare.auth import current_user, login_required
+
+SINGAPORE = timezone(timedelta(hours=8))
+KEYS = ("id", "title", "place", "starts_at", "capacity", "booked")
+
+bp = Blueprint("activities", __name__)
+
+
+class SqlActivityStore:
+    """Reads the activities and bookings tables. `connect` returns a new connection."""
+
+    def __init__(self, connect):
+        self._connect = connect
+
+    def upcoming(self, now):
+        """Activities starting at or after `now` (UTC), soonest first, with places taken."""
+        connection = self._connect()
+        try:
+            cursor = connection.cursor()
+            cursor.execute(
+                "SELECT a.id, a.title, a.place, a.starts_at, a.capacity, "
+                "(SELECT COUNT(*) FROM bookings b "
+                "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked "
+                "FROM activities a WHERE a.starts_at >= ? ORDER BY a.starts_at, a.id",
+                (now,),
+            )
+            return [dict(zip(KEYS, row, strict=True)) for row in cursor.fetchall()]
+        finally:
+            connection.close()
+
+
+def when(starts_at) -> str:
+    """For example 'Thu 17 Dec, 2:00 pm', in Singapore time."""
+    local = starts_at.replace(tzinfo=UTC).astimezone(SINGAPORE)
+    hour = local.hour % 12 or 12
+    suffix = "am" if local.hour < 12 else "pm"
+    return f"{local:%a} {local.day} {local:%b}, {hour}:{local:%M} {suffix}"
+
+
+def places_left_text(capacity: int, booked: int) -> str:
+    left = max(capacity - booked, 0)
+    if left == 0:
+        return "Full"
+    return f"{left} place left" if left == 1 else f"{left} places left"
+
+
+@bp.get("/activities")
+@login_required
+def list_activities():
+    now = current_app.config["CLOCK"]()
+    rows = current_app.config["ACTIVITY_STORE"].upcoming(now)
+    activities = [
+        {
+            "title": row["title"],
+            "place": row["place"],
+            "when": when(row["starts_at"]),
+            "places": places_left_text(row["capacity"], row["booked"]),
+            "full": row["booked"] >= row["capacity"],
+        }
+        for row in rows
+    ]
+    return render_template("activities/list.html", activities=activities, user=current_user())
+
+
+@bp.after_request
+def no_cache(response):
+    response.headers["Cache-Control"] = "no-store"
+    return response

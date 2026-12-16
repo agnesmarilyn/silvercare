@@ -1,6 +1,5 @@
 # Bug fixes
 
-<<<<<<< HEAD
 ## 2026-12-16: browser tab showed a default globe for SilverCare
 
 - **Problem:** the browser tab beside "SilverCare SG" showed its generic globe
@@ -10,7 +9,6 @@
   SilverCare logo SVG as the favicon.
 - **Regression risk:** low. A test checks the favicon link on all three page
   types, and the existing logo asset is already served as SVG.
-=======
 ## 2026-12-16: the database permissions file was rejected by Azure SQL
 
 - **Problem:** running `db.apply_grants` (section 6, step 2) failed with
@@ -47,7 +45,6 @@
   server name) also times out, so it now shows the "waking up" page after about
   19 seconds instead of a server error. The cause is still logged. No gunicorn
   change was needed.
->>>>>>> origin/main
 
 ## 2026-12-15: Malay did not have all shared interface translations
 

@@ -11,7 +11,23 @@ Newest date first.
   between visits.
 - The SilverCare logo is now the browser-tab icon on the home page, not-found
   page and sign-in pages, replacing the browser's default globe.
-
+- An activities page (`/activities`) for signed-in people: upcoming activities
+  with place, Singapore time and how many places are left. It is the worked
+  example for the other stage 3 features (store class with parameterised SQL,
+  blueprint, template, grants, tests).
+  - Behavior: read only. A visitor who is not signed in is sent to sign-in; a
+    Senior and an Administrator both see it. Past activities are hidden. The
+    account page links to it. Booking is not built yet, so there is no Book
+    button.
+  - Look: it uses the home page's style (`site.css`: logo, green panel, white
+    cards). A shared template `site_page.html` with `page.css` gives signed-in
+    pages the same header and a Home, Activities, Your account menu; the account
+    page now uses it too. Sign-in and register keep their plain look. These pages
+    do not yet have the language and text size buttons.
+  - Constraints: the website's role gets `SELECT` on `activities` and
+    `bookings` (`grants.sql`). Apply it with `db.apply_grants` before this
+    deploys, or the page shows a database error. See
+    `docs/stage2-database-setup.md`, section 7.
 ## 2026-12-15
 
 ### Added
