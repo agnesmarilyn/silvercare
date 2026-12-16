@@ -16,7 +16,7 @@ PACKAGE = Path(__file__).parents[1] / "silvercare"
 ROLE = "silvercare_app"
 # Tables the website's code touches today. A new feature adds its own table here
 # and in grants.sql in the same change.
-TABLES_IN_USE = {"users", "audit_events", "activities", "bookings"}
+TABLES_IN_USE = {"users", "audit_events", "activities", "bookings", "care_requests"}
 
 
 @pytest.fixture(scope="module")
@@ -93,6 +93,7 @@ def test_users_can_only_have_the_lockout_columns_updated(sql):
 CODE_SQL = (PACKAGE / "accounts.py").read_text(encoding="utf-8")
 ACTIVITY_SQL = (PACKAGE / "activities.py").read_text(encoding="utf-8")
 BOOKING_SQL = (PACKAGE / "bookings.py").read_text(encoding="utf-8")
+CARE_SQL = (PACKAGE / "care.py").read_text(encoding="utf-8")
 
 
 def test_the_code_touches_only_the_tables_that_are_granted():
@@ -196,3 +197,29 @@ def test_the_booking_code_stays_inside_what_is_granted():
         assert set(re.findall(r"(\w+)\s*=", assignments)) == {"status"}
     # Reading activities with a lock hint needs only SELECT; the code never changes an activity.
     assert not re.search(r"UPDATE\s+activities|INSERT\s+INTO\s+activities", BOOKING_SQL, re.IGNORECASE)
+
+
+def test_care_requests_can_be_read_added_and_only_status_and_updated_at_changed_never_deleted(sql):
+    for verb in ("SELECT", "INSERT"):
+        assert re.search(rf"GRANT\s+{verb}\s+ON\s+dbo\.care_requests\s+TO\s+" + ROLE, sql, re.IGNORECASE)
+    updates = re.findall(r"GRANT\s+UPDATE\s+ON\s+dbo\.care_requests\s*\(([^)]*)\)", sql, re.IGNORECASE)
+    assert [{c.strip() for c in u.split(",")} for u in updates] == [{"status", "updated_at"}]
+    assert re.search(r"DENY\s+DELETE\s+ON\s+dbo\.care_requests\s+TO\s+" + ROLE, sql, re.IGNORECASE)
+
+
+def test_the_care_code_stays_inside_what_is_granted():
+    assert not re.search(r"DELETE\s+FROM", CARE_SQL, re.IGNORECASE)
+    tables = set(re.findall(r"(?:FROM|JOIN|INTO|UPDATE)\s+(\w+)", CARE_SQL))
+    tables -= {"the", "a", "one"}  # words in comments and docstrings
+    assert tables == {"care_requests"}, tables
+    for statement in re.findall(r'UPDATE care_requests SET ([^"]*)', CARE_SQL):
+        assignments = statement.split("WHERE")[0]
+        assert set(re.findall(r"(\w+)\s*=", assignments)) == {"status", "updated_at"}
+
+
+def test_the_code_only_ever_inserts_a_submitted_care_request():
+    # INSERT is table-wide, so the status must stay fixed in the code, never a parameter.
+    insert = re.search(r"INSERT INTO care_requests \(([^)]*)\).*?SELECT ([^W]*?)WHERE", CARE_SQL, re.DOTALL)
+    columns = [c.strip() for c in insert.group(1).split(",")]
+    values = [v.replace('"', "").strip() for v in insert.group(2).split(",")]
+    assert dict(zip(columns, values, strict=True))["status"] == "'Submitted'"

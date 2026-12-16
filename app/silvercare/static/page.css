@@ -82,3 +82,60 @@ a.brand {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Ask for help: a simple form with large choices. */
+.care-form {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.care-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.care-form legend,
+.care-form > label {
+  font-weight: 800;
+}
+
+.care-choice {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.15rem;
+}
+
+.care-choice input {
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.care-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 2px solid var(--green);
+  border-radius: 12px;
+  font: inherit;
+}
+
+.care-form .page-button {
+  justify-self: start;
+}
+
+.care-heading {
+  margin: 8px 0 12px;
+}
+
+.today-event h3 {
+  margin: 8px 0 3px;
+  font: 700 1.35rem Arial;
+}
+
+.today-event p {
+  overflow-wrap: anywhere;
+}
