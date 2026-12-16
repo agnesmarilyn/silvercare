@@ -1,5 +1,25 @@
 # Bug fixes
 
+## 2026-12-16: the database permissions file was rejected by Azure SQL
+
+- **Problem:** running `db.apply_grants` (section 6, step 2) failed with
+  "Sub-entity lists (such as column or security expressions) cannot be specified
+  for entity-level permissions". Nothing was applied.
+- **Cause:** `grants.sql` had `GRANT INSERT ON dbo.users (username, ...)`. SQL
+  Server accepts a column list only for SELECT, UPDATE and REFERENCES. The tests
+  read the file as text, so they could not see this.
+- **Fix:** INSERT on `dbo.users` is now table-wide. The role was never made safer
+  by the column list alone: the code fixes the role to 'Senior', and a test now
+  checks that. UPDATE is still limited to the two lockout columns, DELETE is
+  still denied, and the audit trail is unchanged.
+- **Verified live:** the corrected file was applied to the live database on
+  2026-12-16 (section 6). Sign-in as the administrator and a wrong-password try
+  both worked after the website joined `silvercare_app` and again after it left
+  `db_datareader` and `db_datawriter`.
+- **Regression risk:** low. A new test fails if INSERT or DELETE ever gets a
+  column list again. The limit: the database itself no longer stops the website
+  from inserting a row with another role; only the code does.
+
 ## 2026-12-16: sign-in showed a raw server error when the first database try timed out
 
 - **Problem:** the first admin sign-in after the container restarted and the
