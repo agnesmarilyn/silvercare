@@ -8,11 +8,14 @@ IF DATABASE_PRINCIPAL_ID('silvercare_app') IS NULL
 CREATE ROLE silvercare_app;
 GO
 
--- Accounts: read them, add a Senior, and update only the lockout counters.
+-- Accounts: read them, add a row, and update only the lockout counters.
 -- No delete, and no way to change a password, a role or the demo flag.
+-- SQL Server cannot limit INSERT to some columns (only SELECT and UPDATE take a
+-- column list), so INSERT is table-wide. The code adds only Seniors: the role is
+-- fixed to 'Senior' in accounts.py and a test checks it.
 GRANT SELECT ON dbo.users TO silvercare_app;
 GO
-GRANT INSERT ON dbo.users (username, display_name, password_hash, role) TO silvercare_app;
+GRANT INSERT ON dbo.users TO silvercare_app;
 GO
 GRANT UPDATE ON dbo.users (failed_attempts, locked_until) TO silvercare_app;
 GO
