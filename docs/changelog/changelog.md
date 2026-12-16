@@ -4,45 +4,12 @@ Newest date first.
 
 ## 2026-12-16
 
-### Fixed
-
-- Signing in while the free database was waking could show a bare "Internal
-  Server Error". Each website connection attempt now has a hard deadline (8
-  seconds plus 2) and turns a hung attempt into the friendly waking page.
-
 ### Added
 
 - The "The system is waking up" page now checks by itself every 5 seconds
   (new `GET /health/database`, which makes one quick connection try, and
   `static/waking.js`) and opens the sign-in page as soon as the database is
   awake. It stops after 5 minutes and asks the visitor to try again later.
-
-### Changed
-
-- The Azure DevOps pipeline now serializes `main` runs (`batch: true`). Before
-  this, two merges could each run the Plan stage at the same time, and when the
-  first approved deployment applied, the second run's saved Terraform plan
-  became stale and its deployment failed with "Terraform saved plan is stale".
-  Now a new merge waits until the previous run has fully finished, so each plan
-  is made from the current state and applied exactly as the person approved it.
-
-### Changed
-
-- Booking pages now show a message that something could not be done (the
-  activity is full, already booked, closed, or the cancel failed) in a distinct
-  warning style, announced to screen readers, so it cannot be mistaken for a
-  success.
-
-### Removed
-
-- Removed superseded and unneeded working files at the group member's request:
-  the four completed stage plans (`docs/superpowers/plans/`), the AI-skills
-  install guide (`docs/AI-skills/install.md`), the not-yet-approved scaling
-  demo design (`docs/planned/`), and the VSCode workspace settings
-  (`.vscode/settings.json`). The approved design spec
-  (`docs/superpowers/specs/2026-12-11-silvercare-poc-design.md`) is kept.
-
-### Added
 
 - Drag-to-reorder activities. On `/admin/activities` an Administrator drags the
   activity cards into the order seniors should see them, and the senior
@@ -157,6 +124,43 @@ Newest date first.
     `bookings` (`grants.sql`). Apply it with `db.apply_grants` before this
     deploys, or the page shows a database error. See
     `docs/stage2-database-setup.md`, section 7.
+
+### Changed
+
+- `docs/stage2-database-setup.md` section 4 now says what to do when the
+  `CREATE USER ... WITH OBJECT_ID` line is refused: create the user by name
+  only, which worked for Andrew on this server.
+- The changelog now has one "Added", "Changed", "Fixed" and "Removed" heading
+  per date instead of repeating them. Only headings were merged; no entry was
+  changed or removed.
+
+- The Azure DevOps pipeline now serializes `main` runs (`batch: true`). Before
+  this, two merges could each run the Plan stage at the same time, and when the
+  first approved deployment applied, the second run's saved Terraform plan
+  became stale and its deployment failed with "Terraform saved plan is stale".
+  Now a new merge waits until the previous run has fully finished, so each plan
+  is made from the current state and applied exactly as the person approved it.
+
+- Booking pages now show a message that something could not be done (the
+  activity is full, already booked, closed, or the cancel failed) in a distinct
+  warning style, announced to screen readers, so it cannot be mistaken for a
+  success.
+
+### Fixed
+
+- Signing in while the free database was waking could show a bare "Internal
+  Server Error". Each website connection attempt now has a hard deadline (8
+  seconds plus 2) and turns a hung attempt into the friendly waking page.
+
+### Removed
+
+- Removed superseded and unneeded working files at the group member's request:
+  the four completed stage plans (`docs/superpowers/plans/`), the AI-skills
+  install guide (`docs/AI-skills/install.md`), the not-yet-approved scaling
+  demo design (`docs/planned/`), and the VSCode workspace settings
+  (`.vscode/settings.json`). The approved design spec
+  (`docs/superpowers/specs/2026-12-11-silvercare-poc-design.md`) is kept.
+
 ## 2026-12-15
 
 ### Added
@@ -178,16 +182,6 @@ Newest date first.
 - Malay is available as a fully translated app language, between Chinese and
   Tamil.
 
-### Changed
-
-- The Find activities title is now "Kampung makan session".
-- The kampung makan and watercolour icons now have transparent backgrounds.
-  The kampung icon is optimized to less than 1 MB.
-- The kampung makan illustration has been replaced with the latest supplied
-  image, retaining its transparent background and sub-1 MB size.
-
-### Added
-
 - Audit events for sign-in, and an 8-hour limit on every session.
   - Purpose: close two gaps from the security review of the sign-in code.
   - Behavior: sign-ins, wrong passwords, lockouts, registrations and sign-outs
@@ -200,21 +194,6 @@ Newest date first.
   - Constraints: everyone who was signed in when this deploys has to sign in
     once more, because old sessions have no start time. Reading the audit events
     is not built yet; use the Query editor.
-
-### Fixed
-
-- The database permissions file (`grants.sql`) is accepted by Azure SQL: INSERT
-  on accounts is table-wide because SQL Server has no column list for INSERT. See
-  `docs/changelog/bugfixes.md`.
-- A sign-in whose first database try times out while the free database wakes
-  up now retries and shows the "waking up" page instead of a raw server error.
-  See `docs/changelog/bugfixes.md`.
-- A web request no longer waits so long for a paused database that gunicorn
-  kills it. See `docs/changelog/bugfixes.md`.
-- A paused free database no longer produces a raw server error on sign-in. See
-  `docs/changelog/bugfixes.md`.
-
-### Added
 
 - Sign-in for the website: register, sign in and sign out, plus an account page
   and an administrator page (`app/silvercare/auth.py`, `accounts.py`, templates
@@ -233,17 +212,6 @@ Newest date first.
     page links to sign-in yet. The SQL has only been tested against a stand-in
     database, so check it on the live site after deployment.
 
-### Changed
-
-- `docs/stage2-database-setup.md` section 5 (Key Vault) now has the step that
-  makes Azure look the session key up again, and a check that it resolved.
-  - Purpose: a restart alone does not clear Azure's remembered failure.
-  - Behavior: documents only; nothing in the site or Terraform changes.
-  - Constraints: use a file for the setting, because the parentheses in the
-    value break `az` on Windows.
-
-### Added
-
 - Terraform for a Key Vault (`infra/keyvault.tf`) that holds the key signing the
   website's sign-in sessions, and a setting that points the website at it.
   - Purpose: keep the session key out of the Terraform records, the repository
@@ -256,20 +224,6 @@ Newest date first.
     protection is off so the name can be reused; soft delete keeps deleted
     secrets for 7 days. The vault accepts public requests because the free web
     plan has no fixed address.
-
-### Changed
-
-- `app/requirements.txt` now lists `mssql-python==1.19.0`, the SQL driver the
-  website needs to reach the database.
-  - Purpose: let the website open a database connection with its own identity.
-  - Behavior: the next deployment installs the driver. Nothing in the site calls
-    the database yet.
-  - Constraints: the driver already worked on App Service in the throwaway
-    test, but check the site still starts after the deployment.
-- `docs/stage2-database-setup.md` uses the firewall rule name `owner-laptop`
-  throughout, matching the commands the owner actually ran.
-
-### Added
 
 - A section in `docs/stage2-database-setup.md` for adding the other group
   members as database owners (`db_owner`).
@@ -333,6 +287,29 @@ Newest date first.
 
 ### Changed
 
+- The Find activities title is now "Kampung makan session".
+- The kampung makan and watercolour icons now have transparent backgrounds.
+  The kampung icon is optimized to less than 1 MB.
+- The kampung makan illustration has been replaced with the latest supplied
+  image, retaining its transparent background and sub-1 MB size.
+
+- `docs/stage2-database-setup.md` section 5 (Key Vault) now has the step that
+  makes Azure look the session key up again, and a check that it resolved.
+  - Purpose: a restart alone does not clear Azure's remembered failure.
+  - Behavior: documents only; nothing in the site or Terraform changes.
+  - Constraints: use a file for the setting, because the parentheses in the
+    value break `az` on Windows.
+
+- `app/requirements.txt` now lists `mssql-python==1.19.0`, the SQL driver the
+  website needs to reach the database.
+  - Purpose: let the website open a database connection with its own identity.
+  - Behavior: the next deployment installs the driver. Nothing in the site calls
+    the database yet.
+  - Constraints: the driver already worked on App Service in the throwaway
+    test, but check the site still starts after the deployment.
+- `docs/stage2-database-setup.md` uses the firewall rule name `owner-laptop`
+  throughout, matching the commands the owner actually ran.
+
 - The stage 2 database is changing from PostgreSQL Flexible Server to the free
   Azure SQL Database offer. The design and infrastructure brief now say Azure
   SQL, and the site can stay on the free App Service plan because Azure SQL does
@@ -344,6 +321,19 @@ Newest date first.
 - `infra/bootstrap.ps1` now also registers the `Microsoft.Sql` service, and
   `scripts/terraform-init.sh` now requires the pipeline variables
   `SQL_ADMIN_LOGIN` and `SQL_ADMIN_OBJECT_ID`.
+
+### Fixed
+
+- The database permissions file (`grants.sql`) is accepted by Azure SQL: INSERT
+  on accounts is table-wide because SQL Server has no column list for INSERT. See
+  `docs/changelog/bugfixes.md`.
+- A sign-in whose first database try times out while the free database wakes
+  up now retries and shows the "waking up" page instead of a raw server error.
+  See `docs/changelog/bugfixes.md`.
+- A web request no longer waits so long for a paused database that gunicorn
+  kills it. See `docs/changelog/bugfixes.md`.
+- A paused free database no longer produces a raw server error on sign-in. See
+  `docs/changelog/bugfixes.md`.
 
 ### Removed
 
@@ -366,16 +356,6 @@ Newest date first.
 - `docs/AI-skills/install.md`, which tells group members what to install to use
   the project's AI skills.
 
-### Fixed
-
-- A damaged saved language setting no longer blanks every label.
-
-### Removed
-
-- The Application Insights resource, Log Analytics workspace and action group
-  that were created outside Terraform, deleted in the Azure portal. The diagram
-  and brief now say no monitoring is provisioned.
-
 ### Changed
 
 - Rewrote `docs/AI-skills/install.md`. It now starts with a table of the skills
@@ -393,6 +373,16 @@ Newest date first.
 - The current infrastructure diagram no longer draws the monitoring resources
   that are outside Terraform. A note at the bottom says none is provisioned by
   Terraform, and the brief still lists what exists in Azure.
+
+### Fixed
+
+- A damaged saved language setting no longer blanks every label.
+
+### Removed
+
+- The Application Insights resource, Log Analytics workspace and action group
+  that were created outside Terraform, deleted in the Azure portal. The diagram
+  and brief now say no monitoring is provisioned.
 
 ## 2026-12-13
 

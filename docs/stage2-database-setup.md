@@ -117,6 +117,18 @@ CREATE USER [<their sign-in name>] FROM EXTERNAL PROVIDER WITH OBJECT_ID='<their
 ALTER ROLE db_owner ADD MEMBER [<their sign-in name>];
 ```
 
+   **If the first line is refused**, create the user by name only. This server
+   refused the `WITH OBJECT_ID=...` form, so the working form is:
+
+```sql
+CREATE USER [<their sign-in name>] FROM EXTERNAL PROVIDER;
+ALTER ROLE db_owner ADD MEMBER [<their sign-in name>];
+```
+
+   Azure SQL looks the name up in Entra ID itself, so the object ID is not
+   needed and step 1 can skip it. The sign-in name must be exactly the
+   `userPrincipalName` from step 1.
+
 4. The new owner signs in with their own `az login` (or the portal Query
    editor). Remove their firewall rule when they are done:
 
