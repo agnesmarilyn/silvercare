@@ -24,7 +24,7 @@ stages:
               set -e
               python -m pip install --quiet -r requirements-dev.txt
               python -m ruff check .
-              node --check silvercare/static/site.js
+              node --check silvercare/static/page.js
               python -m pytest -q
             displayName: Check and test the website
             workingDirectory: app
