@@ -6,6 +6,11 @@ Newest date first.
 
 ### Added
 
+- A dark-mode toggle beside high contrast in the display settings. Each
+  preference is saved separately in the visitor's browser and remains selected
+  between visits.
+- The SilverCare logo is now the browser-tab icon on the home page, not-found
+  page and sign-in pages, replacing the browser's default globe.
 - An activities page (`/activities`) for signed-in people: upcoming activities
   with place, Singapore time and how many places are left. It is the worked
   example for the other stage 3 features (store class with parameterised SQL,
@@ -23,7 +28,6 @@ Newest date first.
     `bookings` (`grants.sql`). Apply it with `db.apply_grants` before this
     deploys, or the page shows a database error. See
     `docs/stage2-database-setup.md`, section 7.
-
 ## 2026-12-15
 
 ### Added

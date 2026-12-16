@@ -1,9 +1,27 @@
 :root {
   --ink: #173c35;
   --green: #1d6454;
+  --green-strong: #1d6454;
   --pale: #e9f0e8;
   --paper: #fbfaf7;
   --line: #dedfd7;
+  --surface: white;
+  --card: #fffefa;
+  --muted: #354f44;
+  --muted-secondary: #455c53;
+  --soft-border: #d8e2d7;
+  --hover: #f5f2eb;
+  --hover-border: #9cb6a4;
+  --tile-one: #e8f1e8;
+  --tile-one-border: #d1dfd1;
+  --tile-two: #f5efdf;
+  --tile-two-border: #e7dcc1;
+  --tile-three: #e9eff7;
+  --tile-three-border: #d4deeb;
+  --tile-four: #f5eae5;
+  --tile-four-border: #e8d6cd;
+  --tile-five: #efeaf5;
+  --tile-five-border: #ddd2e9;
   --base: 22px;
   --focus: #b64c2c;
 }
@@ -32,9 +50,81 @@ body {
 body.hc {
   --ink: #000;
   --green: #004638;
+  --green-strong: #004638;
   --pale: #e5ffe7;
   --paper: white;
   --line: #555;
+  --surface: white;
+  --card: white;
+  --muted: #000;
+  --muted-secondary: #000;
+  --soft-border: #555;
+  --hover: #e5ffe7;
+  --hover-border: #004638;
+  --tile-one: white;
+  --tile-one-border: #555;
+  --tile-two: white;
+  --tile-two-border: #555;
+  --tile-three: white;
+  --tile-three-border: #555;
+  --tile-four: white;
+  --tile-four-border: #555;
+  --tile-five: white;
+  --tile-five-border: #555;
+}
+
+body.dark {
+  --ink: #edf5ef;
+  --green: #92d8b3;
+  --green-strong: #1d6e4a;
+  --pale: #223b30;
+  --paper: #101713;
+  --line: #526259;
+  --surface: #18221d;
+  --card: #202c26;
+  --muted: #c9d7cd;
+  --muted-secondary: #c0cec4;
+  --soft-border: #405247;
+  --hover: #2a3930;
+  --hover-border: #718a79;
+  --tile-one: #263b32;
+  --tile-one-border: #3c5847;
+  --tile-two: #3a3528;
+  --tile-two-border: #5a5039;
+  --tile-three: #293744;
+  --tile-three-border: #405567;
+  --tile-four: #3b2e2a;
+  --tile-four-border: #5b4339;
+  --tile-five: #352f40;
+  --tile-five-border: #514762;
+  --focus: #ffcb6b;
+}
+
+body.dark.hc {
+  --ink: white;
+  --green: #b0f0d0;
+  --green-strong: #004638;
+  --pale: #12392b;
+  --paper: #000;
+  --line: white;
+  --surface: #000;
+  --card: #000;
+  --muted: white;
+  --muted-secondary: white;
+  --soft-border: white;
+  --hover: #12392b;
+  --hover-border: white;
+  --tile-one: #000;
+  --tile-one-border: white;
+  --tile-two: #000;
+  --tile-two-border: white;
+  --tile-three: #000;
+  --tile-three-border: white;
+  --tile-four: #000;
+  --tile-four-border: white;
+  --tile-five: #000;
+  --tile-five-border: white;
+  --focus: #ff0;
 }
 
 button {
@@ -92,7 +182,7 @@ h1[tabindex="-1"]:focus {
   padding: 10px 20px;
   border: 2px solid var(--green);
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
   color: var(--green);
   font-weight: 800;
 }
@@ -144,9 +234,9 @@ html[lang^=ta] .today h1 {
   justify-content: space-between;
   gap: 16px;
   padding: 18px 21px;
-  border: 1px solid #d8e2d7;
+  border: 1px solid var(--soft-border);
   border-radius: 18px;
-  background: #fffefa;
+  background: var(--card);
 }
 
 .today-event > div:first-child {
@@ -200,7 +290,7 @@ html[lang^=ta] .today h1 {
 
 .today-event p {
   margin: 0;
-  color: #354f44;
+  color: var(--muted);
   font-size: 1rem;
 }
 
@@ -213,8 +303,8 @@ html[lang^=ta] .today h1 {
 }
 
 .today-medication:hover {
-  border-color: #9cb6a4;
-  background: #f5f2eb;
+  border-color: var(--hover-border);
+  background: var(--hover);
 }
 
 .today-medication-copy {
@@ -269,44 +359,44 @@ html[lang^=ta] .today h1 {
   padding: 20px 14px;
   border: 2px solid var(--line);
   border-radius: 22px;
-  background: white;
-  color: #173c35;
+  background: var(--surface);
+  color: var(--ink);
   font-size: 1.32rem;
   font-weight: 800;
   text-align: center;
 }
 
 .tile:nth-child(1) {
-  background: #e8f1e8;
-  border-color: #d1dfd1;
+  background: var(--tile-one);
+  border-color: var(--tile-one-border);
 }
 
 .tile:nth-child(2) {
-  background: #f5efdf;
-  border-color: #e7dcc1;
+  background: var(--tile-two);
+  border-color: var(--tile-two-border);
 }
 
 .tile:nth-child(3) {
-  background: #e9eff7;
-  border-color: #d4deeb;
+  background: var(--tile-three);
+  border-color: var(--tile-three-border);
 }
 
 .tile:nth-child(4) {
-  background: #f5eae5;
-  border-color: #e8d6cd;
+  background: var(--tile-four);
+  border-color: var(--tile-four-border);
 }
 
 .tile:nth-child(5) {
   grid-column: 1/3;
   justify-self: center;
   width: calc(50% - 9px);
-  background: #efeaf5;
-  border-color: #ddd2e9;
+  background: var(--tile-five);
+  border-color: var(--tile-five-border);
 }
 
 .tile:hover {
   background: var(--pale);
-  border-color: #9cb6a4;
+  border-color: var(--hover-border);
 }
 
 .tile:active {
@@ -320,7 +410,7 @@ html[lang^=ta] .today h1 {
   padding: 9px 22px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   font-weight: 800;
 }
@@ -355,7 +445,7 @@ html[lang^=ta] .today h1 {
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: white;
+  background: var(--surface);
 }
 
 .item h2 {
@@ -370,7 +460,7 @@ html[lang^=ta] .today h1 {
 
 .item p {
   margin: 5px 0;
-  color: #455c53;
+  color: var(--muted-secondary);
 }
 
 .tag {
@@ -535,7 +625,7 @@ html[lang^=ta] .today h1 {
 
 .hint {
   margin: 0 0 15px;
-  color: #52665d;
+  color: var(--muted-secondary);
 }
 
 .emergency {
@@ -553,7 +643,7 @@ html[lang^=ta] .today h1 {
   padding: 14px;
   border: 2px solid var(--line);
   border-radius: 17px;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   font-weight: 800;
   text-align: left;
@@ -572,7 +662,7 @@ textarea {
   padding: 15px;
   border: 2px solid var(--line);
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   font: inherit;
 }
@@ -582,7 +672,7 @@ textarea {
   padding: 10px 20px;
   border: 0;
   border-radius: 15px;
-  background: var(--green);
+  background: var(--green-strong);
   color: white;
   font-weight: 800;
 }
@@ -617,7 +707,7 @@ textarea {
   overflow-y: auto;
   padding: 24px;
   border-radius: 26px 26px 18px 18px;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 10px 40px #0003;
 }
 
@@ -638,7 +728,7 @@ textarea {
   height: 48px;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   font-weight: 800;
 }
@@ -655,7 +745,7 @@ textarea {
   padding: 10px 17px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   font-weight: 800;
 }
@@ -675,18 +765,35 @@ textarea {
   min-height: 50px;
   border: 1px solid var(--line);
   border-radius: 13px;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   font-weight: 800;
 }
 
-.settings .contrast {
+.settings .contrast,
+.settings .dark-mode {
+  padding: 8px 14px;
+}
+
+.settings-display {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.display-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.settings .display-options button {
+  flex: 1 1 150px;
   padding: 8px 14px;
 }
 
 .langopts button[aria-pressed=true],
 .settings button[aria-pressed=true] {
-  background: var(--green);
+  background: var(--green-strong);
   color: white;
 }
 

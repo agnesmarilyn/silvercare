@@ -1,5 +1,14 @@
 # Bug fixes
 
+## 2026-12-16: browser tab showed a default globe for SilverCare
+
+- **Problem:** the browser tab beside "SilverCare SG" showed its generic globe
+  icon instead of the app's branding.
+- **Cause:** the pages did not declare a favicon.
+- **Fix:** the home, not-found and sign-in page templates now use the existing
+  SilverCare logo SVG as the favicon.
+- **Regression risk:** low. A test checks the favicon link on all three page
+  types, and the existing logo asset is already served as SVG.
 ## 2026-12-16: the database permissions file was rejected by Azure SQL
 
 - **Problem:** running `db.apply_grants` (section 6, step 2) failed with
