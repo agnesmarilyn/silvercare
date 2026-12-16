@@ -31,6 +31,15 @@ Newest date first.
     and `DELETE` on `activities`. Apply `grants.sql` with `db.apply_grants`
     before this deploys, or the pages show a database error.
 
+- Administrator care-request screens. At `/admin/requests` a signed-in
+  Administrator sees every request, oldest first, with the senior's name and
+  message, and can move its status to In progress, Completed or Declined (or
+  back to Submitted). Status changes are written to the audit trail
+  (`care_request.status`); the message text is never put in the audit trail.
+  - Constraints: uses the same `care_requests` grants as the senior side
+    (`SELECT`, and `UPDATE` of `status` and `updated_at` only). The senior sees
+    the new status on their own page once this deploys.
+
 - Reminders. A Senior can see their own reminders at `/reminders` (menu:
   Reminders), soonest first, with the Singapore time, and mark one as seen. A
   seen reminder stays listed and is marked "Seen"; an Administrator gets "not
