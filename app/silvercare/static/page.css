@@ -74,6 +74,12 @@ a.brand {
   font-weight: 800;
 }
 
+.page-message--error {
+  border-color: #8a1c1c;
+  background: #fbeaea;
+  color: #8a1c1c;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

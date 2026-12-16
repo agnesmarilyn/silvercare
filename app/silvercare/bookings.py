@@ -169,7 +169,8 @@ def book(activity_id):
             ALREADY: "You have already booked this activity.",
             FULL: "Sorry, this activity is full.",
             CLOSED: "This activity can no longer be booked.",
-        }[result]
+        }[result],
+        "error",
     )
     return redirect("/activities")
 
@@ -183,5 +184,5 @@ def cancel(activity_id):
         _audit(user, "booking.cancel", activity_id)
         flash("Your booking is cancelled.")
     else:
-        flash("That booking could not be cancelled.")
+        flash("That booking could not be cancelled.", "error")
     return redirect("/bookings")
