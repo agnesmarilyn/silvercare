@@ -1,5 +1,22 @@
 # Bug fixes
 
+## 2026-12-17: signing in while the database was paused sent the visitor back to a blank sign-in page
+
+- **Problem:** pressing Sign in with the database paused showed the "waking up"
+  page, which then opened a new sign-in page. The visitor had to type their
+  username and password again.
+- **Cause:** the form was sent first and the database was only found asleep
+  afterwards, which replaced the whole page.
+- **Fix:** `login-wait.js` checks `/health/database` before sending the form. If the
+  database is asleep it shows a waiting message on the same page, keeps the typed
+  details in the form, and sends the form when the database is ready. If the check
+  fails, the form is sent anyway so the server decides (fail safe).
+- **Regression risk:** low to medium, because it changes how the sign-in form is
+  sent. Tests cover the page, the script and the translations. Checked by hand in
+  a browser with a fake database that wakes after 12 seconds: the page waited,
+  checked every 5 seconds, then signed in with a single `POST /login`. Not yet
+  checked against the real paused database.
+
 ## 2026-12-17: the database only started waking after the visitor pressed Sign in
 
 - **Problem:** a visitor who opened the site while the database was paused had to

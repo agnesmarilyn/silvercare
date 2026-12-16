@@ -585,6 +585,25 @@ def test_other_pages_do_not_wake_the_database(clock):
     assert "wake.js" not in client.get("/help").get_data(as_text=True)
 
 
+def test_the_sign_in_form_waits_for_a_waking_database_and_then_sends_itself(clock):
+    import json
+    from pathlib import Path
+
+    app = create_app(store=FakeStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
+    client = app.test_client()
+    page = client.get("/login").get_data(as_text=True)
+    assert 'id="login-form"' in page and "login-wait.js" in page
+    assert 'id="login-waking"' in page and 'id="login-waking-slow"' in page
+    script = client.get("/static/login-wait.js").get_data(as_text=True)
+    assert "/health/database" in script and "form.submit()" in script
+    # The typed details stay in the form: never copied, never stored.
+    assert "password" not in script.lower()
+    assert "localStorage" not in script and "sessionStorage" not in script
+    words = json.loads((Path(__file__).parents[1] / "silvercare" / "translations.json").read_text(encoding="utf-8"))
+    for language in words.values():
+        assert language["loginWaking"] and language["loginWakingSlow"]
+
+
 def test_database_status_says_not_ready_while_paused_and_ready_once_awake(monkeypatch):
     app = create_app(environ={"SILVERCARE_SECRET_KEY": KEY})
     client = app.test_client()

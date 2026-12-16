@@ -6,6 +6,15 @@ Newest date first.
 
 ### Changed
 
+- The sign-in page now stays put while a paused database wakes (card 51).
+  Pressing Sign in first checks `/health/database`. If the database is asleep,
+  the page shows "The system is waking up" (in all four languages), checks every
+  5 seconds, and sends the form by itself once the database is ready, so nobody
+  has to sign in twice. The typed details stay in the form fields and are never
+  copied or stored. After 5 minutes it stops and asks the visitor to try again.
+  If the check itself fails, or JavaScript is off, the form is sent as before.
+  New `static/login-wait.js`. The Malay and Tamil wording needs a check by a
+  native speaker.
 - The sign-in page now wakes a paused database as soon as it opens (card 50),
   so it is usually awake by the time the visitor has typed their details. The
   page asks `/health/database` once, at most once every 10 minutes per browser
