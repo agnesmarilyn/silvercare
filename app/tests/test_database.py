@@ -99,6 +99,35 @@ def test_giving_up_on_the_real_message_raises_database_unavailable():
         db.connect(GOOD_ENV, open_connection, attempts=2, sleep=lambda _s: None)
 
 
+# What the driver says when our own short login timeout expires on a paused database.
+REAL_TIMEOUT_MESSAGE = (
+    "Driver Error: Client unable to establish connection; "
+    "DDBC Error: [Microsoft]TCP Provider: Timeout error [258]. "
+)
+
+
+def test_a_login_timeout_counts_as_the_database_waking_up():
+    calls = []
+
+    def open_connection(_conn_str):
+        calls.append(1)
+        if len(calls) < 2:
+            raise RuntimeError(REAL_TIMEOUT_MESSAGE)
+        return "connected"
+
+    result = db.connect(GOOD_ENV, open_connection, attempts=3, sleep=lambda _s: None)
+    assert result == "connected"
+    assert len(calls) == 2
+
+
+def test_giving_up_after_login_timeouts_raises_database_unavailable():
+    def open_connection(_conn_str):
+        raise RuntimeError(REAL_TIMEOUT_MESSAGE)
+
+    with pytest.raises(db.DatabaseUnavailable, match="Timeout error"):
+        db.connect(GOOD_ENV, open_connection, attempts=2, sleep=lambda _s: None)
+
+
 def test_connect_does_not_retry_other_errors():
     calls = []
 

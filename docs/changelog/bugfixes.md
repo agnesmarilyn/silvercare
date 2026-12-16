@@ -1,5 +1,22 @@
 # Bug fixes
 
+## 2026-12-16: sign-in showed a raw server error when the first database try timed out
+
+- **Problem:** the first admin sign-in after the container restarted and the
+  database was paused ended in "Internal Server Error" after about 8 seconds.
+  gunicorn did not kill the request (no worker timeout in the log).
+- **Cause:** the 8 second login timeout added the day before makes the driver
+  report `TCP Provider: Timeout error [258]` while the database wakes. The
+  wake-up check only knew error codes and two phrases, not this message, so the
+  first try re-raised it instead of retrying.
+- **Fix:** the wake-up check also recognises `Timeout error [258]`, so the
+  request retries and then shows the "waking up" page. Two tests use the real
+  driver message.
+- **Regression risk:** low. A real network problem (blocked firewall, wrong
+  server name) also times out, so it now shows the "waking up" page after about
+  19 seconds instead of a server error. The cause is still logged. No gunicorn
+  change was needed.
+
 ## 2026-12-15: Malay did not have all shared interface translations
 
 - **Problem:** some interface messages were missing when the app used Malay.
