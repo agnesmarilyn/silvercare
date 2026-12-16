@@ -127,6 +127,11 @@ Newest date first.
 
 ### Changed
 
+- The current infrastructure diagram and brief now show stage 2: the Azure SQL
+  database (serverless, free offer, Entra sign-in only), the Key Vault with the
+  session key, and the website's managed identity reaching both. The old text
+  saying there was no database or login was removed. The `.png` was exported
+  again from the `.drawio` file.
 - `docs/stage2-database-setup.md` section 4 now says what to do when the
   `CREATE USER ... WITH OBJECT_ID` line is refused: create the user by name
   only, which worked for Andrew on this server.

@@ -39,7 +39,30 @@
           <mxGeometry x="762" y="298" width="56" height="56" as="geometry"/>
         </mxCell>
         <mxCell id="storage" value="&lt;b&gt;Storage account&lt;/b&gt;&lt;br&gt;stgencapd764ad8c&lt;br&gt;tfstate and tfplans containers&lt;br&gt;shared keys and public blobs off&lt;br&gt;created by bootstrap.ps1" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/storage/Storage_Accounts.svg;" vertex="1" parent="1">
-          <mxGeometry x="646" y="470" width="52" height="52" as="geometry"/>
+          <mxGeometry x="636" y="470" width="52" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="sqlbox" value="Azure SQL server&lt;br&gt;sql-silvercare-6u6bnx" style="rounded=1;arcSize=3;absoluteArcSize=1;html=1;fillColor=#f3f9fd;strokeColor=#0078D4;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontSize=10;fontStyle=1;fontColor=#1f2937;" vertex="1" parent="1">
+          <mxGeometry x="742" y="500" width="170" height="212" as="geometry"/>
+        </mxCell>
+        <mxCell id="sqldb" value="&lt;b&gt;silvercare database&lt;/b&gt;&lt;br&gt;serverless, free offer&lt;br&gt;pauses after 60 min idle&lt;br&gt;Entra sign-in only, TLS 1.2+&lt;br&gt;firewall: Azure services only" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/databases/SQL_Database.svg;" vertex="1" parent="1">
+          <mxGeometry x="801" y="540" width="52" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="kv" value="&lt;b&gt;Key Vault&lt;/b&gt;&lt;br&gt;kv-silvercare-6u6bnx&lt;br&gt;holds the session key&lt;br&gt;website can only read" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;verticalLabelPosition=bottom;verticalAlign=top;align=center;image=img/lib/azure2/security/Key_Vaults.svg;" vertex="1" parent="1">
+          <mxGeometry x="508" y="512" width="52" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-sql" value="managed identity,&lt;br&gt;no password" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#B85450;strokeWidth=1.5;endArrow=diamond;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.87;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="web" target="sqlbox">
+          <mxGeometry x="0.78" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="890" y="326"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-kv" value="reads session key at start-up" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;fontColor=#1f2937;strokeColor=#7c3aed;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="web" target="kv">
+          <mxGeometry x="-0.6" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="534" y="346"/>
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="L-delivery" value="Delivery pipeline" parent="0"/>
         <mxCell id="repos" value="&lt;b&gt;Azure Repos&lt;/b&gt;&lt;br&gt;gen-capstone&lt;br&gt;main: pull requests only" style="shape=image;aspect=fixed;imageAspect=0;html=1;fontSize=11;fontColor=#1f2937;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;image=img/lib/azure2/devops/Azure_DevOps.svg;" vertex="1" parent="L-delivery">
@@ -120,7 +143,7 @@
         <mxCell id="title" value="&lt;b&gt;SilverCare: current infrastructure&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;fontSize=20;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
           <mxGeometry x="20" y="16" width="640" height="30" as="geometry"/>
         </mxCell>
-        <mxCell id="subtitle" value="gen-capstone, main at f3470d3, resources rechecked in Azure on 2026-12-14" style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="gen-capstone, main at 1a6e8a1, resources rechecked in Azure on 2026-12-16" style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;" vertex="1" parent="1">
           <mxGeometry x="20" y="46" width="640" height="20" as="geometry"/>
         </mxCell>
         <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color='#666666'&gt;&lt;b&gt;&amp;#9473;&amp;#9654;&lt;/b&gt; request / deploy&lt;/font&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color='#B85450'&gt;&lt;b&gt;&amp;#9472;&amp;#9671;&lt;/b&gt; data&lt;/font&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color='#7c3aed'&gt;&lt;b&gt;- - &amp;#9654;&lt;/b&gt; sign-in and permissions&lt;/font&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;" style="text;html=1;whiteSpace=wrap;fontSize=12;fontColor=#1f2937;align=left;verticalAlign=top;fillColor=#ffffff;strokeColor=#d1d5db;spacing=8;" vertex="1" parent="1">
