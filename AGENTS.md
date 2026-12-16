@@ -44,20 +44,23 @@ every task's definition of done, and it happens automatically in every session.
 - Project: `gen-capstone` · Organization: `https://dev.azure.com/ZulhardyR` ·
   Team: `gen-capstone Team` · Process: Basic (`Issue` states are `To Do`,
   `Doing`, `Done`).
-- The agent operates as AndrewL only: `AndrewL (CSD09)` /
-  `AndrewL@genstudents.org`. ZulhardyR and AgnesT are equal owners with full
-  access and visibility. Never create, edit, move or delete their work items
-  without their explicit authorization.
+- The agent works as whichever group member is signed in to the Azure CLI
+  (ZulhardyR, AndrewL or AgnesT; all three are equal owners with full access).
+  New cards are assigned to that signed-in person; pass `-AssignedTo <sign-in>`
+  only when the person who asked wants it on someone else. Never create, edit,
+  move or delete another member's work items without their explicit
+  authorization.
 - Authentication uses the signed-in Azure CLI identity, never a stored PAT.
   Verify it first:
   `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\azdo-tasks.ps1 auth-check`
-  and confirm it prints `Authenticated: 24c9809c-8ebf-61f2-b121-a866971d1cbb`.
+  and confirm `az account show --query user.name -o tsv` is the person you are
+  working for.
 
 Workflow, in order:
 
 1. Before starting a new task, check the board for an existing relevant card
    (`scripts\azdo-tasks.ps1 list`). Reuse a matching card; never duplicate it.
-2. If no card exists, create one assigned to AndrewL, starting in `To Do`:
+2. If no card exists, create one assigned to the signed-in person, starting in `To Do`:
    `scripts\azdo-tasks.ps1 new "<title>" -Description "<concise>" -AcceptanceCriteria "<measurable>"`.
 3. When implementation begins, move it to `Doing`:
    `scripts\azdo-tasks.ps1 set-state <id> Doing`.
@@ -78,7 +81,7 @@ Housekeeping and reconciliation:
 - Azure DevOps requires fixed link names: pull requests use `Pull Request`,
   commits use `Fixed in Commit`, and branches use `Branch`. The helper handles
   these names and URI formats.
-- Delete only AndrewL's own junk cards with
+- Delete only the signed-in person's own junk cards with
   `az boards work-item delete --id <id> -y` (contributors cannot `--destroy`;
   the soft delete goes to the recycle bin).
 - Keep the board healthy: periodically reconcile merged pull requests

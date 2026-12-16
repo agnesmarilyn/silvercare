@@ -1,7 +1,9 @@
 #!/usr/bin/env pwsh
 # Azure DevOps Boards task-card automation for gen-capstone.
-# Purpose: standard, auditable management of AndrewL's work items.
-# No credentials are stored. Auth is the current Azure CLI sign-in.
+# Purpose: standard, auditable management of the group's work items.
+# No credentials are stored. Auth is the current Azure CLI sign-in, and new cards
+# are assigned to that signed-in person unless -AssignedTo names someone else, so
+# the same script works for ZulhardyR, AndrewL and AgnesT.
 
 [CmdletBinding()]
 param(
@@ -16,9 +18,14 @@ $Project = 'gen-capstone'
 $ProjectId = '235fd02f-80f6-45f2-8d9a-207415c93a43'
 $RepoId = '648ccd09-bee1-4424-a884-8704a4a0beef'
 $AdoResource = '499b84ac-1321-427f-aa17-267ca6975798'
-$DefaultAssignee = 'AndrewL@genstudents.org'
 $ApiVersion = '7.1'
 $WorkItemType = 'Issue'
+
+function Get-DefaultAssignee {
+    $name = (az account show --query user.name -o tsv).Trim()
+    if (-not $name) { throw 'Not signed in to the Azure CLI. Run: az login' }
+    $name
+}
 
 function Get-AdoToken {
     (az account get-access-token --resource $AdoResource --query accessToken -o tsv).Trim()
@@ -103,9 +110,10 @@ function New-WorkItem {
         [Parameter(Mandatory)][string]$Title,
         [string]$Description,
         [string]$AcceptanceCriteria,
-        [string]$AssignedTo = $DefaultAssignee,
+        [string]$AssignedTo,
         [ValidateSet('To Do', 'Doing', 'Done')][string]$State = 'To Do'
     )
+    if (-not $AssignedTo) { $AssignedTo = Get-DefaultAssignee }
     $patch = @(
         @{ op = 'add'; path = '/fields/System.Title'; value = $Title }
         @{ op = 'add'; path = '/fields/System.Description'; value = $Description }
@@ -209,7 +217,7 @@ switch ($Command) {
             else { $parsed['Title'] = $ArgList[$i] }
         }
         $targetState = if ($parsed['State']) { $parsed['State'] } else { 'To Do' }
-        $targetUser = if ($parsed['AssignedTo']) { $parsed['AssignedTo'] } else { $DefaultAssignee }
+        $targetUser = if ($parsed['AssignedTo']) { $parsed['AssignedTo'] } else { Get-DefaultAssignee }
         New-WorkItem -Title $parsed['Title'] `
             -Description $parsed['Description'] `
             -AcceptanceCriteria $parsed['AcceptanceCriteria'] `

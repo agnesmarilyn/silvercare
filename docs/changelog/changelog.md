@@ -4,6 +4,13 @@ Newest date first.
 
 ## 2026-12-17
 
+### Changed
+
+- The task-card helper `scripts/azdo-tasks.ps1` no longer assumes AndrewL. New
+  cards are assigned to whoever is signed in to the Azure CLI (ZulhardyR,
+  AndrewL or AgnesT), and `-AssignedTo` still overrides it. The board section of
+  `AGENTS.md` is reworded to match.
+
 ### Fixed
 
 - `scripts/azdo-tasks.ps1 list` works again. It asked for ids 2 to 999 in one
