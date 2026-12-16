@@ -6,6 +6,15 @@ Newest date first.
 
 ### Changed
 
+- The Azure DevOps pipeline now serializes `main` runs (`batch: true`). Before
+  this, two merges could each run the Plan stage at the same time, and when the
+  first approved deployment applied, the second run's saved Terraform plan
+  became stale and its deployment failed with "Terraform saved plan is stale".
+  Now a new merge waits until the previous run has fully finished, so each plan
+  is made from the current state and applied exactly as the person approved it.
+
+### Changed
+
 - Booking pages now show a message that something could not be done (the
   activity is full, already booked, closed, or the cancel failed) in a distinct
   warning style, announced to screen readers, so it cannot be mistaken for a

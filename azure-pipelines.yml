@@ -1,7 +1,12 @@
 # Pull requests run only "Checks". A merge to main also plans and, once
 # approved, deploys. See docs/setup-azure-devops.md.
+# Serialize main runs: while one plan is waiting for human approval, later
+# merges wait too, so an overlapping apply can never make a saved plan stale.
 trigger:
-  - main
+  batch: true
+  branches:
+    include:
+      - main
 
 pool:
   vmImage: ubuntu-latest
