@@ -556,6 +556,39 @@ def test_one_web_request_cannot_outlast_gunicorns_thirty_second_limit(monkeypatc
     assert callable(seen["open_connection"])
 
 
+def test_the_waking_page_checks_by_itself_and_goes_to_sign_in(clock):
+    app = create_app(store=PausedStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
+    app.testing = False
+    page = Browser(app).login().get_data(as_text=True)
+    assert "waking.js" in page
+    script = app.test_client().get("/static/waking.js").get_data(as_text=True)
+    assert "/health/database" in script and "/login" in script
+
+
+def test_database_status_says_not_ready_while_paused_and_ready_once_awake(monkeypatch):
+    app = create_app(environ={"SILVERCARE_SECRET_KEY": KEY})
+    client = app.test_client()
+
+    def paused(environ=None, **kwargs):
+        assert kwargs["attempts"] == 1, "one quick try, not a long wait"
+        raise db.DatabaseUnavailable("not currently available")
+
+    monkeypatch.setattr(db, "connect", paused)
+    response = client.get("/health/database")
+    assert response.get_json() == {"ready": False}
+    assert response.headers["Cache-Control"] == "no-store"
+
+    closed = []
+
+    class Conn:
+        def close(self):
+            closed.append(True)
+
+    monkeypatch.setattr(db, "connect", lambda environ=None, **kwargs: Conn())
+    assert client.get("/health/database").get_json() == {"ready": True}
+    assert closed == [True]
+
+
 # --- audit events ----------------------------------------------------------------------------
 
 

@@ -4,7 +4,7 @@ import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, jsonify, render_template
 from jinja2 import StrictUndefined
 
 from silvercare import (
@@ -116,6 +116,23 @@ def create_app(*, store=None, activity_store=None, booking_store=None, care_stor
     @app.get("/health")
     def health():
         return {"status": "ok"}
+
+    @app.get("/health/database")
+    def database_ready():
+        """One quick try, so the waking page can ask "is it awake yet?". Opening the
+        connection also nudges a paused database to wake."""
+        try:
+            conn = db.connect(
+                environ, open_connection=db.opener(WEB_LOGIN_TIMEOUT_SECONDS), attempts=1
+            )
+        except db.DatabaseUnavailable:
+            ready = False
+        else:
+            conn.close()
+            ready = True
+        response = jsonify({"ready": ready})
+        response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.errorhandler(db.DatabaseUnavailable)
     def database_waking(_error):
