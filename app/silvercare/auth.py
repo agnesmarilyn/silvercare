@@ -92,15 +92,20 @@ def _audit(user_id, action):
     _store().add_audit_event(user_id, action, f"users/{user_id}")
 
 
+def require_csrf() -> None:
+    """Refuse a form post that does not carry this session's token."""
+    sent = request.form.get("csrf_token", "")
+    expected = session.get("csrf", "")
+    if not expected or not hmac.compare_digest(sent.encode(), expected.encode()):
+        abort(400)
+
+
 @bp.before_request
 def guard():
     if not current_app.config["AUTH_ENABLED"]:
         return render_template("auth/unavailable.html"), 503
     if request.method == "POST":
-        sent = request.form.get("csrf_token", "")
-        expected = session.get("csrf", "")
-        if not expected or not hmac.compare_digest(sent.encode(), expected.encode()):
-            abort(400)
+        require_csrf()
 
 
 @bp.after_request

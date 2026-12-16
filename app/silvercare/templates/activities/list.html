@@ -12,6 +12,16 @@
         <h2>{{ activity.title }}</h2>
         <p>{{ activity.when }}<br>{{ activity.place }}</p>
       </div>
+      {% if can_book %}
+      {% if activity.booked_by_me %}
+      <span class="tag">You are booked</span>
+      {% elif not activity.full %}
+      <form method="post" action="/activities/{{ activity.id }}/book">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="page-button" type="submit">Book<span class="visually-hidden"> {{ activity.title }}</span></button>
+      </form>
+      {% endif %}
+      {% endif %}
     </article>
     {% endfor %}
   </div>
