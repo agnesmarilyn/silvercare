@@ -1,0 +1,25 @@
+.mock-banner { background: #b64c2c; color: #fff; text-align: center; padding: 8px 12px; font: 800 .9rem Arial; position: sticky; top: 0; z-index: 10; }
+.mock-banner button { margin-left: 12px; padding: 3px 12px; border: 2px solid #fff; border-radius: 8px; background: transparent; color: #fff; font-weight: 800; cursor: pointer; }
+a.tile { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.tile-soon { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; opacity: .75; cursor: default; }
+.tile-soon small { padding: 3px 12px; border-radius: 999px; background: #fff; border: 1px solid #c9c9c9; font-size: .95rem; }
+a.help, a.language { text-decoration: none; display: inline-flex; align-items: center; }
+.links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.card { background: #eaf0e8; border-radius: 24px; padding: 26px; margin-top: 18px; max-width: 520px; margin-left: auto; margin-right: auto; }
+.card h1 { margin: 0 0 14px; font: 400 2.2rem Georgia, serif; }
+.field { display: block; margin-top: 14px; font-weight: 800; }
+.field input, .care-form select { display: block; width: 100%; margin-top: 6px; padding: 12px; font-size: 1.1rem; border: 2px solid #1f6a53; border-radius: 14px; background: #fff; }
+.btn { display: block; width: 100%; margin-top: 18px; min-height: 58px; padding: 0 12px; border: 2px solid #1f6a53; border-radius: 16px; background: #1f6a53; color: #fff; font-size: 1.15rem; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; line-height: 1.3; }
+.btn.alt { background: #fff; color: #1f6a53; }
+.btn small { display: block; font-size: .95rem; opacity: .9; }
+.or { text-align: center; margin: 18px 0 0; font-weight: 800; color: #555; }
+.small { font-size: .95rem; margin-top: 16px; text-align: center; }
+.sp { max-width: 360px; margin: 30px auto; background: #fff; border: 3px dashed #b64c2c; border-radius: 12px; padding: 22px; text-align: center; font-family: Arial, sans-serif; }
+.sp h2 { margin: 0 0 4px; }
+.qr { width: 190px; height: 190px; margin: 16px auto; border: 2px solid #444; display: grid; place-items: center; background: repeating-conic-gradient(#222 0 25%, #fff 0 50%) 0 0/24px 24px; }
+.qr span { background: #000; color: #fff; padding: 4px 8px; font-weight: 700; font-size: .8rem; }
+.notice-sp { background: #fff8f3; border: 1px solid #b64c2c; padding: 6px; font-size: .85rem; margin-bottom: 10px; }
+.page-nav a.on { background: var(--pale); }
+button.link { background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+.admin-actions { display: flex; flex-direction: column; gap: 8px; }
+.home-medication-chevron { cursor: pointer; }
