@@ -70,6 +70,19 @@ def page(browser):
     return response.get_data(as_text=True)
 
 
+def test_signed_in_page_has_language_and_display_controls(browser):
+    browser.login("rani")
+    html = page(browser)
+    assert 'id="openLang"' in html
+    assert 'data-lang="zh"' in html
+    assert 'id="larger"' in html
+    assert 'id="smaller"' in html
+    assert 'id="contrast"' in html
+    assert 'id="darkMode"' in html
+    assert 'id="translations"' in html
+    assert 'src="/static/page.js"' in html
+
+
 # --- who may see it ---------------------------------------------------------------------------
 
 
@@ -127,7 +140,10 @@ def test_places_left_never_goes_below_zero(browser, activities):
     activities.rows = [{**CRAFT, "booked": 9}]
     browser.login("rani")
     html = page(browser)
-    assert "Full" in html and "-" not in html.split("Craft hour")[1].split("</li>")[0]
+    card = html.split("<article")[1]
+    before_title = card.split("Craft hour")[0]
+    places = before_title.split('<span class="tag">')[1].split("</span>")[0]
+    assert places.strip() == "Full"
 
 
 def test_it_asks_only_for_activities_from_now_on(browser, activities):

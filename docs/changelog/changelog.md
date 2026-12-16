@@ -28,6 +28,16 @@ Newest date first.
 
 ### Added
 
+- Language, text-size, high-contrast and dark-mode controls on every signed-in
+  page. The home page already had this panel; the signed-in pages now share it
+  through `site_page.html` with a small `static/page.js`, and all four choices
+  are remembered in the visitor's browser under the same keys, so a senior's
+  settings follow them between the home page and signed-in pages.
+  - Behavior: the language choice updates the panel labels and the page's
+    language attribute and is remembered site-wide. Signed-in page copy is not
+    translated yet, so the page text itself stays English until those pages are
+    translated in a later task.
+
 - The "The system is waking up" page now checks by itself every 5 seconds
   (new `GET /health/database`, which makes one quick connection try, and
   `static/waking.js`) and opens the sign-in page as soon as the database is

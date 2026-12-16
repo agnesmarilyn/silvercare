@@ -109,6 +109,10 @@ def create_app(*, store=None, activity_store=None, booking_store=None, care_stor
     app.register_blueprint(admin_care.bp)
     translations = json.loads(TRANSLATIONS_FILE.read_text(encoding="utf-8"))
 
+    @app.context_processor
+    def inject_translations():
+        return {"translations": translations}
+
     @app.get("/")
     def home():
         return render_template("home.html", translations=translations)
