@@ -11,6 +11,7 @@ on App Service is still to be proven (stage 2 plan, Task 0).
 
 import os
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -70,12 +71,54 @@ def _open(conn_str, login_timeout=LOGIN_TIMEOUT_SECONDS):
     return mssql_python.connect(conn_str, timeout=login_timeout)
 
 
-def opener(login_timeout):
+class ConnectTimeout(Exception):
+    """One connection attempt ran past its hard deadline (the driver hung)."""
+
+
+# The driver's own login timeout is not always obeyed while a paused database wakes: one
+# attempt was seen hanging past gunicorn's 30 seconds. The hard deadline is a little
+# longer than the driver's, so the driver's own answer wins when it does behave.
+HARD_DEADLINE_GRACE_SECONDS = 2
+
+
+def _open_within(conn_str, login_timeout, deadline, open_connection=_open):
+    """Try once; give up after `deadline` seconds even if the driver never returns."""
+    outcome = {}
+    lock = threading.Lock()
+
+    def attempt():
+        try:
+            conn = open_connection(conn_str, login_timeout)
+        except Exception as error:  # noqa: BLE001  (handed to the caller below)
+            outcome["error"] = error
+            return
+        with lock:
+            if outcome.get("abandoned"):
+                conn.close()  # too late for anyone to use it
+            else:
+                outcome["conn"] = conn
+
+    worker = threading.Thread(target=attempt, daemon=True)
+    worker.start()
+    worker.join(deadline)
+    with lock:
+        if "conn" in outcome:
+            return outcome["conn"]
+        if "error" not in outcome:
+            outcome["abandoned"] = True
+            raise ConnectTimeout(f"no answer from the database after {deadline} seconds")
+    raise outcome["error"]
+
+
+def opener(login_timeout, open_connection=_open):
     """An `open_connection` for `connect` that gives up on one attempt after this long."""
-    return lambda conn_str: _open(conn_str, login_timeout)
+    deadline = login_timeout + HARD_DEADLINE_GRACE_SECONDS
+    return lambda conn_str: _open_within(conn_str, login_timeout, deadline, open_connection)
 
 
 def _is_waking(error) -> bool:
+    if isinstance(error, ConnectTimeout):
+        return True
     text = str(error)
     return any(code in text for code in WAKE_UP_CODES) or any(
         phrase in text for phrase in WAKE_UP_PHRASES

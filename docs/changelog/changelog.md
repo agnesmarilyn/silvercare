@@ -4,6 +4,12 @@ Newest date first.
 
 ## 2026-12-16
 
+### Fixed
+
+- Signing in while the free database was waking could show a bare "Internal
+  Server Error". Each website connection attempt now has a hard deadline (8
+  seconds plus 2) and turns a hung attempt into the friendly waking page.
+
 ### Added
 
 - The "The system is waking up" page now checks by itself every 5 seconds
