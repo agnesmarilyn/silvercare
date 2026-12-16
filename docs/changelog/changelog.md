@@ -4,6 +4,13 @@ Newest date first.
 
 ## 2026-12-16
 
+### Changed
+
+- Booking pages now show a message that something could not be done (the
+  activity is full, already booked, closed, or the cancel failed) in a distinct
+  warning style, announced to screen readers, so it cannot be mistaken for a
+  success.
+
 ### Removed
 
 - Removed superseded and unneeded working files at the group member's request:
