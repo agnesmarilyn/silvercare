@@ -10,7 +10,7 @@
     <small>(mockup)</small>
   </a>
   <p class="login-or" data-i="orUsername">{{ translations.en.orUsername }}</p>
-  <form method="post" action="/login">
+  <form id="login-form" method="post" action="/login">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label class="login-field" for="username"><span data-i="username">{{ translations.en.username }}</span></label>
     <input id="username" name="username" value="{{ username }}" autocomplete="username" maxlength="50" required>
@@ -18,7 +18,10 @@
     <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
     <button class="login-button login-button--plain" type="submit" data-i="signIn">{{ translations.en.signIn }}</button>
   </form>
+  <p id="login-waking" class="page-message" role="status" hidden data-i="loginWaking">{{ translations.en.loginWaking }}</p>
+  <p id="login-waking-slow" class="page-message page-message--error" role="alert" hidden data-i="loginWakingSlow">{{ translations.en.loginWakingSlow }}</p>
   <p class="login-small"><span data-i="newHere">{{ translations.en.newHere }}</span> <a href="/register" data-i="createAccount">{{ translations.en.createAccount }}</a></p>
 </section>
 <script src="{{ url_for('static', filename='wake.js') }}" defer></script>
+<script src="{{ url_for('static', filename='login-wait.js') }}" defer></script>
 {% endblock %}

@@ -80,7 +80,9 @@
     "comingSoon": "Coming soon",
     "noPlans": "No plans yet",
     "noPlansBody": "Choose Find activities to join something.",
-    "yourAccount": "Your account"
+    "yourAccount": "Your account",
+    "loginWaking": "The system is waking up. This can take about a minute. Please keep this page open and you will be signed in automatically.",
+    "loginWakingSlow": "It is taking longer than usual. Please press Sign in to try again, or come back in a few minutes."
   },
   "zh": {
     "needHelp": "需要帮助？",
@@ -163,7 +165,9 @@
     "comingSoon": "即将推出",
     "noPlans": "还没有计划",
     "noPlansBody": "点击“查找活动”参加活动。",
-    "yourAccount": "您的账户"
+    "yourAccount": "您的账户",
+    "loginWaking": "系统正在启动，可能需要大约一分钟。请保持此页面打开，启动后会自动为您登录。",
+    "loginWakingSlow": "比平常花的时间更长。请再次点击“登录”重试，或几分钟后再来。"
   },
   "ms": {
     "needHelp": "Perlukan bantuan?",
@@ -246,7 +250,9 @@
     "comingSoon": "Akan datang",
     "noPlans": "Belum ada rancangan",
     "noPlansBody": "Pilih Cari aktiviti untuk menyertai sesuatu.",
-    "yourAccount": "Akaun anda"
+    "yourAccount": "Akaun anda",
+    "loginWaking": "Sistem sedang dihidupkan. Ini mungkin mengambil masa kira-kira satu minit. Sila biarkan halaman ini terbuka dan anda akan dilog masuk secara automatik.",
+    "loginWakingSlow": "Ia mengambil masa lebih lama daripada biasa. Sila tekan Log masuk untuk cuba lagi, atau datang semula dalam beberapa minit."
   },
   "ta": {
     "needHelp": "உதவி வேண்டுமா?",
@@ -329,6 +335,8 @@
     "comingSoon": "விரைவில்",
     "noPlans": "இன்னும் திட்டங்கள் இல்லை",
     "noPlansBody": "ஏதாவது ஒன்றில் சேர “செயல்பாடுகளைத் தேடுக” என்பதைத் தேர்ந்தெடுக்கவும்.",
-    "yourAccount": "உங்கள் கணக்கு"
+    "yourAccount": "உங்கள் கணக்கு",
+    "loginWaking": "கணினி தயாராகிக் கொண்டிருக்கிறது. இதற்கு சுமார் ஒரு நிமிடம் ஆகலாம். இந்தப் பக்கத்தைத் திறந்தே வைத்திருங்கள்; தயாரானதும் தானாகவே உள்நுழைவீர்கள்.",
+    "loginWakingSlow": "வழக்கத்தை விட அதிக நேரம் ஆகிறது. மீண்டும் முயல \"உள்நுழைக\" என்பதை அழுத்தவும், அல்லது சில நிமிடங்களில் மீண்டும் வாருங்கள்."
   }
 }
