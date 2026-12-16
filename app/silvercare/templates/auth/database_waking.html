@@ -2,6 +2,9 @@
 {% block title %}Please try again{% endblock %}
 {% block body %}
 <h1>The system is waking up</h1>
-<p>It was resting and is waking up now. Please wait about a minute, then try again.</p>
+<p>It was resting and is waking up now. This page checks by itself and will take you to
+sign in as soon as it is ready. It usually takes about a minute.</p>
+<p id="waking-status" role="status">Checking&hellip;</p>
 <p><a href="/login">Back to sign in</a></p>
+<script src="{{ url_for('static', filename='waking.js') }}" defer></script>
 {% endblock %}

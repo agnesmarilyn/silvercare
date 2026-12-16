@@ -4,6 +4,13 @@ Newest date first.
 
 ## 2026-12-16
 
+### Added
+
+- The "The system is waking up" page now checks by itself every 5 seconds
+  (new `GET /health/database`, which makes one quick connection try, and
+  `static/waking.js`) and opens the sign-in page as soon as the database is
+  awake. It stops after 5 minutes and asks the visitor to try again later.
+
 ### Changed
 
 - The Azure DevOps pipeline now serializes `main` runs (`batch: true`). Before

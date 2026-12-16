@@ -1,5 +1,17 @@
 # Bug fixes
 
+## 2026-12-16: visitors had to guess when the paused database was awake
+
+- **Problem:** the waking page said "wait about a minute, then try again", so
+  visitors reloaded by hand and often hit the page again.
+- **Cause:** the page did nothing after it loaded.
+- **Fix:** the page asks `/health/database` every 5 seconds and goes to sign-in
+  when it answers ready. The check uses one 8-second connection try, so it stays
+  inside gunicorn's 30-second limit.
+- **Regression risk:** low. Tests cover the ready and not-ready answers and that
+  the page loads the script. Each check opens one database connection, only while
+  a visitor is on the waking page.
+
 ## 2026-12-16: browser tab showed a default globe for SilverCare
 
 - **Problem:** the browser tab beside "SilverCare SG" showed its generic globe
