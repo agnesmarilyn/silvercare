@@ -35,3 +35,54 @@ When making changes:
 - Removed functionality goes to "Removed"
 
 Bug investigations and remediations should also be recorded in `bugfixes.md`.
+
+## Azure DevOps task-card management (automatic)
+
+Every engineering task must be tracked on the project board. This is part of
+every task's definition of done, and it happens automatically in every session.
+
+- Project: `gen-capstone` · Organization: `https://dev.azure.com/ZulhardyR` ·
+  Team: `gen-capstone Team` · Process: Basic (`Issue` states are `To Do`,
+  `Doing`, `Done`).
+- The agent operates as AndrewL only: `AndrewL (CSD09)` /
+  `AndrewL@genstudents.org`. ZulhardyR and AgnesT are equal owners with full
+  access and visibility. Never create, edit, move or delete their work items
+  without their explicit authorization.
+- Authentication uses the signed-in Azure CLI identity, never a stored PAT.
+  Verify it first:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\azdo-tasks.ps1 auth-check`
+  and confirm it prints `Authenticated: 24c9809c-8ebf-61f2-b121-a866971d1cbb`.
+
+Workflow, in order:
+
+1. Before starting a new task, check the board for an existing relevant card
+   (`scripts\azdo-tasks.ps1 list`). Reuse a matching card; never duplicate it.
+2. If no card exists, create one assigned to AndrewL, starting in `To Do`:
+   `scripts\azdo-tasks.ps1 new "<title>" -Description "<concise>" -AcceptanceCriteria "<measurable>"`.
+3. When implementation begins, move it to `Doing`:
+   `scripts\azdo-tasks.ps1 set-state <id> Doing`.
+4. Link the evidence to the card as it is produced:
+   - pull request: `scripts\azdo-tasks.ps1 link-pr <id> <pullRequestId>`
+   - branch: `scripts\azdo-tasks.ps1 link-branch <id> refs/heads/<branch>`
+   - commit: `scripts\azdo-tasks.ps1 link-commit <id> <full-sha>`
+5. Update the card with meaningful progress and verification results:
+   `scripts\azdo-tasks.ps1 update -Id <id> -Description "<...>" -AcceptanceCriteria "<...>"`.
+6. Move to `Done` only after the pull request is merged, required tests pass,
+   the deployment succeeds and the functionality is verified:
+   `scripts\azdo-tasks.ps1 set-state <id> Done`.
+7. If deployment fails, keep the card in `Doing` and write the blocker into the
+   description. Never mark it `Done` to hide a failure.
+
+Housekeeping and reconciliation:
+
+- Azure DevOps requires fixed link names: pull requests use `Pull Request`,
+  commits use `Fixed in Commit`, and branches use `Branch`. The helper handles
+  these names and URI formats.
+- Delete only AndrewL's own junk cards with
+  `az boards work-item delete --id <id> -y` (contributors cannot `--destroy`;
+  the soft delete goes to the recycle bin).
+- Keep the board healthy: periodically reconcile merged pull requests
+  (`az repos pr list`) and successful pipeline runs against the board, and make
+  sure each merged pull request has a Done card with acceptance criteria and
+  linked commits, branch and pull request. This is how the board stays an
+  accurate, auditable record of what was actually built and deployed.

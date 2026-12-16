@@ -6,6 +6,28 @@ Newest date first.
 
 ### Added
 
+- Automatic Azure DevOps task-card management for this project.
+  - Purpose: every engineering task now has one card on the shared board, so
+    work, progress, blockers and verification are visible to all three group
+    members and can be audited against commits, pull requests and pipeline runs.
+  - Behavior: a helper (`scripts/azdo-tasks.ps1`) and a workflow in `AGENTS.md`
+    make each session check the board first, create and assign AndrewL's missing
+    cards, move cards through `To Do` → `Doing` → `Done`, and link the relevant
+    pull request, branch and commits. A card moves to `Done` only after the pull
+    request is merged, required tests pass, deployment succeeds and the feature
+    is verified. A failed deployment keeps the card in `Doing` with the blocker
+    recorded.
+  - Reconciliation performed: AndrewL's three existing cards (Admin: manage
+    activities #11, Admin: handle care requests #12, Reminders #13) now have
+    acceptance criteria and links. Five missing cards were created and completed
+    from real history: accessibility/security headers and stage 2 plan (#40,
+    PR 12), trilingual not-found page and Azure SQL docs (#41, PR 24), remove
+    superseded docs (#42, PR 47), booking errors as warnings (#43, PR 49), and
+    serialize main pipeline runs (#44, PR 57). Each cites the successful pull
+    request and main pipeline builds as deployment evidence.
+
+### Added
+
 - The "The system is waking up" page now checks by itself every 5 seconds
   (new `GET /health/database`, which makes one quick connection try, and
   `static/waking.js`) and opens the sign-in page as soon as the database is
