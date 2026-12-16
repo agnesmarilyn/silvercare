@@ -1,0 +1,22 @@
+{% extends "site_page.html" %}
+{% block title %}Find activities{% endblock %}
+{% block body %}
+<section class="today">
+  <h1>Find activities</h1>
+  {% if activities %}
+  <div class="today-list">
+    {% for activity in activities %}
+    <article class="today-event{% if activity.full %} is-full{% endif %}">
+      <div>
+        <span class="tag">{{ activity.places }}</span>
+        <h2>{{ activity.title }}</h2>
+        <p>{{ activity.when }}<br>{{ activity.place }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>No activities are planned yet. Please check again soon.</p>
+  {% endif %}
+</section>
+{% endblock %}

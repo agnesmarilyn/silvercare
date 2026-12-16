@@ -1,0 +1,217 @@
+"""The activities page: who can see it, what it shows, and the SQL behind it.
+
+Like test_auth.py, these tests use an in-memory stand-in for the database.
+"""
+
+from datetime import datetime
+
+import pytest
+from test_auth import GOOD_PASSWORD, KEY, START, Browser, Clock, FakeStore
+
+from silvercare import create_app
+from silvercare.activities import SqlActivityStore
+
+# 06:00 UTC is 14:00 in Singapore.
+CRAFT = {
+    "id": 1,
+    "title": "Craft hour",
+    "place": "Community Club, Room 2",
+    "starts_at": datetime(2026, 12, 17, 6, 0),
+    "capacity": 5,
+    "booked": 2,
+}
+FULL = {**CRAFT, "id": 2, "title": "Karaoke afternoon", "capacity": 20, "booked": 20}
+
+
+class FakeActivities:
+    def __init__(self, rows):
+        self.rows = rows
+        self.asked_at = None
+
+    def upcoming(self, now):
+        self.asked_at = now
+        return [dict(row) for row in self.rows if row["starts_at"] >= now]
+
+
+@pytest.fixture
+def activities():
+    return FakeActivities([CRAFT, FULL])
+
+
+@pytest.fixture
+def store():
+    store = FakeStore()
+    store.add("rani", GOOD_PASSWORD, display_name="Rani Devi")
+    store.add("boss", GOOD_PASSWORD, role="Administrator", display_name="The Boss")
+    return store
+
+
+@pytest.fixture
+def browser(store, activities):
+    app = create_app(
+        store=store,
+        activity_store=activities,
+        clock=Clock(),
+        environ={"SILVERCARE_SECRET_KEY": KEY},
+    )
+    app.testing = True
+    return Browser(app)
+
+
+def page(browser):
+    response = browser.get("/activities")
+    assert response.status_code == 200
+    return response.get_data(as_text=True)
+
+
+# --- who may see it ---------------------------------------------------------------------------
+
+
+def test_a_visitor_who_is_not_signed_in_is_sent_to_sign_in(browser):
+    response = browser.get("/activities")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
+
+
+def test_a_signed_in_senior_can_see_the_page(browser):
+    browser.login("rani")
+    assert "Craft hour" in page(browser)
+
+
+def test_an_administrator_can_see_the_page_too(browser):
+    browser.login("boss")
+    assert "Craft hour" in page(browser)
+
+
+def test_the_page_is_not_cached(browser):
+    browser.login("rani")
+    assert browser.get("/activities").headers["Cache-Control"] == "no-store"
+
+
+# --- what it shows ----------------------------------------------------------------------------
+
+
+def test_it_shows_title_place_and_singapore_time(browser):
+    browser.login("rani")
+    html = page(browser)
+    assert "Community Club, Room 2" in html
+    assert "Thu 17 Dec" in html
+    assert "2:00 pm" in html
+
+
+def test_it_says_how_many_places_are_left(browser):
+    browser.login("rani")
+    assert "3 places left" in page(browser)
+
+
+def test_one_place_left_is_singular(browser, activities):
+    activities.rows = [{**CRAFT, "booked": 4}]
+    browser.login("rani")
+    assert "1 place left" in page(browser)
+
+
+def test_a_full_activity_says_full(browser):
+    browser.login("rani")
+    html = page(browser)
+    assert "Karaoke afternoon" in html
+    assert "Full" in html
+
+
+def test_places_left_never_goes_below_zero(browser, activities):
+    activities.rows = [{**CRAFT, "booked": 9}]
+    browser.login("rani")
+    html = page(browser)
+    assert "Full" in html and "-" not in html.split("Craft hour")[1].split("</li>")[0]
+
+
+def test_it_asks_only_for_activities_from_now_on(browser, activities):
+    browser.login("rani")
+    page(browser)
+    assert activities.asked_at == START
+
+
+def test_a_past_activity_is_not_listed(browser, activities):
+    activities.rows = [{**CRAFT, "starts_at": datetime(2026, 12, 1, 6, 0)}]
+    browser.login("rani")
+    html = page(browser)
+    assert "Craft hour" not in html
+    assert "No activities are planned yet" in html
+
+
+def test_text_from_the_database_is_escaped(browser, activities):
+    activities.rows = [{**CRAFT, "title": "<script>alert(1)</script>"}]
+    browser.login("rani")
+    html = page(browser)
+    assert "<script>alert(1)" not in html
+    assert "&lt;script&gt;" in html
+
+
+def test_the_account_page_links_to_the_activities_page(browser):
+    browser.login("rani")
+    assert 'href="/activities"' in browser.get("/account").get_data(as_text=True)
+
+
+# --- the SQL the real store sends --------------------------------------------------------------
+
+
+class FakeCursor:
+    def __init__(self, rows):
+        self.rows = rows
+        self.calls = []
+
+    def execute(self, sql, params=()):
+        self.calls.append((sql, tuple(params)))
+        return self
+
+    def fetchall(self):
+        return self.rows
+
+
+class FakeConnection:
+    def __init__(self, cursor):
+        self._cursor = cursor
+        self.closed = False
+
+    def cursor(self):
+        return self._cursor
+
+    def close(self):
+        self.closed = True
+
+
+def sql_store(rows):
+    cursor = FakeCursor(rows)
+    connection = FakeConnection(cursor)
+    return SqlActivityStore(lambda: connection), cursor, connection
+
+
+def test_sql_store_sends_the_time_as_a_parameter():
+    store, cursor, connection = sql_store([])
+    store.upcoming(START)
+    sql, params = cursor.calls[0]
+    assert params == (START,)
+    assert "2026" not in sql
+    assert connection.closed
+
+
+def test_sql_store_only_reads():
+    store, cursor, _ = sql_store([])
+    store.upcoming(START)
+    sql = cursor.calls[0][0].upper()
+    assert sql.lstrip().startswith("SELECT")
+    for word in ("INSERT", "UPDATE", "DELETE", "DROP", "ALTER"):
+        assert word not in sql
+
+
+def test_sql_store_counts_only_active_bookings_and_sorts_by_time():
+    store, cursor, _ = sql_store([])
+    store.upcoming(START)
+    sql = cursor.calls[0][0]
+    assert "'Booked'" in sql
+    assert "ORDER BY" in sql.upper()
+
+
+def test_sql_store_maps_rows_to_activities():
+    row = (1, "Craft hour", "Community Club, Room 2", datetime(2026, 12, 17, 6, 0), 5, 2)
+    store, _, _ = sql_store([row])
+    assert store.upcoming(START) == [CRAFT]

@@ -222,6 +222,18 @@ When a new feature needs a table, add its `GRANT` lines to `grants.sql` in the s
 change, add the table to `TABLES_IN_USE` in `app/tests/test_grants.py`, and run
 `db.apply_grants` again (it is safe to repeat).
 
+## 7. Giving the website a new permission
+
+Each feature adds `GRANT` lines to `grants.sql` and runs them live before it
+deploys. The activities page needs `SELECT` on `activities` and `bookings`.
+
+1. Open the temporary firewall rule (section 3, step 1).
+2. From the `app` folder, in a throwaway virtual environment, run
+   `db.apply_grants(conn)` with the snippet from section 6, step 2, but without
+   the `ALTER ROLE ... ADD MEMBER` line (the website is already a member). The
+   file is safe to run again.
+3. Remove the firewall rule (section 3, step 4).
+
 ## Things to know
 
 - The database pauses after 60 minutes idle. The first request afterwards waits

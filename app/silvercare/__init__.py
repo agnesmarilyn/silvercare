@@ -7,8 +7,9 @@ from pathlib import Path
 from flask import Flask, render_template
 from jinja2 import StrictUndefined
 
-from silvercare import auth, db
+from silvercare import activities, auth, db
 from silvercare.accounts import SqlUserStore
+from silvercare.activities import SqlActivityStore
 
 # Windows can report a different type for SVG files, which browsers refuse to show.
 mimetypes.add_type("image/svg+xml", ".svg")
@@ -39,7 +40,7 @@ def _web_connect(environ):
     )
 
 
-def create_app(*, store=None, clock=None, environ=None) -> Flask:
+def create_app(*, store=None, activity_store=None, clock=None, environ=None) -> Flask:
     """Build the site. `store` and `clock` are replaced in tests."""
     environ = os.environ if environ is None else environ
     app = Flask(__name__)
@@ -51,6 +52,11 @@ def create_app(*, store=None, clock=None, environ=None) -> Flask:
     app.config.update(
         AUTH_ENABLED=auth.usable_key(key),
         STORE=store if store is not None else SqlUserStore(lambda: _web_connect(environ)),
+        ACTIVITY_STORE=(
+            activity_store
+            if activity_store is not None
+            else SqlActivityStore(lambda: _web_connect(environ))
+        ),
         CLOCK=clock if clock is not None else _utc_now,
         SESSION_COOKIE_SECURE=True,
         SESSION_COOKIE_HTTPONLY=True,
@@ -60,6 +66,7 @@ def create_app(*, store=None, clock=None, environ=None) -> Flask:
     if app.config["AUTH_ENABLED"]:
         app.secret_key = key
     app.register_blueprint(auth.bp)
+    app.register_blueprint(activities.bp)
     translations = json.loads(TRANSLATIONS_FILE.read_text(encoding="utf-8"))
 
     @app.get("/")

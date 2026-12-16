@@ -29,3 +29,10 @@ GRANT SELECT, INSERT ON dbo.audit_events TO silvercare_app;
 GO
 DENY UPDATE, DELETE ON dbo.audit_events TO silvercare_app;
 GO
+
+-- Activities page: read the activities and count the bookings against them.
+-- Reading only; booking and the admin screens add their own grants later.
+GRANT SELECT ON dbo.activities TO silvercare_app;
+GO
+GRANT SELECT ON dbo.bookings TO silvercare_app;
+GO
