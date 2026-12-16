@@ -1,0 +1,22 @@
+{% extends "site_page.html" %}
+{% block title %}Bookings{% endblock %}
+{% block body %}
+<section class="today">
+  <h1>Bookings</h1>
+  {% if bookings %}
+  <div class="today-list">
+    {% for booking in bookings %}
+    <article class="today-event">
+      <div>
+        <span class="tag">{{ booking.status }}</span>
+        <h2>{{ booking.title }}</h2>
+        <p>{{ booking.when }}<br>{{ booking.senior }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>No bookings yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
