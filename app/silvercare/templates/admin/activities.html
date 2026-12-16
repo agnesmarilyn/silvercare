@@ -3,11 +3,12 @@
 {% block body %}
 <section class="today">
   <h1>Manage activities</h1>
+  <p>Drag the cards to set the order seniors see.</p>
   <p><a href="/admin/activities/new">New activity</a></p>
   {% if activities %}
-  <div class="today-list">
+  <div class="today-list" id="sortable" data-csrf="{{ csrf_token }}">
     {% for activity in activities %}
-    <article class="today-event">
+    <article class="today-event" draggable="true" data-id="{{ activity.id }}">
       <div>
         <span class="tag">{{ activity.booked }} of {{ activity.capacity }} booked</span>
         <h2>{{ activity.title }}</h2>
@@ -27,4 +28,5 @@
   <p>No activities yet.</p>
   {% endif %}
 </section>
+<script src="{{ url_for('static', filename='admin_activities.js') }}"></script>
 {% endblock %}

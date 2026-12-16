@@ -52,7 +52,7 @@ class SqlAdminStore:
                 "SELECT a.id, a.title, a.place, a.starts_at, a.capacity, "
                 "(SELECT COUNT(*) FROM bookings b "
                 "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked "
-                "FROM activities a ORDER BY a.starts_at, a.id"
+                "FROM activities a ORDER BY a.sort_order, a.starts_at, a.id"
             )
             return [dict(zip(ACTIVITY_KEYS, row, strict=True)) for row in cursor.fetchall()]
         finally:
@@ -79,8 +79,9 @@ class SqlAdminStore:
         try:
             cursor = connection.cursor()
             cursor.execute(
-                "INSERT INTO activities (title, place, starts_at, capacity) "
-                "OUTPUT INSERTED.id VALUES (?, ?, ?, ?)",
+                "INSERT INTO activities (title, place, starts_at, capacity, sort_order) "
+                "OUTPUT INSERTED.id "
+                "VALUES (?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM activities))",
                 (title, place, starts_at, capacity),
             )
             activity_id = cursor.fetchone()[0]
@@ -119,6 +120,20 @@ class SqlAdminStore:
             cursor.execute("DELETE FROM activities WHERE id = ?", (activity_id,))
             connection.commit()
             return "deleted" if cursor.rowcount > 0 else "missing"
+        finally:
+            connection.close()
+
+    def reorder(self, activity_ids):
+        """Write the dragged order back: the first id becomes position 0."""
+        connection = self._connect()
+        try:
+            cursor = connection.cursor()
+            for position, activity_id in enumerate(activity_ids):
+                cursor.execute(
+                    "UPDATE activities SET sort_order = ? WHERE id = ?",
+                    (position, activity_id),
+                )
+            connection.commit()
         finally:
             connection.close()
 
@@ -189,6 +204,22 @@ def new_activity():
 @admin_required
 def create_activity():
     return _save()
+
+
+@bp.post("/activities/reorder")
+@admin_required
+def reorder_activities():
+    ids_text = request.form.get("order", "")
+    try:
+        ids = [int(part) for part in ids_text.split(",") if part.strip()]
+    except ValueError:
+        abort(400)
+    if ids:
+        _store().reorder(ids)
+        current_app.config["STORE"].add_audit_event(
+            current_user()["id"], "activities.reorder", "activities"
+        )
+    return redirect(url_for("admin_console.activities_page"))
 
 
 @bp.get("/activities/<int:activity_id>/edit")
