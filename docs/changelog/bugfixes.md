@@ -1,5 +1,18 @@
 # Bug fixes
 
+## 2026-12-17: the database only started waking after the visitor pressed Sign in
+
+- **Problem:** a visitor who opened the site while the database was paused had to
+  wait on the "waking up" page after pressing Sign in, then sign in again.
+- **Cause:** opening the sign-in page never touched the database, so nothing woke
+  it until the form was sent.
+- **Fix:** the sign-in page runs `wake.js`, which asks `/health/database` once on
+  load (and again only after 10 minutes). That connection attempt makes Azure
+  resume the database while the visitor types. The answer is ignored.
+- **Regression risk:** low. Only the sign-in pages load the script. Not covered:
+  a visitor who signs in before the database finishes waking still sees the
+  waking page (card 51 keeps them on the sign-in page instead).
+
 ## 2026-12-17: `azdo-tasks.ps1 list` failed with 404
 
 - **Problem:** `scripts\azdo-tasks.ps1 list` stopped with "404 (Not Found)".
