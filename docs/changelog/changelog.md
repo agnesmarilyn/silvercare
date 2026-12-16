@@ -127,6 +127,16 @@ Newest date first.
 
 ### Changed
 
+- The docs and diagram no longer say the free database pauses after 60 minutes
+  idle. The Azure setting reads 60, but the billing history showed the database
+  pausing 17 to 37 minutes after it woke, and the owner saw it pause within
+  minutes. They now say it pauses soon after the site goes quiet.
+- The current infrastructure diagram is redrawn to read left to right, with
+  straight arrows. Azure DevOps and the pipeline are no longer drawn; the picture
+  shows only the application in Azure: visitors, the App Service and its plan,
+  the SQL server and database, the Key Vault and the storage account, all inside
+  the resource group `rg-gen-capstone`. The brief now explains how changes reach
+  Azure in its own section.
 - The current infrastructure diagram and brief now show stage 2: the Azure SQL
   database (serverless, free offer, Entra sign-in only), the Key Vault with the
   session key, and the website's managed identity reaching both. The old text

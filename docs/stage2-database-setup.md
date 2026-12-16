@@ -252,7 +252,9 @@ Run new lines the same way before the change that needs them deploys.
 
 ## Things to know
 
-- The database pauses after 60 minutes idle. The first request afterwards waits
+- The database pauses soon after the site goes quiet. The Azure setting reads 60
+  minutes, but it was seen pausing about 20 to 40 minutes after waking, so
+  expect a pause after only a few minutes without visits. The first request afterwards waits
   for it to wake; `app/silvercare/db.py` retries for about two minutes.
 - The database has `prevent_destroy`, so Terraform will refuse to delete or
   replace it. A person has to decide that.
