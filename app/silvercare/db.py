@@ -28,8 +28,14 @@ DATABASE_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 # Azure SQL errors that mean "the free database is waking up or busy".
 LOGIN_TIMEOUT_SECONDS = 60
 WAKE_UP_CODES = ("40613", "40197", "40501", "49918", "49919", "49920")
-# The SQL driver's message often has no number, only these words.
-WAKE_UP_PHRASES = ("is not currently available", "Please retry the connection later")
+# The SQL driver's message often has no number, only these words. A login that
+# times out ("TCP Provider: Timeout error [258]") is what our own short web
+# timeout produces while a paused database is still waking up.
+WAKE_UP_PHRASES = (
+    "is not currently available",
+    "Please retry the connection later",
+    "Timeout error [258]",
+)
 
 
 class ConfigError(Exception):

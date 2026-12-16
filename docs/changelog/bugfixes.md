@@ -1,5 +1,6 @@
 # Bug fixes
 
+<<<<<<< HEAD
 ## 2026-12-16: browser tab showed a default globe for SilverCare
 
 - **Problem:** the browser tab beside "SilverCare SG" showed its generic globe
@@ -9,6 +10,44 @@
   SilverCare logo SVG as the favicon.
 - **Regression risk:** low. A test checks the favicon link on all three page
   types, and the existing logo asset is already served as SVG.
+=======
+## 2026-12-16: the database permissions file was rejected by Azure SQL
+
+- **Problem:** running `db.apply_grants` (section 6, step 2) failed with
+  "Sub-entity lists (such as column or security expressions) cannot be specified
+  for entity-level permissions". Nothing was applied.
+- **Cause:** `grants.sql` had `GRANT INSERT ON dbo.users (username, ...)`. SQL
+  Server accepts a column list only for SELECT, UPDATE and REFERENCES. The tests
+  read the file as text, so they could not see this.
+- **Fix:** INSERT on `dbo.users` is now table-wide. The role was never made safer
+  by the column list alone: the code fixes the role to 'Senior', and a test now
+  checks that. UPDATE is still limited to the two lockout columns, DELETE is
+  still denied, and the audit trail is unchanged.
+- **Verified live:** the corrected file was applied to the live database on
+  2026-12-16 (section 6). Sign-in as the administrator and a wrong-password try
+  both worked after the website joined `silvercare_app` and again after it left
+  `db_datareader` and `db_datawriter`.
+- **Regression risk:** low. A new test fails if INSERT or DELETE ever gets a
+  column list again. The limit: the database itself no longer stops the website
+  from inserting a row with another role; only the code does.
+
+## 2026-12-16: sign-in showed a raw server error when the first database try timed out
+
+- **Problem:** the first admin sign-in after the container restarted and the
+  database was paused ended in "Internal Server Error" after about 8 seconds.
+  gunicorn did not kill the request (no worker timeout in the log).
+- **Cause:** the 8 second login timeout added the day before makes the driver
+  report `TCP Provider: Timeout error [258]` while the database wakes. The
+  wake-up check only knew error codes and two phrases, not this message, so the
+  first try re-raised it instead of retrying.
+- **Fix:** the wake-up check also recognises `Timeout error [258]`, so the
+  request retries and then shows the "waking up" page. Two tests use the real
+  driver message.
+- **Regression risk:** low. A real network problem (blocked firewall, wrong
+  server name) also times out, so it now shows the "waking up" page after about
+  19 seconds instead of a server error. The cause is still logged. No gunicorn
+  change was needed.
+>>>>>>> origin/main
 
 ## 2026-12-15: Malay did not have all shared interface translations
 

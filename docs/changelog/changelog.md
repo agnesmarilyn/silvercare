@@ -58,6 +58,12 @@ Newest date first.
 
 ### Fixed
 
+- The database permissions file (`grants.sql`) is accepted by Azure SQL: INSERT
+  on accounts is table-wide because SQL Server has no column list for INSERT. See
+  `docs/changelog/bugfixes.md`.
+- A sign-in whose first database try times out while the free database wakes
+  up now retries and shows the "waking up" page instead of a raw server error.
+  See `docs/changelog/bugfixes.md`.
 - A web request no longer waits so long for a paused database that gunicorn
   kills it. See `docs/changelog/bugfixes.md`.
 - A paused free database no longer produces a raw server error on sign-in. See

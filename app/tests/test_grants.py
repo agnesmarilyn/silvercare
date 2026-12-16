@@ -111,15 +111,26 @@ def test_every_update_in_the_code_stays_inside_the_granted_columns(sql):
         assert columns <= granted, columns
 
 
-def test_the_user_insert_in_the_code_stays_inside_the_granted_columns(sql):
-    granted = {
-        c.strip()
-        for c in re.search(r"GRANT\s+INSERT\s+ON\s+dbo\.users\s*\(([^)]*)\)", sql, re.IGNORECASE)
-        .group(1)
-        .split(",")
-    }
-    inserted = re.search(r"INSERT INTO users \(([^)]*)\)", CODE_SQL).group(1)
-    assert {c.strip() for c in inserted.split(",")} <= granted
+def test_insert_and_delete_never_have_a_column_list(statements):
+    # SQL Server rejects a column list on INSERT or DELETE (only SELECT, UPDATE and
+    # REFERENCES take one). Azure SQL refused the first version of this file.
+    for statement in grants(statements):
+        verbs = re.match(r"(?:GRANT|DENY)\s+(.*?)\s+ON\b", statement, re.IGNORECASE | re.DOTALL).group(1)
+        if re.search(r"INSERT|DELETE", verbs, re.IGNORECASE):
+            assert not re.search(r"ON\s+dbo\.\w+\s*\(", statement, re.IGNORECASE), statement
+
+
+def test_users_can_be_inserted_by_the_website(sql):
+    assert re.search(r"GRANT\s+INSERT\s+ON\s+dbo\.users\s+TO\s+" + ROLE, sql, re.IGNORECASE)
+
+
+def test_the_code_only_ever_inserts_a_senior():
+    # INSERT is table-wide, so the role must stay fixed in the code, never a parameter.
+    insert = re.search(r"INSERT INTO users \(([^)]*)\).*?VALUES \(([^)]*)\)", CODE_SQL, re.DOTALL)
+    columns = [c.strip() for c in insert.group(1).split(",")]
+    values = [v.strip() for v in insert.group(2).split(",")]
+    assert values[columns.index("role")] == "'Senior'"
+    assert "is_demo" not in insert.group(1)
 
 
 def test_the_code_reads_users_and_audit_events_and_adds_audit_rows(sql):

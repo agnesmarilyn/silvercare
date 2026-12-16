@@ -180,7 +180,8 @@ changes.
 
 At first the website's database user could read and write every table. Now it gets
 a role, `silvercare_app` (`app/silvercare/grants.sql`), that allows only what the
-code uses: read accounts, add a Senior, update the lockout counters, and read and
+code uses: read accounts, add accounts (the code adds only Seniors; SQL Server
+cannot limit INSERT to some columns), update the lockout counters, and read and
 add audit events. It cannot delete accounts or change or delete audit events. The
 administrator does this once, in this order, checking sign-in between steps.
 
