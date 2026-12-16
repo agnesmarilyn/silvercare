@@ -37,6 +37,10 @@ a.brand {
   outline-offset: 3px;
 }
 
+.top .language {
+  margin: 0;
+}
+
 .today-event.is-full {
   background: #f1efe8;
 }
