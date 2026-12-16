@@ -1,0 +1,46 @@
+{% extends "site_page.html" %}
+{% block title %}Care requests{% endblock %}
+{% block body %}
+<section class="today">
+  <h1>Care requests</h1>
+  <h2 class="care-heading">Open ({{ open_items|length }})</h2>
+  {% if open_items %}
+  <div class="today-list">
+    {% for item in open_items %}{{ card(item) }}{% endfor %}
+  </div>
+  {% else %}
+  <p>No open requests.</p>
+  {% endif %}
+
+  <h2 class="care-heading">Finished</h2>
+  {% if closed_items %}
+  <div class="today-list">
+    {% for item in closed_items %}{{ card(item) }}{% endfor %}
+  </div>
+  {% else %}
+  <p>No finished requests yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% macro card(item) %}
+<article class="today-event">
+  <div>
+    <span class="tag">{{ item.status }}</span>
+    <h3>{{ item.type }} · {{ item.senior_name }}</h3>
+    <p>{{ item.message }}</p>
+    <p>Sent {{ item.when }}</p>
+  </div>
+  {% if item.choices %}
+  <div class="admin-actions">
+    {% for new_status, label in item.choices %}
+    <form method="post" action="/admin/care/{{ item.id }}/status">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="status" value="{{ new_status }}">
+      <button class="page-button" type="submit">{{ label }}<span class="visually-hidden"> {{ item.type }} request from {{ item.senior_name }}</span></button>
+    </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+</article>
+{% endmacro %}

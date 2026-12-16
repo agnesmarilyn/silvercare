@@ -145,3 +145,9 @@ a.brand {
 .today-event p {
   overflow-wrap: anywhere;
 }
+
+/* Admin: the buttons that move a request on, stacked beside the card. */
+.admin-actions {
+  display: grid;
+  gap: 8px;
+}

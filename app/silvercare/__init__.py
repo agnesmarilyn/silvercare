@@ -10,19 +10,19 @@ from jinja2 import StrictUndefined
 from silvercare import (
     activities,
     admin,
+    admin_care,
     auth,
     bookings,
     care,
-    care_admin,
     db,
     reminders,
 )
 from silvercare.accounts import SqlUserStore
 from silvercare.activities import SqlActivityStore
 from silvercare.admin import SqlAdminStore
+from silvercare.admin_care import SqlAdminCareStore
 from silvercare.bookings import SqlBookingStore
 from silvercare.care import SqlCareStore
-from silvercare.care_admin import SqlCareAdminStore
 from silvercare.reminders import SqlReminderStore
 
 # Windows can report a different type for SVG files, which browsers refuse to show.
@@ -54,7 +54,7 @@ def _web_connect(environ):
     )
 
 
-def create_app(*, store=None, activity_store=None, booking_store=None, care_store=None, care_admin_store=None, reminder_store=None, admin_store=None, clock=None, environ=None) -> Flask:
+def create_app(*, store=None, activity_store=None, booking_store=None, care_store=None, admin_care_store=None, reminder_store=None, admin_store=None, clock=None, environ=None) -> Flask:
     """Build the site. `store` and `clock` are replaced in tests."""
     environ = os.environ if environ is None else environ
     app = Flask(__name__)
@@ -87,10 +87,10 @@ def create_app(*, store=None, activity_store=None, booking_store=None, care_stor
         ADMIN_STORE=(
             admin_store if admin_store is not None else SqlAdminStore(lambda: _web_connect(environ))
         ),
-        CARE_ADMIN_STORE=(
-            care_admin_store
-            if care_admin_store is not None
-            else SqlCareAdminStore(lambda: _web_connect(environ))
+        ADMIN_CARE_STORE=(
+            admin_care_store
+            if admin_care_store is not None
+            else SqlAdminCareStore(lambda: _web_connect(environ))
         ),
         CLOCK=clock if clock is not None else _utc_now,
         SESSION_COOKIE_SECURE=True,
@@ -106,7 +106,7 @@ def create_app(*, store=None, activity_store=None, booking_store=None, care_stor
     app.register_blueprint(care.bp)
     app.register_blueprint(reminders.bp)
     app.register_blueprint(admin.bp)
-    app.register_blueprint(care_admin.bp)
+    app.register_blueprint(admin_care.bp)
     translations = json.loads(TRANSLATIONS_FILE.read_text(encoding="utf-8"))
 
     @app.get("/")
