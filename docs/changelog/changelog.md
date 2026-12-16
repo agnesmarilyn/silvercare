@@ -6,6 +6,23 @@ Newest date first.
 
 ### Added
 
+- The main address now shows the login page, and a signed-in senior sees their
+  own home page there (cards 15 and 46). The login page has a banner picture, a
+  "Log in with Singpass (mockup)" button, and the username and password fields.
+  `/singpass` is a clearly marked MOCKUP page that signs nobody in, and `/help`
+  is a short help page for visitors who are signed out.
+  - The signed-in home page keeps the sample home page's look (banner, cards,
+    tiles). Its cards show the senior's own next two bookings and next unseen
+    reminder. The tiles go to My bookings, Activities, Reminders and Ask for help;
+    "My caregivers" is marked "Coming soon". Administrators are sent to `/admin`.
+  - The language, text-size and display panel is on every page, including the
+    login page, and closes when tapping outside it (card 14, from AndrewL's
+    `feat/signed-in-display-controls`, now shared as `_display_panel.html`).
+  - Sign-in and registration now end on the home page instead of `/account`.
+  - New words are translated into all four languages in `translations.json`.
+  - Without a session key the front page says sign-in is unavailable (503), like
+    `/login`; `/health` and `/help` still work.
+
 - Mockups for the signed-in home page, the main-site login page with a Singpass
   stand-in, and a clickable prototype of the whole site, in
   `docs/mockups/signed-in-home/` and `docs/mockups/prototype/`. They are marked
@@ -34,7 +51,16 @@ Newest date first.
     serialize main pipeline runs (#44, PR 57). Each cites the successful pull
     request and main pipeline builds as deployment evidence.
 
-### Added
+
+- Language, text-size, high-contrast and dark-mode controls on every signed-in
+  page. The home page already had this panel; the signed-in pages now share it
+  through `site_page.html` with a small `static/page.js`, and all four choices
+  are remembered in the visitor's browser under the same keys, so a senior's
+  settings follow them between the home page and signed-in pages.
+  - Behavior: the language choice updates the panel labels and the page's
+    language attribute and is remembered site-wide. Signed-in page copy is not
+    translated yet, so the page text itself stays English until those pages are
+    translated in a later task.
 
 - The "The system is waking up" page now checks by itself every 5 seconds
   (new `GET /health/database`, which makes one quick connection try, and
@@ -205,6 +231,10 @@ Newest date first.
   demo design (`docs/planned/`), and the VSCode workspace settings
   (`.vscode/settings.json`). The approved design spec
   (`docs/superpowers/specs/2026-12-11-silvercare-poc-design.md`) is kept.
+
+- The sample home page (its demo screens for plans, medication, caregivers and
+  help, and `static/site.js`) and the tests that checked it. Its look lives on
+  in the signed-in home page.
 
 ## 2026-12-15
 

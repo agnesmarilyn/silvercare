@@ -140,14 +140,17 @@ def register_form(browser, **overrides):
     return browser.post("/register", data)
 
 
-# --- the site works without a key, sign-in does not ---------------------------
+# --- without a key the sign-in pages say so; the rest of the site still works --
 
 
 def test_sign_in_unavailable_without_a_key():
     app = create_app(environ={})
     client = app.test_client()
     assert client.get("/login").status_code == 503
-    assert client.get("/").status_code == 200
+    # The front page is the sign-in page, so it says the same.
+    assert client.get("/").status_code == 503
+    assert client.get("/health").status_code == 200
+    assert client.get("/help").status_code == 200
 
 
 def test_an_unresolved_key_vault_reference_counts_as_no_key():
@@ -267,7 +270,7 @@ def test_wrong_password_and_unknown_name_look_the_same(browser):
 
 
 def _message(response):
-    return re.search(r'<p class="error"[^>]*>(.*?)</p>', response.get_data(as_text=True), re.DOTALL).group(1)
+    return re.search(r'<p class="page-message page-message--error"[^>]*>(.*?)</p>', response.get_data(as_text=True), re.DOTALL).group(1)
 
 
 def test_sign_in_refuses_an_overlong_password_without_hashing_it(browser):

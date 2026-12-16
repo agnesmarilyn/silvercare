@@ -163,7 +163,7 @@ def register():
         else:
             _start_session(user_id)
             _audit(user_id, "registered")
-            return redirect(url_for("auth.account"))
+            return redirect(url_for("front_page"))
     form = {"username": username, "display_name": display_name}
     return (
         render_template("auth/register.html", csrf_token=csrf_token(), problems=problems, form=form),
@@ -182,7 +182,7 @@ def login():
 
     if user and user["locked_until"]:
         if user["locked_until"] > now:
-            return _login_page(username, "Too many wrong tries. Please wait 15 minutes.", 429)
+            return login_page(username, "Too many wrong tries. Please wait 15 minutes.", 429)
         # The lock has run out: start again with a full set of tries.
         store.reset_failures(user["id"])
 
@@ -193,7 +193,7 @@ def login():
         store.reset_failures(user["id"])
         _start_session(user["id"])
         _audit(user["id"], "sign_in")
-        return redirect(url_for("auth.account"))
+        return redirect(url_for("front_page"))
 
     if user:
         _audit(user["id"], "sign_in_failed")
@@ -203,10 +203,10 @@ def login():
     else:
         # No account to attach it to, and the typed name could be a mistyped password.
         current_app.logger.warning("sign-in failed for an unknown username")
-    return _login_page(username, WRONG, 401)
+    return login_page(username, WRONG, 401)
 
 
-def _login_page(username, error, status):
+def login_page(username, error, status):
     page = render_template(
         "auth/login.html", csrf_token=csrf_token(), error=error, username=username
     )

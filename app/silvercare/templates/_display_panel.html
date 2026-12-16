@@ -1,0 +1,28 @@
+<dialog class="panel" id="panel" aria-labelledby="languageTitle">
+  <div class="sheet">
+    <div class="sheethead">
+      <h2 id="languageTitle" data-i="languageTitle">{{ translations.en.languageTitle }}</h2>
+      <button class="close" id="closeLang" aria-label="Close">&times;</button>
+    </div>
+    <div class="langopts">
+      <button data-lang="en" aria-pressed="true">English</button>
+      <button data-lang="zh" aria-pressed="false">中文</button>
+      <button data-lang="ms" aria-pressed="false">Bahasa Melayu</button>
+      <button data-lang="ta" aria-pressed="false">தமிழ்</button>
+    </div>
+    <div class="settings">
+      <span data-i="textSize">{{ translations.en.textSize }}</span>
+      <div>
+        <button id="smaller" aria-label="Make text smaller">A&minus;</button>
+        <button id="larger" aria-label="Make text larger">A+</button>
+      </div>
+    </div>
+    <div class="settings settings-display">
+      <span data-i="display">{{ translations.en.display }}</span>
+      <div class="display-options">
+        <button class="contrast" id="contrast" aria-pressed="false" data-i="highContrast">{{ translations.en.highContrast }}</button>
+        <button class="dark-mode" id="darkMode" aria-pressed="false" data-i="darkMode">{{ translations.en.darkMode }}</button>
+      </div>
+    </div>
+  </div>
+</dialog>

@@ -4,7 +4,7 @@ import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, redirect, render_template, url_for
 from jinja2 import StrictUndefined
 
 from silvercare import (
@@ -15,6 +15,7 @@ from silvercare import (
     bookings,
     care,
     db,
+    home,
     reminders,
 )
 from silvercare.accounts import SqlUserStore
@@ -109,9 +110,41 @@ def create_app(*, store=None, activity_store=None, booking_store=None, care_stor
     app.register_blueprint(admin_care.bp)
     translations = json.loads(TRANSLATIONS_FILE.read_text(encoding="utf-8"))
 
+    @app.context_processor
+    def inject_translations():
+        return {"translations": translations}
+
     @app.get("/")
-    def home():
-        return render_template("home.html", translations=translations)
+    def front_page():
+        """The login page for visitors; a senior's own home page once signed in."""
+        if not app.config["AUTH_ENABLED"]:
+            return render_template("auth/unavailable.html"), 503
+        user = auth.current_user()
+        if user is None:
+            page, status = auth.login_page("", None, 200)
+        elif user["role"] != "Senior":
+            return redirect(url_for("auth.admin"))
+        else:
+            now = app.config["CLOCK"]()
+            bookings = app.config["BOOKING_STORE"].mine(user["id"], now)
+            reminders = app.config["REMINDER_STORE"].mine(user["id"])
+            page, status = render_template(
+                "home.html",
+                user=user,
+                bookings=home.booking_cards(bookings, now),
+                reminder=home.next_reminder(reminders),
+            ), 200
+        response = app.make_response((page, status))
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.get("/singpass")
+    def singpass():
+        return render_template("singpass.html")
+
+    @app.get("/help")
+    def public_help():
+        return render_template("public_help.html")
 
     @app.get("/health")
     def health():

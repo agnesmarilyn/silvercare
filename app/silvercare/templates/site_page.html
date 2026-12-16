@@ -6,6 +6,8 @@
   <title>{% block title %}{% endblock %} · SilverCare SG</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='page.css') }}">
+  <script type="application/json" id="translations">{{ translations|tojson }}</script>
+  <script src="{{ url_for('static', filename='page.js') }}" defer></script>
 </head>
 <body>
 <div class="app">
@@ -24,6 +26,7 @@
       {% if user and user.role == "Administrator" %}<a href="/admin/care">Care requests</a>{% endif %}
       <a href="/account">Your account</a>
     </nav>
+    <button class="language" id="openLang" data-i="language">{{ translations.en.language }}</button>
   </header>
   <main class="page">
     {% for category, message in get_flashed_messages(with_categories=true) %}
@@ -32,5 +35,6 @@
     {% block body %}{% endblock %}
   </main>
 </div>
+{% include "_display_panel.html" %}
 </body>
 </html>
