@@ -22,6 +22,23 @@ Newest date first.
 
 ### Added
 
+- Administrator screens for activities and bookings. At `/admin/activities` an
+  Administrator lists every activity with its booked count, creates one, edits
+  its title, place, time and capacity, and deletes one that has no active
+  bookings. At `/admin/bookings` they read the whole booking list. The `/admin`
+  page links to both. Create, change and delete are written to the audit trail.
+  - Constraints: grants `INSERT`, `UPDATE (title, place, starts_at, capacity)`
+    and `DELETE` on `activities`. Apply `grants.sql` with `db.apply_grants`
+    before this deploys, or the pages show a database error.
+
+- Reminders. A Senior can see their own reminders at `/reminders` (menu:
+  Reminders), soonest first, with the Singapore time, and mark one as seen. A
+  seen reminder stays listed and is marked "Seen"; an Administrator gets "not
+  found" on these pages.
+  - Constraints: grants `SELECT` on `reminders` and `UPDATE` of the `seen`
+    column only, and denies `DELETE`. Apply `grants.sql` with `db.apply_grants`
+    before this deploys, or the page shows a database error.
+
 - Care requests. A Senior can ask the care centre for help at `/care` (menu: Ask
   for help): choose Call me, Ride, Home help or Other, write a short message and
   send it. The page also lists their own requests, newest first, with the status

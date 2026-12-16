@@ -1,0 +1,28 @@
+{% extends "site_page.html" %}
+{% block title %}Reminders{% endblock %}
+{% block body %}
+<section class="today">
+  <h1>Reminders</h1>
+  {% if reminders %}
+  <div class="today-list">
+    {% for reminder in reminders %}
+    <article class="today-event{% if reminder.seen %} is-full{% endif %}">
+      <div>
+        <span class="tag">{% if reminder.seen %}Seen{% else %}New{% endif %}</span>
+        <h2>{{ reminder.title }}</h2>
+        <p>{{ reminder.when }}</p>
+      </div>
+      {% if not reminder.seen %}
+      <form method="post" action="/reminders/{{ reminder.id }}/seen">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="page-button" type="submit">Mark as seen<span class="visually-hidden"> {{ reminder.title }}</span></button>
+      </form>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>You have no reminders yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

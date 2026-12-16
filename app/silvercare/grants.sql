@@ -57,3 +57,19 @@ GRANT UPDATE ON dbo.care_requests (status, updated_at) TO silvercare_app;
 GO
 DENY DELETE ON dbo.care_requests TO silvercare_app;
 GO
+
+-- Reminders: read them and mark one as seen. No delete: a reminder stays as a row.
+GRANT SELECT ON dbo.reminders TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.reminders (seen) TO silvercare_app;
+GO
+DENY DELETE ON dbo.reminders TO silvercare_app;
+GO
+
+-- Admin screens: create, change and delete activities, and read the booking list.
+GRANT INSERT ON dbo.activities TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.activities (title, place, starts_at, capacity) TO silvercare_app;
+GO
+GRANT DELETE ON dbo.activities TO silvercare_app;
+GO
