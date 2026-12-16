@@ -568,6 +568,23 @@ def test_the_waking_page_checks_by_itself_and_goes_to_sign_in(clock):
     assert "/health/database" in script and "/login" in script
 
 
+def test_the_sign_in_page_wakes_the_database_while_the_visitor_types(clock):
+    app = create_app(store=FakeStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
+    client = app.test_client()
+    for address in ("/login", "/"):
+        assert "wake.js" in client.get(address).get_data(as_text=True)
+    script = client.get("/static/wake.js").get_data(as_text=True)
+    assert "/health/database" in script
+    assert "sessionStorage" in script, "ask once per while, not on every reload"
+
+
+def test_other_pages_do_not_wake_the_database(clock):
+    app = create_app(store=FakeStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
+    client = app.test_client()
+    assert "wake.js" not in client.get("/register").get_data(as_text=True)
+    assert "wake.js" not in client.get("/help").get_data(as_text=True)
+
+
 def test_database_status_says_not_ready_while_paused_and_ready_once_awake(monkeypatch):
     app = create_app(environ={"SILVERCARE_SECRET_KEY": KEY})
     client = app.test_client()

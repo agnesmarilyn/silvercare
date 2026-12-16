@@ -6,6 +6,11 @@ Newest date first.
 
 ### Changed
 
+- The sign-in page now wakes a paused database as soon as it opens (card 50),
+  so it is usually awake by the time the visitor has typed their details. The
+  page asks `/health/database` once, at most once every 10 minutes per browser
+  tab, using the new `static/wake.js`. Before, the database only started waking
+  when someone pressed Sign in.
 - The task-card helper `scripts/azdo-tasks.ps1` no longer assumes AndrewL. New
   cards are assigned to whoever is signed in to the Azure CLI (ZulhardyR,
   AndrewL or AgnesT), and `-AssignedTo` still overrides it. The board section of
