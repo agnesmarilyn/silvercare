@@ -1,5 +1,15 @@
 # Bug fixes
 
+## 2026-12-17: `azdo-tasks.ps1 list` failed with 404
+
+- **Problem:** `scripts\azdo-tasks.ps1 list` stopped with "404 (Not Found)".
+- **Cause:** it requested work items 2 to 999 in one call. Azure DevOps accepts
+  about 200 ids per call, and one missing id also fails the call.
+- **Fix:** `list` runs a WIQL query for the project's card ids, then reads them
+  in batches of 200. `Invoke-AdoRest` gained a `-ContentType` parameter because
+  WIQL takes plain JSON, not the JSON-patch format.
+- **Regression risk:** low. Checked against the live board: 39 cards listed.
+
 ## 2026-12-16: sign-in showed "Internal Server Error" while the database woke
 
 - **Problem:** `POST /login` returned a bare "Internal Server Error" after the

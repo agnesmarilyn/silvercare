@@ -28,15 +28,16 @@ function Invoke-AdoRest {
     param(
         [Parameter(Mandatory)][string]$Method,
         [Parameter(Mandatory)][string]$Path,
-        $Body
+        $Body,
+        [string]$ContentType = 'application/json-patch+json'
     )
     $token = Get-AdoToken
     $headers = @{ Authorization = "Bearer $token" }
     $uri = "$OrgUrl/$Project/_apis/$Path"
     if ($null -ne $Body) {
-        $headers['Content-Type'] = 'application/json-patch+json'
+        $headers['Content-Type'] = $ContentType
         $json = $Body | ConvertTo-Json -Depth 12 -Compress
-        if (($Body -is [array] -and $Body.Count -eq 1) -or -not ($Body -is [array])) {
+        if ($ContentType -like '*patch*' -and -not ($Body -is [array] -and $Body.Count -gt 1)) {
             $json = '[' + $json + ']'
         }
         Invoke-RestMethod -Method $Method -Uri $uri -Headers $headers -Body $json
@@ -64,11 +65,17 @@ function Show-AuthCheck {
 }
 
 function Show-WorkItems {
-    $ids = (2..999) -join ','
-    $uri = "wit/workitems?ids=$ids&api-version=$ApiVersion"
-    $resp = Invoke-AdoRest -Method Get -Path $uri
+    $wiql = @{ query = 'SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project ORDER BY [System.Id]' }
+    $found = Invoke-AdoRest -Method Post -Path "wit/wiql?api-version=$ApiVersion" `
+        -Body $wiql -ContentType 'application/json'
+    $allIds = @($found.workItems | ForEach-Object { $_.id })
+    $items = @()
+    for ($i = 0; $i -lt $allIds.Count; $i += 200) {
+        $chunk = $allIds[$i..([Math]::Min($i + 199, $allIds.Count - 1))] -join ','
+        $items += (Invoke-AdoRest -Method Get -Path "wit/workitems?ids=$chunk&api-version=$ApiVersion").value
+    }
     "ID`tType`tState`tAssignedTo`tTitle"
-    $resp.value | Sort-Object id | ForEach-Object { Format-WorkItem -Item $_ }
+    $items | Sort-Object id | ForEach-Object { Format-WorkItem -Item $_ }
 }
 
 function Show-WorkItem {

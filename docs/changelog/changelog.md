@@ -2,6 +2,14 @@
 
 Newest date first.
 
+## 2026-12-17
+
+### Fixed
+
+- `scripts/azdo-tasks.ps1 list` works again. It asked for ids 2 to 999 in one
+  call and got a 404; it now asks the board which cards exist and fetches them
+  in batches of 200.
+
 ## 2026-12-16
 
 ### Added
