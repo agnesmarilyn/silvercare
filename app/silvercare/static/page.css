@@ -145,3 +145,12 @@ a.brand {
 .today-event p {
   overflow-wrap: anywhere;
 }
+
+/* Drag to reorder on the admin activities page. */
+#sortable .today-event {
+  cursor: grab;
+}
+
+#sortable .today-event.dragging {
+  opacity: 0.45;
+}

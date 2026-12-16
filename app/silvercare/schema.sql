@@ -25,9 +25,15 @@ CREATE TABLE dbo.activities (
     starts_at  DATETIME2     NOT NULL,
     capacity   INT           NOT NULL
         CONSTRAINT ck_activities_capacity CHECK (capacity > 0),
+    sort_order INT           NOT NULL DEFAULT 0,
     is_demo    BIT           NOT NULL DEFAULT 0,
     created_at DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
 );
+GO
+
+-- Add the sort_order column to databases created before the reorder feature.
+IF COL_LENGTH('dbo.activities', 'sort_order') IS NULL
+ALTER TABLE dbo.activities ADD sort_order INT NOT NULL DEFAULT 0;
 GO
 
 -- The unique key stops a senior booking the same activity twice.

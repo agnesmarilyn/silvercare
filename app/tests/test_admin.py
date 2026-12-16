@@ -32,6 +32,7 @@ class FakeAdminStore:
             }
         ]
         self.next_id = 2
+        self.reordered = None
 
     def activities(self):
         return [dict(a) for a in self.activity_rows]
@@ -67,6 +68,9 @@ class FakeAdminStore:
                 self.activity_rows.remove(activity)
                 return "deleted"
         return "missing"
+
+    def reorder(self, activity_ids):
+        self.reordered = list(activity_ids)
 
 
 @pytest.fixture
@@ -180,6 +184,17 @@ def test_an_administrator_edits_an_activity(browser, admin_store):
     assert admin_store.activity_rows[0]["title"] == "Craft hour plus"
 
 
+def test_an_administrator_can_reorder_activities(browser, admin_store, store):
+    browser.login("boss")
+    response = browser.post(
+        "/admin/activities/reorder",
+        {"csrf_token": token(browser), "order": "2,1"},
+    )
+    assert response.status_code == 302
+    assert admin_store.reordered == [2, 1]
+    assert any(action == "activities.reorder" for _a, action, _r in store.events)
+
+
 # --- deleting ---------------------------------------------------------------
 
 
@@ -287,3 +302,21 @@ def test_sql_store_bookings_reads_with_a_join():
     assert "JOIN activities" in sql
     for word in ("INSERT", "UPDATE", "DELETE"):
         assert word not in sql.upper()
+
+
+def test_sql_store_reorder_writes_each_position():
+    cursor = FakeCursor()
+    store, connection = sql_store(cursor)
+    store.reorder([3, 1])
+    assert cursor.calls[0][1] == (0, 3)
+    assert cursor.calls[1][1] == (1, 1)
+    assert "UPDATE activities SET sort_order" in cursor.calls[0][0]
+    assert connection.commits == 1
+
+
+def test_sql_store_activities_orders_by_the_dragged_order_first():
+    cursor = FakeCursor(fetchall=[])
+    store, _connection = sql_store(cursor)
+    assert store.activities() == []
+    sql = cursor.calls[0][0]
+    assert "ORDER BY a.sort_order" in sql

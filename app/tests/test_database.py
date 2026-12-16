@@ -142,10 +142,11 @@ def test_connect_does_not_retry_other_errors():
 
 def test_schema_has_the_six_tables_and_runs_again_safely():
     statements = db.schema_statements()
-    assert len(statements) == 6
+    assert len(statements) == 7
     for table in ("users", "activities", "bookings", "care_requests", "reminders", "audit_events"):
         assert any(f"dbo.{table} (" in s and "IF OBJECT_ID" in s for s in statements), table
     assert "uq_bookings_activity_senior" in "\n".join(statements)
+    assert any("sort_order" in s for s in statements)
 
 
 # --- the demo data ----------------------------------------------------------

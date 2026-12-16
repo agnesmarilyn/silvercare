@@ -22,6 +22,15 @@ Newest date first.
 
 ### Added
 
+- Drag-to-reorder activities. On `/admin/activities` an Administrator drags the
+  activity cards into the order seniors should see them, and the senior
+  `/activities` page shows that order. The order is saved to the new
+  `activities.sort_order` column and the change is written to the audit trail
+  (`activities.reorder`).
+  - Constraints: the live database needs the new column, so the administrator
+    runs `db.apply_schema` once, and re-runs `db.apply_grants` for the added
+    `sort_order` permission, before this deploys.
+
 - Administrator screens for activities and bookings. At `/admin/activities` an
   Administrator lists every activity with its booked count, creates one, edits
   its title, place, time and capacity, and deletes one that has no active
