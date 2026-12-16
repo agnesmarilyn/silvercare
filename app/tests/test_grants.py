@@ -92,6 +92,7 @@ def test_users_can_only_have_the_lockout_columns_updated(sql):
 
 CODE_SQL = (PACKAGE / "accounts.py").read_text(encoding="utf-8")
 ACTIVITY_SQL = (PACKAGE / "activities.py").read_text(encoding="utf-8")
+BOOKING_SQL = (PACKAGE / "bookings.py").read_text(encoding="utf-8")
 
 
 def test_the_code_touches_only_the_tables_that_are_granted():
@@ -176,3 +177,22 @@ def test_apply_grants_runs_every_statement_then_commits():
     db.apply_grants(connection)
     assert connection.cursor_.executed == db.grants_statements()
     assert connection.commits == 1
+
+
+def test_bookings_can_be_added_and_only_the_status_changed_but_never_deleted(sql):
+    assert re.search(r"GRANT\s+INSERT\s+ON\s+dbo\.bookings\s+TO\s+" + ROLE, sql, re.IGNORECASE)
+    updates = re.findall(r"GRANT\s+UPDATE\s+ON\s+dbo\.bookings\s*\(([^)]*)\)", sql, re.IGNORECASE)
+    assert [{c.strip() for c in u.split(",")} for u in updates] == [{"status"}]
+    assert re.search(r"DENY\s+DELETE\s+ON\s+dbo\.bookings\s+TO\s+" + ROLE, sql, re.IGNORECASE)
+
+
+def test_the_booking_code_stays_inside_what_is_granted():
+    assert not re.search(r"DELETE\s+FROM", BOOKING_SQL, re.IGNORECASE)
+    tables = set(re.findall(r"(?:FROM|JOIN|INTO|UPDATE)\s+(\w+)", BOOKING_SQL))
+    tables -= {"the", "a", "one"}  # words in comments and docstrings
+    assert tables == {"activities", "bookings"}, tables
+    for statement in re.findall(r'UPDATE bookings SET ([^"]*)', BOOKING_SQL):
+        assignments = statement.split("WHERE")[0]
+        assert set(re.findall(r"(\w+)\s*=", assignments)) == {"status"}
+    # Reading activities with a lock hint needs only SELECT; the code never changes an activity.
+    assert not re.search(r"UPDATE\s+activities|INSERT\s+INTO\s+activities", BOOKING_SQL, re.IGNORECASE)

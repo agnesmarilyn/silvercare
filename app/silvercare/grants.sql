@@ -36,3 +36,12 @@ GRANT SELECT ON dbo.activities TO silvercare_app;
 GO
 GRANT SELECT ON dbo.bookings TO silvercare_app;
 GO
+
+-- Bookings: book (INSERT) and cancel (UPDATE the status column only). No DELETE: a
+-- cancelled booking stays as a row, so the history is kept. A DENY beats any role.
+GRANT INSERT ON dbo.bookings TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.bookings (status) TO silvercare_app;
+GO
+DENY DELETE ON dbo.bookings TO silvercare_app;
+GO

@@ -33,6 +33,11 @@ class FakeActivities:
         return [dict(row) for row in self.rows if row["starts_at"] >= now]
 
 
+class NoBookings:
+    def mine(self, senior_id, now):
+        return []
+
+
 @pytest.fixture
 def activities():
     return FakeActivities([CRAFT, FULL])
@@ -51,6 +56,7 @@ def browser(store, activities):
     app = create_app(
         store=store,
         activity_store=activities,
+        booking_store=NoBookings(),
         clock=Clock(),
         environ={"SILVERCARE_SECRET_KEY": KEY},
     )

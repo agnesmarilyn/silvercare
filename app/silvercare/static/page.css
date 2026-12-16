@@ -63,3 +63,22 @@ a.brand {
 .today-event .tag {
   font-size: 1rem;
 }
+
+/* A short note after booking or cancelling. */
+.page-message {
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  background: var(--pale);
+  font-weight: 800;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

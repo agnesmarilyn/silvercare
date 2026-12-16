@@ -1,0 +1,25 @@
+{% extends "site_page.html" %}
+{% block title %}My bookings{% endblock %}
+{% block body %}
+<section class="today">
+  <h1>My bookings</h1>
+  {% if bookings %}
+  <div class="today-list">
+    {% for booking in bookings %}
+    <article class="today-event">
+      <div>
+        <h2>{{ booking.title }}</h2>
+        <p>{{ booking.when }}<br>{{ booking.place }}</p>
+      </div>
+      <form method="post" action="/bookings/{{ booking.id }}/cancel">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="page-button" type="submit">Cancel<span class="visually-hidden"> {{ booking.title }}</span></button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>You have no bookings yet. <a href="/activities">Find an activity</a> to join.</p>
+  {% endif %}
+</section>
+{% endblock %}

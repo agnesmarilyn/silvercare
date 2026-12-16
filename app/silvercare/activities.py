@@ -10,6 +10,7 @@ from datetime import UTC, timedelta, timezone
 
 from flask import Blueprint, current_app, render_template
 
+from silvercare import auth
 from silvercare.auth import current_user, login_required
 
 SINGAPORE = timezone(timedelta(hours=8))
@@ -61,8 +62,15 @@ def places_left_text(capacity: int, booked: int) -> str:
 def list_activities():
     now = current_app.config["CLOCK"]()
     rows = current_app.config["ACTIVITY_STORE"].upcoming(now)
+    user = current_user()
+    is_senior = user["role"] == "Senior"
+    mine = set()
+    if is_senior:
+        mine = {b["activity_id"] for b in current_app.config["BOOKING_STORE"].mine(user["id"], now)}
     activities = [
         {
+            "id": row["id"],
+            "booked_by_me": row["id"] in mine,
             "title": row["title"],
             "place": row["place"],
             "when": when(row["starts_at"]),
@@ -71,7 +79,13 @@ def list_activities():
         }
         for row in rows
     ]
-    return render_template("activities/list.html", activities=activities, user=current_user())
+    return render_template(
+        "activities/list.html",
+        activities=activities,
+        user=user,
+        can_book=is_senior,
+        csrf_token=auth.csrf_token(),
+    )
 
 
 @bp.after_request

@@ -226,6 +226,9 @@ change, add the table to `TABLES_IN_USE` in `app/tests/test_grants.py`, and run
 
 Each feature adds `GRANT` lines to `grants.sql` and runs them live before it
 deploys. The activities page needs `SELECT` on `activities` and `bookings`.
+Bookings add `INSERT` on `bookings` and `UPDATE` of its `status` column only
+(cancelling keeps the row); `DELETE` is denied. Run the new lines the same way
+before the bookings change deploys.
 
 1. Open the temporary firewall rule (section 3, step 1).
 2. From the `app` folder, in a throwaway virtual environment, run

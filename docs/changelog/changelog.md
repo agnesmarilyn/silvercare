@@ -6,6 +6,27 @@ Newest date first.
 
 ### Added
 
+- Bookings. A Senior can book an activity from the activities page, see their
+  upcoming bookings at `/bookings` (menu: My bookings) and cancel one.
+  - Behavior: only Seniors can book (an Administrator sees the list of
+    activities without Book buttons and gets "not found" on the booking pages).
+    You cannot book twice, book a full activity, or book one that has started.
+    Cancelling frees the place; booking again after cancelling reuses the same
+    row. Booking and cancelling are written to the audit trail
+    (`booking.create`, `booking.cancel`).
+  - No overbooking: booking runs in one transaction that first locks the
+    activity's row, then counts the places, then writes, so two people taking
+    the last place at the same moment cannot both get it. The table's unique
+    key also stops a double booking.
+  - Security: booking pages need the sign-in and the form token (the check is
+    now shared as `auth.require_csrf`). A senior can only cancel their own
+    booking; who is booking always comes from the session.
+  - Constraints: grants `INSERT` on `bookings` and `UPDATE (status)` only, and
+    denies `DELETE`. Apply `grants.sql` with `db.apply_grants` before this
+    deploys (`docs/stage2-database-setup.md`, section 7), or booking shows a
+    database error. The tests use stand-ins, so the locking itself is proven
+    only by trying two simultaneous bookings on the live site.
+
 - An activities page (`/activities`) for signed-in people: upcoming activities
   with place, Singapore time and how many places are left. It is the worked
   example for the other stage 3 features (store class with parameterised SQL,
