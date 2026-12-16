@@ -16,7 +16,7 @@ PACKAGE = Path(__file__).parents[1] / "silvercare"
 ROLE = "silvercare_app"
 # Tables the website's code touches today. A new feature adds its own table here
 # and in grants.sql in the same change.
-TABLES_IN_USE = {"users", "audit_events"}
+TABLES_IN_USE = {"users", "audit_events", "activities", "bookings"}
 
 
 @pytest.fixture(scope="module")
@@ -91,12 +91,22 @@ def test_users_can_only_have_the_lockout_columns_updated(sql):
 # --- the grants match what the code actually does --------------------------------------------
 
 CODE_SQL = (PACKAGE / "accounts.py").read_text(encoding="utf-8")
+ACTIVITY_SQL = (PACKAGE / "activities.py").read_text(encoding="utf-8")
 
 
 def test_the_code_touches_only_the_tables_that_are_granted():
     tables = set(re.findall(r"(?:FROM|INTO|UPDATE)\s+(\w+)", CODE_SQL))
     tables -= {"the", "a", "one"}  # words in comments and docstrings
     assert tables <= TABLES_IN_USE, tables
+
+
+def test_the_activities_code_reads_only_tables_that_are_granted_for_reading(sql):
+    tables = set(re.findall(r"(?:FROM|JOIN)\s+(\w+)", ACTIVITY_SQL))
+    tables -= {"the", "a", "one"}
+    assert tables == {"activities", "bookings"}, tables
+    for table in tables:
+        assert re.search(rf"GRANT\s+SELECT\s+ON\s+dbo\.{table}\s+TO\s+{ROLE}", sql, re.IGNORECASE)
+    assert not re.search(r"\b(INSERT INTO|UPDATE \w+ SET|DELETE FROM)\b", ACTIVITY_SQL)
 
 
 def test_every_update_in_the_code_stays_inside_the_granted_columns(sql):
