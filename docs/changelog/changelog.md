@@ -31,14 +31,25 @@ Newest date first.
     and `DELETE` on `activities`. Apply `grants.sql` with `db.apply_grants`
     before this deploys, or the pages show a database error.
 
-- Administrator care-request screens. At `/admin/requests` a signed-in
-  Administrator sees every request, oldest first, with the senior's name and
-  message, and can move its status to In progress, Completed or Declined (or
-  back to Submitted). Status changes are written to the audit trail
-  (`care_request.status`); the message text is never put in the audit trail.
-  - Constraints: uses the same `care_requests` grants as the senior side
-    (`SELECT`, and `UPDATE` of `status` and `updated_at` only). The senior sees
-    the new status on their own page once this deploys.
+- Admin care requests. An Administrator sees every care request at
+  `/admin/care` (menu: Care requests) with the senior's name, the type, the
+  message, the status and the Singapore time sent, open ones first and the
+  finished ones below. Buttons move a request along: Start (Submitted to In
+  progress), Complete (In progress to Completed), and Decline (from Submitted or
+  In progress).
+  - Behavior: staff cannot set Cancelled (that is the senior's choice) and
+    cannot change a request that is Completed, Declined or Cancelled. The old
+    status is part of the same SQL statement as the change, so a stale click or
+    two staff clicking at once cannot reopen or overwrite a finished request; the
+    page then says nothing was done. A senior's page shows the new status.
+    Each change is written to the audit trail (`care_request.start`,
+    `care_request.complete`, `care_request.decline`). The page shows the newest
+    200 requests.
+  - Security: Administrator only (a senior or visitor gets "not found" or the
+    sign-in page), the form token is required, and names and messages are escaped.
+  - Constraints: no new database permission. It uses the existing `SELECT` on
+    `care_requests` and `users` and `UPDATE` of `status` and `updated_at`, so
+    nothing has to be applied live before this deploys. A test checks that.
 
 - Reminders. A Senior can see their own reminders at `/reminders` (menu:
   Reminders), soonest first, with the Singapore time, and mark one as seen. A
