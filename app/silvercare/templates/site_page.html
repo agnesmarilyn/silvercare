@@ -23,8 +23,8 @@
     </nav>
   </header>
   <main class="page">
-    {% for message in get_flashed_messages() %}
-    <p class="page-message" role="status">{{ message }}</p>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="page-message{% if category == 'error' %} page-message--error{% endif %}" {% if category == 'error' %}role="alert"{% else %}role="status"{% endif %}>{{ message }}</p>
     {% endfor %}
     {% block body %}{% endblock %}
   </main>

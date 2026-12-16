@@ -4,6 +4,22 @@ Newest date first.
 
 ## 2026-12-16
 
+### Changed
+
+- Booking pages now show a message that something could not be done (the
+  activity is full, already booked, closed, or the cancel failed) in a distinct
+  warning style, announced to screen readers, so it cannot be mistaken for a
+  success.
+
+### Removed
+
+- Removed superseded and unneeded working files at the group member's request:
+  the four completed stage plans (`docs/superpowers/plans/`), the AI-skills
+  install guide (`docs/AI-skills/install.md`), the not-yet-approved scaling
+  demo design (`docs/planned/`), and the VSCode workspace settings
+  (`.vscode/settings.json`). The approved design spec
+  (`docs/superpowers/specs/2026-12-11-silvercare-poc-design.md`) is kept.
+
 ### Added
 
 - Care requests. A Senior can ask the care centre for help at `/care` (menu: Ask
