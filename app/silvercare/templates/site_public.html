@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}{% endblock %} · SilverCare SG</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='art/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='page.css') }}">
+  <script type="application/json" id="translations">{{ translations|tojson }}</script>
+  <script src="{{ url_for('static', filename='page.js') }}" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="/">
+      <img class="art-logo" alt="" src="{{ url_for('static', filename='art/logo.svg') }}">
+      <span>SilverCare</span>
+    </a>
+    <a class="help" href="{% block help_link %}/help{% endblock %}" data-i="needHelp">{{ translations.en.needHelp }}</a>
+  </header>
+  <main>
+    {% block body %}{% endblock %}
+    <div class="links">
+      <button class="language" id="openLang" data-i="language" type="button">{{ translations.en.language }}</button>
+      {% block more_links %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% include "_display_panel.html" %}
+</body>
+</html>

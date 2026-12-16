@@ -6,6 +6,31 @@ Newest date first.
 
 ### Added
 
+- The main address now shows the login page, and a signed-in senior sees their
+  own home page there (cards 15 and 46). The login page has a banner picture, a
+  "Log in with Singpass (mockup)" button, and the username and password fields.
+  `/singpass` is a clearly marked MOCKUP page that signs nobody in, and `/help`
+  is a short help page for visitors who are signed out.
+  - The signed-in home page keeps the sample home page's look (banner, cards,
+    tiles). Its cards show the senior's own next two bookings and next unseen
+    reminder. The tiles go to My bookings, Activities, Reminders and Ask for help;
+    "My caregivers" is marked "Coming soon". Administrators are sent to `/admin`.
+  - The language, text-size and display panel is on every page, including the
+    login page, and closes when tapping outside it (card 14, from AndrewL's
+    `feat/signed-in-display-controls`, now shared as `_display_panel.html`).
+  - Sign-in and registration now end on the home page instead of `/account`.
+  - New words are translated into all four languages in `translations.json`.
+  - Without a session key the front page says sign-in is unavailable (503), like
+    `/login`; `/health` and `/help` still work.
+
+### Removed
+
+- The sample home page (its demo screens for plans, medication, caregivers and
+  help, and `static/site.js`) and the tests that checked it. Its look lives on
+  in the signed-in home page.
+
+### Added
+
 - Automatic Azure DevOps task-card management for this project.
   - Purpose: every engineering task now has one card on the shared board, so
     work, progress, blockers and verification are visible to all three group
