@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mockup: signed-in home page</title>
+  <link rel="stylesheet" href="../../../app/silvercare/static/site.css">
+  <style>
+    /* Mockup only: tiles are links here, and the notes box is for reviewers. */
+    .tile-soon { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; opacity: .75; cursor: default; }
+    .tile-soon small { padding: 3px 12px; border-radius: 999px; background: #fff; border: 1px solid #c9c9c9; font-size: .95rem; }
+    a.tile { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+    a.help, a.language { text-decoration: none; display: inline-flex; align-items: center; }
+    .links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .notes { margin: 40px auto 0; max-width: 850px; padding: 18px 22px; border: 2px dashed #b64c2c; border-radius: 16px; background: #fff8f3; font-size: .8rem; line-height: 1.5; color: #333; }
+    .notes h2 { margin: 0 0 8px; font-size: 1rem; }
+    .notes code { background: #f1e6dd; padding: 1px 5px; border-radius: 4px; }
+    .banner { background: #b64c2c; color: white; text-align: center; padding: 8px; font: 700 .9rem Arial; }
+  </style>
+</head>
+<body>
+<div class="banner">MOCKUP: signed-in home page (nothing here is live; sample data for Kumar Pillay)</div>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="#" style="color:inherit;text-decoration:none">
+      <img class="art-logo" alt="" src="../../../app/silvercare/static/art/logo.svg">
+      <span>SilverCare</span>
+    </a>
+    <a class="help" href="#care">Need help?</a>
+  </header>
+
+  <main>
+    <section class="home">
+      <section class="today">
+        <img class="art-garden" alt="" src="../../../app/silvercare/static/art/silvercare-banner.jpeg">
+        <h1>Hello, Kumar Pillay</h1>
+        <div class="today-list">
+          <article class="today-event">
+            <div>
+              <span class="tag">TODAY · BOOKED</span>
+              <div class="activity-title">
+                <h2>Chair yoga</h2>
+                <img class="activity-icon" alt="" src="../../../app/silvercare/static/art/chair-yoga-seniors.svg">
+              </div>
+              <p>10:00 am · Ang Mo Kio Community Club</p>
+            </div>
+          </article>
+          <article class="today-event">
+            <div>
+              <span class="tag">COMING UP · Thu 17 Dec</span>
+              <div class="garden-title">
+                <h2>Community garden visit</h2>
+                <img class="garden-icon" alt="" src="../../../app/silvercare/static/art/sunflower.png">
+              </div>
+              <p>2:00 pm · Bishan Community Garden</p>
+            </div>
+          </article>
+          <article class="today-event today-medication" role="button" tabindex="0">
+            <div class="today-medication-copy">
+              <span class="tag">UPCOMING MEDICATION</span>
+              <h2>Medication reminder</h2>
+              <p class="today-medication-schedule"><span class="time-icon" aria-hidden="true">☀</span> <span>Today · 2:00 pm · Afternoon</span></p>
+            </div>
+            <span class="art-pill-wrap" aria-hidden="true"><img class="art-pill" alt="" src="../../../app/silvercare/static/art/pill.svg"></span>
+            <span class="home-medication-chevron" aria-hidden="true">›</span>
+          </article>
+        </div>
+      </section>
+
+      <div class="tiles">
+        <a class="tile" href="#bookings">My plans</a>
+        <a class="tile" href="#activities">Find activities</a>
+        <span class="tile tile-soon" aria-disabled="true">My caregivers<small>Coming soon</small></span>
+        <a class="tile" href="#reminders">Medication plan</a>
+        <a class="tile" href="#care">Get help</a>
+      </div>
+
+      <div class="links">
+        <button class="language" type="button" data-open-lang>Language · English</button>
+        <a class="language" href="#account">Your account</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="notes">
+  <h2>What changes for a signed-in senior</h2>
+  <p><b>Same page as the sample home page</b> (same banner, cards, tiles, "Need help?" button), with three differences: the heading says "Hello, Kumar Pillay"; the cards show <i>this user's own</i> next bookings and medication reminder instead of fixed examples; and the tiles go to the real signed-in pages.</p>
+  <p><b>Where each button goes</b>:
+    Need help? and Get help → <code>/care</code> (Ask for help) ·
+    My plans → <code>/bookings</code> (My bookings) ·
+    Find activities → <code>/activities</code> ·
+    Medication plan and the medication card → <code>/reminders</code> ·
+    Language → same language and text-size panel as the sample page ·
+    Your account → <code>/account</code> (with Sign out).</p>
+  <p><b>Cards</b>: the first two come from the user's bookings (today, then the next one); if none, a friendly "No plans yet. Find activities" card. The medication card comes from the user's reminders.</p>
+  <p><b>Replaces</b> the row of six buttons (Home, Activities, My bookings, Ask for help, Reminders, Your account) on the signed-in home only; inner pages keep their navigation.</p>
+  <p><b>Open questions</b>: (1) "My caregivers" has no signed-in page yet, so the tile stays but is labelled "Coming soon" and is not clickable (decided). (2) Administrators keep their current page with Admin and Care requests links; the new home is for seniors only. (3) Agnes is working on the redesign, so the real change touches <code>home.html</code> and <code>site.css</code> only after checking with her.</p>
+</div>
+<script src="panel.js"></script>
+</body>
+</html>

@@ -23,13 +23,13 @@ Newest date first.
   - Without a session key the front page says sign-in is unavailable (503), like
     `/login`; `/health` and `/help` still work.
 
-### Removed
-
-- The sample home page (its demo screens for plans, medication, caregivers and
-  help, and `static/site.js`) and the tests that checked it. Its look lives on
-  in the signed-in home page.
-
-### Added
+- Mockups for the signed-in home page, the main-site login page with a Singpass
+  stand-in, and a clickable prototype of the whole site, in
+  `docs/mockups/signed-in-home/` and `docs/mockups/prototype/`. They are marked
+  MOCKUP, use sample data and change nothing in the application. They show the
+  sample home page layout for signed-in seniors, "My caregivers" marked
+  "Coming soon", and the language, text size and display panel on every page
+  (closes when tapping outside it). For board cards 15 and 46; not yet approved.
 
 - Automatic Azure DevOps task-card management for this project.
   - Purpose: every engineering task now has one card on the shared board, so
@@ -51,7 +51,6 @@ Newest date first.
     serialize main pipeline runs (#44, PR 57). Each cites the successful pull
     request and main pipeline builds as deployment evidence.
 
-### Added
 
 - Language, text-size, high-contrast and dark-mode controls on every signed-in
   page. The home page already had this panel; the signed-in pages now share it
@@ -232,6 +231,10 @@ Newest date first.
   demo design (`docs/planned/`), and the VSCode workspace settings
   (`.vscode/settings.json`). The approved design spec
   (`docs/superpowers/specs/2026-12-11-silvercare-poc-design.md`) is kept.
+
+- The sample home page (its demo screens for plans, medication, caregivers and
+  help, and `static/site.js`) and the tests that checked it. Its look lives on
+  in the signed-in home page.
 
 ## 2026-12-15
 
