@@ -25,12 +25,14 @@ const STORAGE = {
   language: "silvercare-language",
   textSize: "silvercare-text-size",
   contrast: "silvercare-high-contrast",
+  darkMode: "silvercare-dark-mode",
 };
 
 const languagePanel = document.getElementById("panel");
 const notice = document.getElementById("status");
 const message = document.getElementById("message");
 const contrastButton = document.getElementById("contrast");
+const darkModeButton = document.getElementById("darkMode");
 const phrases = document.querySelectorAll(".phrase");
 
 let language = "en";
@@ -158,6 +160,12 @@ function toggleContrast() {
   savePreference(STORAGE.contrast, String(isOn));
 }
 
+function toggleDarkMode() {
+  const isOn = document.body.classList.toggle("dark");
+  darkModeButton.setAttribute("aria-pressed", String(isOn));
+  savePreference(STORAGE.darkMode, String(isOn));
+}
+
 onClick("[data-open]", (button) => showScreen(button.dataset.open));
 homeMedicationCard.addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
@@ -175,6 +183,7 @@ onClick("#send", sendRequest);
 onClick("#larger", () => changeTextSize(2));
 onClick("#smaller", () => changeTextSize(-2));
 onClick("#contrast", toggleContrast);
+onClick("#darkMode", toggleDarkMode);
 onClick("#openLang", () => languagePanel.showModal());
 onClick("#closeLang", () => languagePanel.close());
 languagePanel.addEventListener("click", (event) => {
@@ -202,4 +211,9 @@ if (
 if (loadPreference(STORAGE.contrast) === "true") {
   document.body.classList.add("hc");
   contrastButton.setAttribute("aria-pressed", "true");
+}
+
+if (loadPreference(STORAGE.darkMode) === "true") {
+  document.body.classList.add("dark");
+  darkModeButton.setAttribute("aria-pressed", "true");
 }

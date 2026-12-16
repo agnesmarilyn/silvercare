@@ -30,6 +30,15 @@ def test_home_page(client, page):
     assert "SilverCare" in page
 
 
+@pytest.mark.parametrize("path", ["/", "/nope", "/login"])
+def test_pages_use_silvercare_favicon(client, path):
+    page = client.get(path).get_data(as_text=True)
+    assert (
+        '<link rel="icon" type="image/svg+xml" '
+        'href="/static/art/logo.svg">'
+    ) in page
+
+
 def test_caregivers_tile_keeps_existing_route(page, translations):
     tile = re.search(r'<button class="tile" data-open="people"[^>]*>.*?</button>', page)
     assert tile is not None
@@ -217,6 +226,18 @@ def test_languages_have_the_same_words(translations):
         == translations["ms"].keys()
         == translations["ta"].keys()
     )
+
+
+def test_display_settings_have_independent_high_contrast_and_dark_mode(page, translations):
+    contrast = re.search(r'<button[^>]*id="contrast"[^>]*>', page)
+    dark_mode = re.search(r'<button[^>]*id="darkMode"[^>]*>', page)
+    assert contrast is not None
+    assert dark_mode is not None
+    assert 'aria-pressed="false"' in contrast.group(0)
+    assert 'data-i="highContrast"' in contrast.group(0)
+    assert 'aria-pressed="false"' in dark_mode.group(0)
+    assert 'data-i="darkMode"' in dark_mode.group(0)
+    assert all(words["darkMode"] for words in translations.values())
 
 
 def test_upcoming_date_includes_day_month_and_year(page, translations):

@@ -14,6 +14,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>SilverCare SG</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='art/logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
   <script type="application/json" id="translations">{{ translations|tojson }}</script>
   <script src="{{ url_for('static', filename='site.js') }}" defer></script>
@@ -258,14 +259,22 @@
         <button id="larger" aria-label="Make text larger">A+</button>
       </div>
     </div>
-    <div class="settings">
+    <div class="settings settings-display">
       {{ label("span", "display") }}
-      <button
-        class="contrast"
-        id="contrast"
-        aria-pressed="false"
-        data-i="highContrast"
-      >{{ text.highContrast }}</button>
+      <div class="display-options">
+        <button
+          class="contrast"
+          id="contrast"
+          aria-pressed="false"
+          data-i="highContrast"
+        >{{ text.highContrast }}</button>
+        <button
+          class="dark-mode"
+          id="darkMode"
+          aria-pressed="false"
+          data-i="darkMode"
+        >{{ text.darkMode }}</button>
+      </div>
     </div>
   </div>
 </dialog>
