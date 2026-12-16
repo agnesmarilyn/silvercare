@@ -46,11 +46,6 @@ function Invoke-AdoRest {
     }
 }
 
-function Get-IdentityRef {
-    param([string]$UniqueName = $DefaultAssignee)
-    @{ uniqueName = $UniqueName }
-}
-
 function Format-WorkItem {
     param($Item)
     $f = $Item.fields
@@ -108,7 +103,7 @@ function New-WorkItem {
         @{ op = 'add'; path = '/fields/System.Title'; value = $Title }
         @{ op = 'add'; path = '/fields/System.Description'; value = $Description }
         @{ op = 'add'; path = '/fields/Microsoft.VSTS.Common.AcceptanceCriteria'; value = $AcceptanceCriteria }
-        @{ op = 'add'; path = '/fields/System.AssignedTo'; value = (Get-IdentityRef -UniqueName $AssignedTo) }
+        @{ op = 'add'; path = '/fields/System.AssignedTo'; value = $AssignedTo }
     )
     if ($State -ne 'To Do') {
         $patch += @{ op = 'add'; path = '/fields/System.State'; value = $State }
@@ -117,7 +112,7 @@ function New-WorkItem {
     $created = Invoke-AdoRest -Method Post -Path $path -Body $patch
     if ($AssignedTo) {
         $assignPatch = @(
-            @{ op = 'add'; path = '/fields/System.AssignedTo'; value = (Get-IdentityRef -UniqueName $AssignedTo) }
+            @{ op = 'add'; path = '/fields/System.AssignedTo'; value = $AssignedTo }
         )
         Invoke-AdoRest -Method Patch -Path ("wit/workitems/$($created.id)?api-version=$ApiVersion") -Body $assignPatch | Out-Null
     }
@@ -206,11 +201,13 @@ switch ($Command) {
             }
             else { $parsed['Title'] = $ArgList[$i] }
         }
+        $targetState = if ($parsed['State']) { $parsed['State'] } else { 'To Do' }
+        $targetUser = if ($parsed['AssignedTo']) { $parsed['AssignedTo'] } else { $DefaultAssignee }
         New-WorkItem -Title $parsed['Title'] `
             -Description $parsed['Description'] `
             -AcceptanceCriteria $parsed['AcceptanceCriteria'] `
-            -AssignedTo $parsed['AssignedTo'] `
-            -State $parsed['State']
+            -AssignedTo $targetUser `
+            -State $targetState
     }
     'set-state' { Set-WorkItemState -Id ([int]$ArgList[0]) -State $ArgList[1] }
     'update' {
