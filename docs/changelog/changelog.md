@@ -6,6 +6,14 @@ Newest date first.
 
 ### Added
 
+- Mockups for the signed-in home page, the main-site login page with a Singpass
+  stand-in, and a clickable prototype of the whole site, in
+  `docs/mockups/signed-in-home/` and `docs/mockups/prototype/`. They are marked
+  MOCKUP, use sample data and change nothing in the application. They show the
+  sample home page layout for signed-in seniors, "My caregivers" marked
+  "Coming soon", and the language, text size and display panel on every page
+  (closes when tapping outside it). For board cards 15 and 46; not yet approved.
+
 - Automatic Azure DevOps task-card management for this project.
   - Purpose: every engineering task now has one card on the shared board, so
     work, progress, blockers and verification are visible to all three group
