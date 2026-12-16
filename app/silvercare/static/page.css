@@ -154,3 +154,9 @@ a.brand {
 #sortable .today-event.dragging {
   opacity: 0.45;
 }
+
+/* Admin: the buttons that move a request on, stacked beside the card. */
+.admin-actions {
+  display: grid;
+  gap: 8px;
+}
