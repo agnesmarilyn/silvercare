@@ -22,6 +22,15 @@ Newest date first.
 
 ### Added
 
+- Administrator care-request screens. At `/admin/requests` a signed-in
+  Administrator sees every request, oldest first, with the senior's name and
+  message, and can move its status to In progress, Completed or Declined (or
+  back to Submitted). Status changes are written to the audit trail
+  (`care_request.status`); the message text is never put in the audit trail.
+  - Constraints: uses the same `care_requests` grants as the senior side
+    (`SELECT`, and `UPDATE` of `status` and `updated_at` only). The senior sees
+    the new status on their own page once this deploys.
+
 - Care requests. A Senior can ask the care centre for help at `/care` (menu: Ask
   for help): choose Call me, Ride, Home help or Other, write a short message and
   send it. The page also lists their own requests, newest first, with the status

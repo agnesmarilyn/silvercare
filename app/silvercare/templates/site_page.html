@@ -19,6 +19,7 @@
       <a href="/activities">Activities</a>
       {% if user and user.role == "Senior" %}<a href="/bookings">My bookings</a>{% endif %}
       {% if user and user.role == "Senior" %}<a href="/care">Ask for help</a>{% endif %}
+      {% if user and user.role == "Administrator" %}<a href="/admin/requests">Requests</a>{% endif %}
       <a href="/account">Your account</a>
     </nav>
   </header>
