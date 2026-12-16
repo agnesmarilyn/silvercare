@@ -45,3 +45,15 @@ GRANT UPDATE ON dbo.bookings (status) TO silvercare_app;
 GO
 DENY DELETE ON dbo.bookings TO silvercare_app;
 GO
+
+-- Care requests: add one (INSERT cannot take a column list; the code fixes the status
+-- to 'Submitted'), read your own, and cancel (UPDATE status and updated_at only).
+-- No DELETE: a cancelled request stays as a row. A DENY beats any role.
+GRANT SELECT ON dbo.care_requests TO silvercare_app;
+GO
+GRANT INSERT ON dbo.care_requests TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.care_requests (status, updated_at) TO silvercare_app;
+GO
+DENY DELETE ON dbo.care_requests TO silvercare_app;
+GO

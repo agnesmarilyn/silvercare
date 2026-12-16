@@ -22,6 +22,28 @@ Newest date first.
 
 ### Added
 
+- Care requests. A Senior can ask the care centre for help at `/care` (menu: Ask
+  for help): choose Call me, Ride, Home help or Other, write a short message and
+  send it. The page also lists their own requests, newest first, with the status
+  and the Singapore time they were sent.
+  - Behavior: a request starts as Submitted. A senior can cancel their own
+    request only while it is still Submitted (not once staff have started on it).
+    A senior sees only their own requests; an Administrator gets "not found" on
+    these pages (staff handling comes with the admin screens). A bad form keeps
+    what was typed and says what to fix. A senior can have at most 5 open
+    requests (Submitted or In progress), so one person cannot flood the staff.
+    Sending and cancelling are written to the audit trail
+    (`care_request.create`, `care_request.cancel`); the message text is never put
+    in the audit trail.
+  - Security: sign-in and the form token are required; the owner of a request
+    always comes from the session; the message is limited to 1000 characters and
+    is escaped when shown. The limit check and the insert are one SQL statement.
+  - Constraints: grants `SELECT` and `INSERT` on `care_requests`, `UPDATE` of
+    `status` and `updated_at` only, and denies `DELETE`. Apply `grants.sql` with
+    `db.apply_grants` before this deploys (`docs/stage2-database-setup.md`,
+    section 7), or the page shows a database error. INSERT cannot take a column
+    list, so only the code keeps the status at 'Submitted' (a test checks it).
+
 - Bookings. A Senior can book an activity from the activities page, see their
   upcoming bookings at `/bookings` (menu: My bookings) and cancel one.
   - Behavior: only Seniors can book (an Administrator sees the list of
@@ -40,8 +62,11 @@ Newest date first.
   - Constraints: grants `INSERT` on `bookings` and `UPDATE (status)` only, and
     denies `DELETE`. Apply `grants.sql` with `db.apply_grants` before this
     deploys (`docs/stage2-database-setup.md`, section 7), or booking shows a
-    database error. The tests use stand-ins, so the locking itself is proven
-    only by trying two simultaneous bookings on the live site.
+    database error. The tests use stand-ins, so the locking itself could only be
+    proven on the live site.
+  - Verified live on 2026-12-16: the owner booked, cancelled and booked again,
+    and two seniors clicking Book on the last place at the same moment gave one
+    booking and one "Sorry, this activity is full."
 - A dark-mode toggle beside high contrast in the display settings. Each
   preference is saved separately in the visitor's browser and remains selected
   between visits.
