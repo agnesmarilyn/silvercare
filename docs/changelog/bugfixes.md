@@ -1,5 +1,20 @@
 # Bug fixes
 
+## 2026-12-16: sign-in showed "Internal Server Error" while the database woke
+
+- **Problem:** `POST /login` returned a bare "Internal Server Error" after the
+  database had been paused.
+- **Cause:** the log showed `WORKER TIMEOUT`. The SQL driver's connect call hung
+  past the 8-second login timeout (`TCP Provider: Error code 0x2714`), so
+  gunicorn killed the worker at 30 seconds before the friendly page could show.
+- **Fix:** `db.opener` runs each attempt in a thread with a hard deadline
+  (login timeout plus 2 seconds). A hung attempt raises `ConnectTimeout`, which
+  counts as a waking database, so `connect` retries and then shows the waking
+  page. A late connection is closed. Worst case for one request is about 23
+  seconds. The same applies to `/health/database`.
+- **Regression risk:** low. Tests cover a connection that never returns, a real
+  driver error passing through, and a normal fast connection.
+
 ## 2026-12-16: visitors had to guess when the paused database was awake
 
 - **Problem:** the waking page said "wait about a minute, then try again", so

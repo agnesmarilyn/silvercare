@@ -347,3 +347,46 @@ def test_the_default_login_timeout_is_unchanged_for_the_seed_script(monkeypatch)
     monkeypatch.setitem(sys.modules, "mssql_python", fake_driver)
     db._open("Server=x")
     assert seen["timeout"] == db.LOGIN_TIMEOUT_SECONDS == 60
+
+
+def test_a_connection_that_never_returns_becomes_a_waking_database(monkeypatch):
+    import threading
+
+    monkeypatch.setattr(db, "HARD_DEADLINE_GRACE_SECONDS", 0)
+    release = threading.Event()
+    closed = []
+
+    class Late:
+        def close(self):
+            closed.append(True)
+
+    def hangs(conn_str, login_timeout):
+        release.wait(5)
+        return Late()
+
+    open_connection = db.opener(0.05, open_connection=hangs)
+    with pytest.raises(db.DatabaseUnavailable):
+        db.connect(
+            {"SILVERCARE_SQL_SERVER": "s.database.windows.net", "SILVERCARE_SQL_DATABASE": "d"},
+            open_connection=open_connection,
+            attempts=2,
+            delay_seconds=0,
+        )
+    release.set()  # the stuck attempts finish late; their connections are closed
+    for _ in range(100):
+        if len(closed) == 2:
+            break
+        threading.Event().wait(0.02)
+    assert len(closed) == 2
+
+
+def test_the_hard_deadline_passes_a_real_driver_error_through():
+    def refuses(conn_str, login_timeout):
+        raise RuntimeError("Login failed for user")
+
+    with pytest.raises(RuntimeError, match="Login failed"):
+        db.opener(5, open_connection=refuses)("conn")
+
+
+def test_a_connection_that_answers_in_time_is_returned():
+    assert db.opener(5, open_connection=lambda c, t: "conn")("x") == "conn"
