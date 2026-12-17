@@ -38,6 +38,12 @@ Newest date first.
 
 ### Changed
 
+- The capstone write-up and demo script now describe the container setup (card
+  63): the image in the Container Registry pulled with a managed identity, the
+  pipeline building and pushing it, rollback by image tag, and the cost of about
+  USD 5 a month (it said "about USD 0"). The demo script adds showing the image
+  in the registry and the web app's Deployment Center, and its slide 8 note now
+  says the site does use Docker.
 - The infrastructure diagram and brief now show the container setup (card 62):
   the new Container Registry, the web app running an image it pulls with its
   managed identity, and the pipeline building and pushing that image. The diagram

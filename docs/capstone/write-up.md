@@ -51,16 +51,22 @@ Details worth explaining:
 
 ![SilverCare current infrastructure](../infra-diagrams/infrastructure.png)
 
-The site is a single Flask application on Azure App Service (Linux, Free F1) in
-East Asia, behind HTTPS. It stores its data in the Azure SQL Database free offer
-(serverless), signing in as its own managed identity — there is no database
-password. It reads the session-signing key from Key Vault at startup.
+The site is a single Flask application, packaged as a container image and run on
+Azure App Service (Linux, Free F1) in East Asia, behind HTTPS. The image is kept
+in our own Azure Container Registry, and App Service pulls it with its managed
+identity (the `AcrPull` role), so there is no registry password. The image holds
+only the website code: the database, the vault and the secrets stay outside it.
+The site stores its data in the Azure SQL Database free offer (serverless),
+signing in as that same managed identity — there is no database password. It
+reads the session-signing key from Key Vault at startup.
 
 Terraform creates all of that the same way every time. Azure DevOps holds the
-code and runs the pipeline: a pull request runs the checks, a merge to `main`
-shows the Terraform plan, and a group member must approve before that exact plan
-is applied and the site is published. The pipeline signs in with workload
-identity federation, so no stored secret is needed.
+code and runs the pipeline: a pull request runs the checks and builds the image
+as a test, a merge to `main` builds the image again and pushes it to the registry
+tagged with the commit, then shows the Terraform plan, and a group member must
+approve before that exact plan is applied and the site restarts on the new image.
+The pipeline signs in with workload identity federation, so no stored secret is
+needed; it pushes images through the `AcrPush` role.
 
 The full service-by-service reasoning is in the
 [infrastructure brief](../infra-diagrams/infrastructure-brief.md).
@@ -84,13 +90,18 @@ change passwords or roles, or alter audit events.
 ## Delivery and operations
 
 - **Pull requests** run the Python tests, Terraform format and validate, TFLint
-  and Checkov. `main` accepts changes only through pull requests.
-- **Merges** are planned first, shown to a group member, and applied only after
-  approval, using the exact saved plan.
-- **Rollback** is redeploying the previous version.
-- **Costs** are about USD 0 a month within the free App Service and free SQL
-  database limits. The database pauses when idle and costs nothing outside the
-  free allowance.
+  and Checkov, and build the website image and check it (the SQL driver loads,
+  it runs as an ordinary user, and the health page answers). `main` accepts
+  changes only through pull requests.
+- **Merges** build and push the image tagged with the commit, then are planned,
+  shown to a group member, and applied only after approval, using the exact saved
+  plan.
+- **Rollback** is pointing the site at an earlier image tag (they are commit
+  hashes) with one command, then reverting the pull request that broke it.
+- **Costs** are about USD 5 a month. The free App Service and free SQL database
+  limits cost nothing, and the database pauses when idle and costs nothing outside
+  the free allowance; the Container Registry (Basic plan) is the only paid
+  resource, and is planned to be deleted after the demo ends.
 
 ## How it meets the capstone requirements
 
@@ -100,9 +111,9 @@ change passwords or roles, or alter audit events.
 | Registration, login, two roles | Senior and Administrator, with lockout and CSRF |
 | SQL database, data persists | Azure SQL Database free offer |
 | Create, read, update, delete | Activities; also bookings and care requests |
-| Azure hosting and managed services | App Service, Azure SQL, Key Vault, Storage |
+| Azure hosting and managed services | App Service (running a container), Container Registry, Azure SQL, Key Vault, Storage |
 | CI/CD | Azure DevOps Pipelines with checks and approvals |
-| Scalability and growth | Larger or more App Service instances; larger database |
+| Scalability and growth | The same container image can run on larger or more App Service instances (not on the free plan); larger database |
 | Redundancy | Daily backups; one region only, stated as a limit |
 
 ## What is verified
@@ -114,13 +125,19 @@ change passwords or roles, or alter audit events.
   two seniors clicking Book on the last place at the same time produced one
   booking and one "this activity is full".
 
+- On the live site (2026-12-17): the site now runs from the container image
+  `silvercare:<commit>` pulled from the registry. The pipeline's build, push,
+  approved plan and health check passed, the database login from the container
+  worked, and the owner signed in.
+
 Not yet verified live: the full care-request flow end to end against the real
 database, and the Chinese, Malay and Tamil wording, which still needs a check by
 fluent speakers.
 
 ## Known limits
 
-- The free plan sleeps when nobody visits, so the first page load is slow.
+- The free plan sleeps when nobody visits, so the first page load is slow, and
+  after a sleep App Service starts the container again.
 - The free database pauses soon after the site goes quiet and takes about a
   minute to wake; the site shows a friendly waking page.
 - It runs one copy of the site in one region, with no redundancy.
