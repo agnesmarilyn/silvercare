@@ -71,10 +71,13 @@ CI/CD:
 
 1. Open Azure DevOps Repos and show the pull requests (for example #71 and #72)
    with their checks.
-2. Open Pipelines and show a completed run: checks, Terraform plan, approval,
-   deploy and health check.
-3. Say the pipeline signs in with workload identity federation, so no secret is
-   stored.
+2. Open Pipelines and show a completed run: checks and image build, image push,
+   Terraform plan, approval, deploy and health check.
+3. In the Azure portal open the Container Registry, then **Services >
+   Repositories > silvercare**, and show the image tagged with the commit. Open
+   the web app's **Deployment Center** and show it running that same tag.
+4. Say the pipeline signs in with workload identity federation, so no secret is
+   stored, and the site pulls its image with its managed identity.
 
 ## Slide vs live reconciliation (say this if asked)
 
@@ -83,7 +86,8 @@ CI/CD:
   database.
 - Slide 8 shows GitHub Actions, Docker and a staging slot; the build uses Azure
   DevOps Repos and Pipelines with Terraform, pull-request checks, a plan that a
-  group member approves, and no Docker image or staging slot.
+  group member approves, and the site runs as a Docker image stored in Azure
+  Container Registry. There is no staging slot: the free plan does not have one.
 - Slide 4 mentions a caregiver role and transport; the MVP has Senior and
   Administrator only, and no transport flow yet.
 - Slide 10 says "views six service tiles"; the built home has five tiles (see
@@ -95,7 +99,8 @@ CI/CD:
   after a group member approves.
 - Passwords are hashed, the session key is in Key Vault, and the website's
   database role is limited by `grants.sql`.
-- Costs are about USD 0 a month on the free tiers; the trade-offs are a slow
+- Costs are about USD 5 a month: the app and database run on free tiers, and
+  the Container Registry is the only paid resource. The trade-offs are a slow
   first page after sleep and a database that wakes in about a minute.
 
 ## Notes

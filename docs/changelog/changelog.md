@@ -6,6 +6,15 @@ Newest date first.
 
 ### Added
 
+- Board epics and reconciliation (card 71). `scripts/azdo-tasks.ps1` gains
+  `new-epic`, `set-parent` (refuses a card that is not assigned to the signed-in
+  person) and `reconcile` (read-only: completed pull requests with no card, Done
+  cards with no pull request, cards in Doing, your cards with no epic). The new
+  `docs/agent-rules/board-rules.md`, linked from `AGENTS.md`, tells every member's
+  agent to give each card an epic and to run the reconciliation on its own cards
+  only. The first report is `docs/reviews/2026-12-17-board-reconciliation.md`.
+  Seven epics (cards 64 to 70) group ZulhardyR's cards; the proposed epics for
+  AndrewL's and AgnesT's cards are in the report for each of them to apply.
 - Setup guide section 10 (card 60): the owner's one-off steps for the container
   registry (register `Microsoft.ContainerRegistry`, then the `AcrPull` and
   `AcrPush` role assignments), plus a troubleshooting note for the 409
@@ -38,6 +47,17 @@ Newest date first.
 
 ### Changed
 
+- The capstone write-up and demo script now describe the container setup (card
+  63): the image in the Container Registry pulled with a managed identity, the
+  pipeline building and pushing it, rollback by image tag, and the cost of about
+  USD 5 a month (it said "about USD 0"). The demo script adds showing the image
+  in the registry and the web app's Deployment Center, and its slide 8 note now
+  says the site does use Docker.
+- The infrastructure diagram and brief now show the container setup (card 62):
+  the new Container Registry, the web app running an image it pulls with its
+  managed identity, and the pipeline building and pushing that image. The diagram
+  is redrawn with more space between the parts and checked against live Azure on
+  2026-12-17.
 - The website now runs from a container image (card 61, step 3 of the container
   plan). On a merge to `main` the Plan stage builds the image and pushes it to
   the registry tagged with the commit (`scripts/push-image.sh`); Terraform then
