@@ -1,5 +1,29 @@
 # Bug fixes
 
+## 2026-12-17: deleting an activity with a cancelled booking gave a server error
+
+- **Problem:** an administrator deleting an activity that someone had booked and
+  then cancelled got a server error page instead of a message.
+- **Cause:** the delete only counted bookings with status `Booked`. A cancelled
+  booking stays as a row (the website may not delete it), and its foreign key
+  to the activity makes the database refuse the delete, which the code did not
+  handle. Found in a code review of `main`.
+- **Fix:** `SqlAdminStore.delete_activity` now deletes only when no booking row of
+  any status exists, in one statement, and reports `booked` otherwise. Tests in
+  `app/tests/test_admin.py` cover a cancelled-only activity, an unbooked one and a
+  missing one.
+- **Regression risk:** low. An activity with any booking history now cannot be
+  deleted; edit it instead.
+
+## 2026-12-17: one gunicorn worker let a waking database stall the whole site
+
+- **Problem:** the container ran gunicorn's default of one worker, so one request
+  waiting for a paused database (up to about 19 seconds) blocked every other
+  request, including `/health`, and could fail the container health check.
+- **Fix:** the Dockerfile now sets `--workers=2 --threads=4 --timeout=30`.
+- **Regression risk:** low. Not yet verified in a running container; the next
+  image check and deploy will show it. Memory use rises with a second worker.
+
 ## 2026-12-17: deploying the container registry failed with MissingSubscriptionRegistration
 
 - **Problem:** after the registry pull request was merged, the Deploy stage

@@ -107,19 +107,25 @@ class SqlAdminStore:
             connection.close()
 
     def delete_activity(self, activity_id):
-        """Delete an activity with no active bookings. Returns 'deleted', 'booked' or 'missing'."""
+        """Delete an activity that has no booking rows at all. Returns 'deleted', 'booked' or 'missing'.
+
+        A cancelled booking stays as a row (the website may not delete it) and its foreign
+        key blocks the delete, so any booking row, not only an active one, keeps the activity.
+        One statement checks and deletes together, so a booking made meanwhile is not lost.
+        """
         connection = self._connect()
         try:
             cursor = connection.cursor()
             cursor.execute(
-                "SELECT COUNT(*) FROM bookings WHERE activity_id = ? AND status = 'Booked'",
-                (activity_id,),
+                "DELETE FROM activities WHERE id = ? "
+                "AND NOT EXISTS (SELECT 1 FROM bookings WHERE activity_id = ?)",
+                (activity_id, activity_id),
             )
-            if cursor.fetchone()[0] > 0:
-                return "booked"
-            cursor.execute("DELETE FROM activities WHERE id = ?", (activity_id,))
-            connection.commit()
-            return "deleted" if cursor.rowcount > 0 else "missing"
+            if cursor.rowcount > 0:
+                connection.commit()
+                return "deleted"
+            cursor.execute("SELECT COUNT(*) FROM activities WHERE id = ?", (activity_id,))
+            return "booked" if cursor.fetchone()[0] > 0 else "missing"
         finally:
             connection.close()
 

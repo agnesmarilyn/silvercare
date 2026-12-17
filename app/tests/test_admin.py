@@ -285,11 +285,31 @@ def test_sql_store_update_sends_values_as_parameters():
     assert "UPDATE activities SET" in sql
 
 
-def test_sql_store_delete_guards_active_bookings():
-    cursor = FakeCursor(fetchone=[(1,)])
+def test_sql_store_delete_removes_an_activity_with_no_booking_rows():
+    cursor = FakeCursor(rowcount=1)
+    store, connection = sql_store(cursor)
+    assert store.delete_activity(7) == "deleted"
+    assert connection.commits == 1
+    assert connection.closed
+
+
+def test_sql_store_delete_is_blocked_by_any_booking_row_not_only_active_ones():
+    # A cancelled booking stays as a row and its foreign key would stop the delete
+    # with a database error (a 500 page), so the check must not filter on status.
+    cursor = FakeCursor(fetchone=[(1,)], rowcount=0)
     store, connection = sql_store(cursor)
     assert store.delete_activity(7) == "booked"
+    delete_sql = cursor.calls[0][0]
+    assert "NOT EXISTS" in delete_sql
+    assert "status" not in delete_sql
+    assert connection.commits == 0
     assert connection.closed
+
+
+def test_sql_store_delete_reports_a_missing_activity():
+    cursor = FakeCursor(fetchone=[(0,)], rowcount=0)
+    store, _connection = sql_store(cursor)
+    assert store.delete_activity(7) == "missing"
 
 
 def test_sql_store_bookings_reads_with_a_join():
