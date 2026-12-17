@@ -30,6 +30,13 @@ Newest date first.
 - `scripts/azdo-tasks.ps1 list` works again. It asked for ids 2 to 999 in one
   call and got a 404; it now asks the board which cards exist and fetches them
   in batches of 200.
+- The language choice now translates the signed-in pages, not just the home
+  page (card 49). The navigation, headings, buttons and dates on Find
+  activities, My bookings, Ask for help, Reminders and Your account follow the
+  chosen language in all four languages. Dates are formatted in the visitor's
+  browser in Singapore time from the stored UTC instant. Activity titles and
+  places stay as the organiser typed them, and care-request types, statuses and
+  typed messages are unchanged. See `docs/changelog/bugfixes.md`.
 
 ## 2026-12-16
 

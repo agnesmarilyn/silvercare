@@ -129,6 +129,7 @@ def test_a_senior_can_send_a_request_and_sees_it(browser, care):
     assert "Your request has been sent" in html
     assert "A lift to the clinic please." in html and "Submitted" in html
     assert "Wed 16 Dec, 11:00 am" in html  # 03:00 UTC is 11:00 in Singapore
+    assert 'data-datetime="2026-12-16T03:00:00+00:00"' in html
     assert care.rows[0]["senior_id"] == 1 and care.rows[0]["status"] == "Submitted"
 
 

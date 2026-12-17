@@ -13,13 +13,13 @@
           {% if item.today %}
           <span class="tag" data-i="todayBooking">{{ translations.en.todayBooking }}</span>
           {% else %}
-          <span class="tag"><span data-i="comingUpLabel">{{ translations.en.comingUpLabel }}</span> · {{ item.date }}</span>
+          <span class="tag"><span data-i="comingUpLabel">{{ translations.en.comingUpLabel }}</span> · <time data-date="{{ item.starts_at_iso }}">{{ item.date }}</time></span>
           {% endif %}
           <div class="activity-title">
             <h2>{{ item.title }}</h2>
             {% if item.icon %}<img class="activity-icon" alt="" src="{{ url_for('static', filename='art/' + item.icon) }}">{% endif %}
           </div>
-          <p>{{ item.time }} · {{ item.place }}</p>
+          <p><time data-time="{{ item.starts_at_iso }}">{{ item.time }}</time> · {{ item.place }}</p>
         </div>
       </article>
       {% else %}
@@ -35,7 +35,7 @@
         <div class="today-medication-copy">
           <span class="tag" data-i="reminderLabel">{{ translations.en.reminderLabel }}</span>
           <h2>{{ reminder.title }}</h2>
-          <p class="today-medication-schedule">{{ reminder.when }}</p>
+          <p class="today-medication-schedule"><time data-datetime="{{ reminder.remind_at_iso }}">{{ reminder.when }}</time></p>
         </div>
         {% if reminder.pill %}
         <span class="art-pill-wrap" aria-hidden="true">

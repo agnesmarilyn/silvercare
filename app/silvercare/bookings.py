@@ -18,7 +18,7 @@ from flask import (
 )
 
 from silvercare import auth
-from silvercare.activities import when
+from silvercare.activities import utc_iso, when
 from silvercare.auth import current_user, login_required
 
 BOOKED, ALREADY, FULL, CLOSED = "booked", "already", "full", "closed"
@@ -146,7 +146,13 @@ def my_bookings():
     now = current_app.config["CLOCK"]()
     rows = current_app.config["BOOKING_STORE"].mine(user["id"], now)
     bookings = [
-        {"id": r["activity_id"], "title": r["title"], "place": r["place"], "when": when(r["starts_at"])}
+        {
+            "id": r["activity_id"],
+            "title": r["title"],
+            "place": r["place"],
+            "starts_at_iso": utc_iso(r["starts_at"]),
+            "when": when(r["starts_at"]),
+        }
         for r in rows
     ]
     return render_template(

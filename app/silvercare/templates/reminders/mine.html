@@ -2,27 +2,31 @@
 {% block title %}Reminders{% endblock %}
 {% block body %}
 <section class="today">
-  <h1>Reminders</h1>
+  <h1 data-i="navReminders">{{ translations.en.navReminders }}</h1>
   {% if reminders %}
   <div class="today-list">
     {% for reminder in reminders %}
     <article class="today-event{% if reminder.seen %} is-full{% endif %}">
       <div>
-        <span class="tag">{% if reminder.seen %}Seen{% else %}New{% endif %}</span>
+        {% if reminder.seen %}
+        <span class="tag" data-i="reminderSeen">{{ translations.en.reminderSeen }}</span>
+        {% else %}
+        <span class="tag" data-i="reminderNew">{{ translations.en.reminderNew }}</span>
+        {% endif %}
         <h2>{{ reminder.title }}</h2>
-        <p>{{ reminder.when }}</p>
+        <p><time data-datetime="{{ reminder.remind_at_iso }}">{{ reminder.when }}</time></p>
       </div>
       {% if not reminder.seen %}
       <form method="post" action="/reminders/{{ reminder.id }}/seen">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="page-button" type="submit">Mark as seen<span class="visually-hidden"> {{ reminder.title }}</span></button>
+        <button class="page-button" type="submit"><span data-i="markSeen">{{ translations.en.markSeen }}</span><span class="visually-hidden"> {{ reminder.title }}</span></button>
       </form>
       {% endif %}
     </article>
     {% endfor %}
   </div>
   {% else %}
-  <p>You have no reminders yet.</p>
+  <p data-i="noReminders">{{ translations.en.noReminders }}</p>
   {% endif %}
 </section>
 {% endblock %}

@@ -142,6 +142,7 @@ def test_a_senior_can_book_and_sees_it_listed(browser):
     html = text(browser.get("/bookings"))
     assert "Craft hour" in html and "Thu 17 Dec, 2:00 pm" in html and "Community Club, Room 2" in html
     assert "You are booked" in html
+    assert 'data-datetime="2026-12-17T06:00:00+00:00"' in html
 
 
 def test_the_activities_page_shows_a_book_button_then_you_are_booked(browser):

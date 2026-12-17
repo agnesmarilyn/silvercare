@@ -2,7 +2,7 @@
 
 from datetime import UTC
 
-from silvercare.activities import SINGAPORE, when
+from silvercare.activities import SINGAPORE, utc_iso, when
 
 # The picture for an activity, chosen from its title. Others get no picture.
 ICONS = (
@@ -34,6 +34,7 @@ def booking_cards(rows, now):
             {
                 "title": row["title"],
                 "place": row["place"],
+                "starts_at_iso": utc_iso(row["starts_at"]),
                 "date": date_text,
                 "time": time_text,
                 "today": _local(row["starts_at"]).date() == today,
@@ -50,6 +51,7 @@ def next_reminder(rows):
             title = row["title"]
             return {
                 "title": title,
+                "remind_at_iso": utc_iso(row["remind_at"]),
                 "when": when(row["remind_at"]),
                 "pill": "medic" in title.lower(),
             }

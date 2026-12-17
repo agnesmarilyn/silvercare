@@ -85,6 +85,7 @@ def test_a_senior_sees_their_reminders(browser):
     html = page(browser)
     assert "Take evening medicine" in html
     assert "New" in html
+    assert 'data-datetime="2026-12-16T10:00:00+00:00"' in html
 
 
 # --- marking as seen --------------------------------------------------------

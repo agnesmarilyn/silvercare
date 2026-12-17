@@ -16,7 +16,7 @@ from flask import (
 )
 
 from silvercare import auth
-from silvercare.activities import when
+from silvercare.activities import utc_iso, when
 from silvercare.auth import current_user, login_required
 
 TYPES = ("Call me", "Ride", "Home help", "Other")
@@ -109,7 +109,10 @@ def _audit(user, action, request_id):
 
 def _page(user, *, kind="", message="", problems=(), status=200):
     rows = current_app.config["CARE_STORE"].mine(user["id"])
-    requests = [{**row, "when": when(row["created_at"])} for row in rows]
+    requests = [
+        {**row, "when": when(row["created_at"]), "created_at_iso": utc_iso(row["created_at"])}
+        for row in rows
+    ]
     html = render_template(
         "care/mine.html",
         requests=requests,

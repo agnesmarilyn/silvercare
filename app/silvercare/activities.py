@@ -50,6 +50,15 @@ def when(starts_at) -> str:
     return f"{local:%a} {local.day} {local:%b}, {hour}:{local:%M} {suffix}"
 
 
+def utc_iso(moment) -> str:
+    """The stored time as an ISO 8601 string with a UTC offset.
+
+    The database keeps times without a time zone, meaning UTC. The browser turns
+    this string into Singapore time in the visitor's chosen language.
+    """
+    return moment.replace(tzinfo=UTC).isoformat()
+
+
 def places_left_text(capacity: int, booked: int) -> str:
     left = max(capacity - booked, 0)
     if left == 0:
@@ -73,8 +82,10 @@ def list_activities():
             "booked_by_me": row["id"] in mine,
             "title": row["title"],
             "place": row["place"],
+            "starts_at_iso": utc_iso(row["starts_at"]),
             "when": when(row["starts_at"]),
             "places": places_left_text(row["capacity"], row["booked"]),
+            "places_count": max(row["capacity"] - row["booked"], 0),
             "full": row["booked"] >= row["capacity"],
         }
         for row in rows
