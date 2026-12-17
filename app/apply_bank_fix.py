@@ -1,6 +1,6 @@
-﻿from pathlib import Path
-import re
+﻿import re
 import shutil
+from pathlib import Path
 
 template = Path("silvercare/templates/internet_banking.html")
 css_file = Path("silvercare/static/site.css")

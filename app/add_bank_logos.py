@@ -1,5 +1,7 @@
-﻿import json, shutil
+﻿import json
+import shutil
 from pathlib import Path
+
 from PIL import Image, ImageDraw
 
 APP = Path.cwd()

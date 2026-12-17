@@ -1,4 +1,9 @@
-﻿import importlib, json, re, shutil, sys, time
+﻿import importlib
+import json
+import re
+import shutil
+import sys
+import time
 from pathlib import Path
 
 APP = Path.cwd()
@@ -66,6 +71,7 @@ sys.path.insert(0, str(APP))
 mod = importlib.import_module("silvercare")
 app = getattr(mod, "app", None) or (mod.create_app() if hasattr(mod, "create_app") else None)
 from flask import template_rendered
+
 rendered = []
 template_rendered.connect(lambda s, template, context, **k: rendered.append(template.name), app)
 r = app.test_client().get(ROUTE)
