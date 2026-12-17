@@ -104,4 +104,25 @@ def create_app(*, store=None, activity_store=None, clock=None, environ=None) -> 
         )
         return response
 
+    @app.route("/internet-banking")
+    def internet_banking():
+        try:
+            t = translations
+        except NameError:
+            import json
+            t = json.loads((Path(__file__).resolve().parent / "translations.json").read_text(encoding="utf-8"))
+        return render_template("internet_banking.html", translations=t)
+
+    @app.route("/grocery-shopping")
+    def grocery_shopping():
+        try:
+            t = translations
+        except NameError:
+            t = json.loads((Path(__file__).resolve().parent / "translations.json").read_text(encoding="utf-8"))
+        return render_template("grocery_shopping.html", translations=t)
+    @app.route('/get-help', methods=['GET', 'POST'])
+    def get_help():
+        return render_template('get_help.html')
+
     return app
+

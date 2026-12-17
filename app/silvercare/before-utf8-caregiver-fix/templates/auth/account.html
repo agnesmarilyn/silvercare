@@ -1,0 +1,12 @@
+{% extends "site_page.html" %}
+{% block title %}Your account{% endblock %}
+{% block body %}
+<section class="today">
+  <h1>Hello, {{ user.display_name }}</h1>
+  <p>You are signed in as {{ user.username }}.</p>
+  <form method="post" action="/logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="page-button" type="submit">Sign out</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,4 +1,4 @@
-{%- set text = translations.en -%}
+﻿{%- set text = translations.en -%}
 {% macro label(tag, key, class="") -%}
 <{{ tag }}
   {%- if class %} class="{{ class }}"{% endif %} data-i="{{ key }}">
@@ -6,18 +6,19 @@
 </{{ tag }}>
 {%- endmacro -%}
 {% macro back() -%}
-<button class="back" data-open="home">← {{ label("span", "home") }}</button>
+<button class="back" data-open="home">&larr; {{ label("span", "home") }}</button>
 {%- endmacro -%}
 <!doctype html>
 <html lang="en-SG">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>SilverCare SG</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='art/logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
   <script type="application/json" id="translations">{{ translations|tojson }}</script>
   <script src="{{ url_for('static', filename='site.js') }}" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&display=swap">
 </head>
 <body>
 <div class="app">
@@ -37,14 +38,15 @@
           alt=""
           src="{{ url_for('static', filename='art/silvercare-banner.jpeg') }}"
         >
-        {{ label("h1", "todayTitle") }}
+        <h1 id="dayGreeting" data-i="greetingMorning">{{ text.greetingMorning }}</h1>
+        {{ label("p", "daySummary", "day-summary") }}
         <div class="today-list">
           <article class="today-event">
             <div>
               {{ label("span", "todayBooking", "tag") }}
               <div class="activity-title">
                 {{ label("h2", "yoga") }}
-                <img class="activity-icon" alt="" src="{{ url_for('static', filename='art/chair-yoga-seniors.svg') }}">
+                <img class="activity-icon" alt="" src="{{ url_for('static', filename='art/chair-yoga-seniors.png') }}">
               </div>
               {{ label("p", "yogaTime") }}
             </div>
@@ -72,11 +74,11 @@
               <h2 id="homeMedicationTitle" data-i="todayMedTitle">{{ text.todayMedTitle }}</h2>
               <div id="homeMedicationSummary">
                 <p class="today-medication-schedule" id="homeMedicationSchedule">
-                  <span class="time-icon" aria-hidden="true">☀</span>
+                  <span class="time-icon" aria-hidden="true">&#128336;</span>
                   <span data-i="todayMedTime">{{ text.todayMedTime }}</span>
                 </p>
                 <span class="tag home-medication-taken" id="homeMedicationTaken" hidden>
-                  <span aria-hidden="true">✓</span>
+                  <span aria-hidden="true">&#10003;</span>
                   <span id="homeMedicationTakenAt"></span>
                 </span>
               </div>
@@ -84,7 +86,7 @@
             <span class="art-pill-wrap" aria-hidden="true">
               <img class="art-pill" alt="" src="{{ url_for('static', filename='art/pill.svg') }}">
             </span>
-            <span class="home-medication-chevron" aria-hidden="true">›</span>
+            <span class="home-medication-chevron" aria-hidden="true">&#8250;</span>
           </article>
         </div>
       </section>
@@ -114,7 +116,7 @@
           {{ label("span", "today", "tag") }}
           <div class="activity-title">
             {{ label("h2", "yoga") }}
-            <img class="activity-icon" alt="" src="{{ url_for('static', filename='art/chair-yoga-seniors.svg') }}">
+            <img class="activity-icon" alt="" src="{{ url_for('static', filename='art/chair-yoga-seniors.png') }}">
           </div>
           {{ label("p", "yogaTime") }}
           {{ label("p", "access") }}
@@ -138,20 +140,20 @@
       <article class="item medication-card" id="medicationCard">
         {{ label("span", "reminderLabel", "tag") }}
         <div class="medication-time">
-          <span class="time-icon" aria-hidden="true">☀</span>
+          <span class="time-icon" aria-hidden="true">&#128336;</span>
           {{ label("h2", "medicationTime") }}
           <img class="art-pill medication-pill-art" alt="" src="{{ url_for('static', filename='art/pill.svg') }}">
         </div>
         <ul class="medication-list-items">
+          <li>Amlodipine - 2.5mg</li>
+          <li>Apixaban - 5.0mg</li>
           <li>Atorvastatin - 20mg</li>
-          <li>Apixaban - 5mg</li>
-          <li>AmLODIPine - 2.5mg</li>
         </ul>
         {{ label("p", "medicationPrompt", "hint") }}
         <div class="medication-actions" id="medicationActions">
           <div class="medication-followup">
             <button class="send medication-take" data-medication-action="taken">
-              <span aria-hidden="true">✓</span>
+              <span aria-hidden="true">&#10003;</span>
               <span data-i="takeMedication">{{ text.takeMedication }}</span>
             </button>
             <button
@@ -161,7 +163,8 @@
               <span class="clock-icon" aria-hidden="true"></span>
               <span data-i="later">{{ text.later }}</span>
             </button>
-            <div class="medication-refill" data-i="medicationRefill">{{ text.medicationRefill }}</div>
+            <a href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer" style="text-decoration: none;" class="medication-refill" data-i="medicationRefill">{{ text.medicationRefill }}</a>
+            <a href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer" style="text-decoration: none;" class="medication-refill" data-i="bookMedicalAppointments">{{ text.bookMedicalAppointments }}</a>
           </div>
         </div>
         <div class="taken-state" id="takenState" hidden>
@@ -225,7 +228,11 @@
       <div class="phrasegrid">
         <button class="phrase" aria-pressed="false" data-i="ride">{{ text.ride }}</button>
         <button class="phrase" aria-pressed="false" data-i="booking">{{ text.booking }}</button>
+        <button class="phrase" aria-pressed="false" data-i="publicTransport">{{ text.publicTransport }}</button>
         <button class="phrase" aria-pressed="false" data-i="homeHelp">{{ text.homeHelp }}</button>
+        <a class="phrase" style="text-decoration: none;" data-i="grabFood" href="https://www.grab.com/sg/food/" target="_blank" rel="noopener noreferrer">{{ text.grabFood }}</a>
+        <a class="phrase" style="text-decoration: none;" data-i="groceryShopping" href="/grocery-shopping">{{ text.groceryShopping }}</a>
+        <a class="phrase" data-i="internetBanking" href="/internet-banking">{{ text.internetBanking }}</a>
         <button class="phrase" aria-pressed="false" data-i="text">{{ text.text }}</button>
       </div>
       <textarea
@@ -244,18 +251,18 @@
   <div class="sheet">
     <div class="sheethead">
       <h2 id="languageTitle" data-i="languageTitle">{{ text.languageTitle }}</h2>
-      <button class="close" id="closeLang" aria-label="Close">×</button>
+      <button class="close" id="closeLang" aria-label="Close">&times;</button>
     </div>
     <div class="langopts">
       <button data-lang="en" aria-pressed="true">English</button>
-      <button data-lang="zh" aria-pressed="false">中文</button>
+      <button data-lang="zh" aria-pressed="false">&#20013;&#25991;</button>
       <button data-lang="ms" aria-pressed="false">Bahasa Melayu</button>
-      <button data-lang="ta" aria-pressed="false">தமிழ்</button>
+      <button data-lang="ta" aria-pressed="false">&#2980;&#2990;&#3007;&#2996;&#3021;</button>
     </div>
     <div class="settings">
       {{ label("span", "textSize") }}
       <div>
-        <button id="smaller" aria-label="Make text smaller">A−</button>
+        <button id="smaller" aria-label="Make text smaller">A&#8722;</button>
         <button id="larger" aria-label="Make text larger">A+</button>
       </div>
     </div>
@@ -268,6 +275,7 @@
           aria-pressed="false"
           data-i="highContrast"
         >{{ text.highContrast }}</button>
+        <button type="button" class="light-mode" id="lightMode" data-i="lightMode" aria-pressed="true">Light mode</button>
         <button
           class="dark-mode"
           id="darkMode"
@@ -279,5 +287,30 @@
   </div>
 </dialog>
 <div class="status" id="status" role="status"></div>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.location.hash === "#help") {
+    const trigger = document.querySelector('[data-open="help"]');
+    if (trigger) trigger.click();
+  }
+});
+</script>
+<script>
+function openHelpFromHash() {
+  if (window.location.hash === "#help") {
+    const trigger = document.querySelector('[data-open="help"]');
+    if (trigger) trigger.click();
+  }
+}
+window.addEventListener("DOMContentLoaded", openHelpFromHash);
+window.addEventListener("hashchange", openHelpFromHash);
+</script>
+<script src="{{ url_for('static', filename='help-link.js') }}"></script>
 </body>
 </html>
+
+
+
+
+
+

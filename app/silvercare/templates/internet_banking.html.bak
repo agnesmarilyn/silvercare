@@ -1,0 +1,36 @@
+﻿<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SilverCare SG - Internet Banking</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='art/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="art-logo" alt="" src="{{ url_for('static', filename='art/logo.svg') }}">
+      <span>SilverCare</span>
+    </div>
+    <a href="/?open=help" class="help" style="text-decoration:none;">Need help?</a>
+  </header>
+  <main>
+    <section class="screen" id="screen-help">
+      <a class="back" href="/" style="text-decoration:none;">&#8592; Home</a>
+      <h1>Internet Banking</h1>
+      <p class="hint">Choose your bank to open internet banking.</p>
+      <div class="phrasegrid"><a class="phrase" style="display:flex;align-items:center;gap:18px;font-weight:700;" href="https://internet-banking.dbs.com.sg/digi-web/ngib/" target="_blank" rel="noopener noreferrer"><img src="{{ url_for('static', filename='DBS.png') }}" alt="DBS logo" style="height:28px;width:auto;max-width:96px;object-fit:contain;flex:0 0 auto;margin:0;display:block;"><span>DBS</span></a><a class="phrase" style="display:flex;align-items:center;gap:18px;font-weight:700;" href="https://pib.uob.com.sg/" target="_blank" rel="noopener noreferrer"><img src="{{ url_for('static', filename='UOB.png') }}" alt="UOB logo" style="height:28px;width:auto;max-width:96px;object-fit:contain;flex:0 0 auto;margin:0;display:block;"><span>UOB</span></a><a class="phrase" style="display:flex;align-items:center;gap:18px;font-weight:700;" href="https://www.ocbc.com/login" target="_blank" rel="noopener noreferrer"><img src="{{ url_for('static', filename='OCBC.png') }}" alt="OCBC logo" style="height:28px;width:auto;max-width:96px;object-fit:contain;flex:0 0 auto;margin:0;display:block;"><span>OCBC</span></a></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
+
+
+
+
+
+
+

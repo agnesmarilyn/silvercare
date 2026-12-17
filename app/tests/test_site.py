@@ -1,10 +1,227 @@
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from silvercare import create_app
+
+SITE_JS = Path(__file__).parents[1] / "silvercare" / "static" / "site.js"
+TRANSLATIONS_FILE = Path(__file__).parents[1] / "silvercare" / "translations.json"
+
+_JS_HARNESS = r"""
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
+const translationsText = fs.readFileSync(input.translationsPath, "utf8");
+const siteJs = fs.readFileSync(input.siteJsPath, "utf8");
+
+function makeClassList(initial = []) {
+  const set = new Set(initial);
+  return {
+    add: (...names) => names.forEach((n) => set.add(n)),
+    remove: (...names) => names.forEach((n) => set.delete(n)),
+    contains: (name) => set.has(name),
+    toggle: (name, force) => {
+      if (force === undefined) {
+        if (set.has(name)) {
+          set.delete(name);
+          return false;
+        }
+        set.add(name);
+        return true;
+      }
+      if (force) {
+        set.add(name);
+        return true;
+      }
+      set.delete(name);
+      return false;
+    },
+    toArray: () => Array.from(set),
+  };
+}
+
+function makeElement(id = "", initialDataset = {}) {
+  const attrs = {};
+  const listeners = {};
+  return {
+    id,
+    textContent: "",
+    value: "",
+    placeholder: "",
+    hidden: false,
+    lang: "en-SG",
+    dataset: { ...initialDataset },
+    classList: makeClassList(),
+    style: { setProperty: () => {} },
+    setAttribute: (k, v) => {
+      attrs[k] = String(v);
+    },
+    getAttribute: (k) => attrs[k] ?? null,
+    addEventListener: (type, fn) => {
+      (listeners[type] ||= []).push(fn);
+    },
+    click: () => (listeners.click || []).forEach((fn) => fn({ target: null })),
+    querySelectorAll: () => [],
+    querySelector: () => null,
+    focus: () => {},
+    showModal: () => {},
+    close: () => {},
+  };
+}
+
+const storage = { ...input.initialStorage };
+const elementsById = {
+  translations: Object.assign(makeElement("translations"), {
+    textContent: translationsText,
+  }),
+  medicationCard: makeElement("medicationCard"),
+  medicationActions: makeElement("medicationActions"),
+  takenState: makeElement("takenState"),
+  takenAt: makeElement("takenAt"),
+  homeMedicationCard: makeElement("homeMedicationCard"),
+  homeMedicationSchedule: makeElement("homeMedicationSchedule"),
+  homeMedicationTaken: makeElement("homeMedicationTaken"),
+  homeMedicationTakenAt: makeElement("homeMedicationTakenAt"),
+  dayGreeting: makeElement("dayGreeting", { i: "greetingMorning" }),
+  daySummary: makeElement("daySummary", { i: "daySummary" }),
+  panel: makeElement("panel"),
+  status: makeElement("status"),
+  message: makeElement("message", { placeholder: "placeholder" }),
+  contrast: makeElement("contrast"),
+  darkMode: makeElement("darkMode"),
+};
+elementsById.contrast.setAttribute("aria-pressed", "false");
+elementsById.darkMode.setAttribute("aria-pressed", "false");
+
+const langButtons = ["en", "zh", "ms", "ta"].map((code) =>
+  makeElement("", { lang: code }),
+);
+const dataIElements = [elementsById.dayGreeting, elementsById.daySummary];
+
+const RealDate = Date;
+let nowMs = new RealDate(input.initialIso).getTime();
+function FakeDate(...args) {
+  return args.length === 0 ? new RealDate(nowMs) : new RealDate(...args);
+}
+FakeDate.now = () => nowMs;
+FakeDate.UTC = RealDate.UTC;
+FakeDate.parse = RealDate.parse;
+
+let nextTimerId = 1;
+const timers = new Map();
+function fakeSetTimeout(fn, delay) {
+  const id = nextTimerId++;
+  timers.set(id, { fn, delay });
+  return id;
+}
+function fakeClearTimeout(id) {
+  timers.delete(id);
+}
+
+const document = {
+  documentElement: makeElement("html"),
+  body: makeElement("body"),
+  getElementById: (id) => elementsById[id] || null,
+  querySelector: (sel) => {
+    if (sel === "#contrast") return elementsById.contrast;
+    if (sel === "#darkMode") return elementsById.darkMode;
+    return null;
+  },
+  querySelectorAll: (sel) => {
+    if (sel === "[data-i]") return dataIElements;
+    if (sel === "[data-lang]") return langButtons;
+    if (sel === "#contrast") return [elementsById.contrast];
+    if (sel === "#darkMode") return [elementsById.darkMode];
+    return [];
+  },
+};
+
+const windowObj = {
+  localStorage: {
+    getItem: (k) => (Object.hasOwn(storage, k) ? storage[k] : null),
+    setItem: (k, v) => {
+      storage[k] = String(v);
+    },
+  },
+  setTimeout: fakeSetTimeout,
+  clearTimeout: fakeClearTimeout,
+  scrollTo: () => {},
+};
+
+const context = vm.createContext({
+  Date: FakeDate,
+  Intl,
+  JSON,
+  Number,
+  Math,
+  Object,
+  String,
+  document,
+  window: windowObj,
+  setTimeout: fakeSetTimeout,
+  clearTimeout: fakeClearTimeout,
+});
+
+vm.runInContext(siteJs, context);
+
+const results = [];
+for (const step of input.steps) {
+  if (step.action === "setLanguage") {
+    context.setLanguage(step.lang);
+  } else if (step.action === "setTime") {
+    nowMs = new RealDate(step.iso).getTime();
+    context.updateDayGreeting();
+  } else if (step.action === "advanceTimer") {
+    nowMs = new RealDate(step.iso).getTime();
+    const pending = Array.from(timers.entries());
+    timers.clear();
+    for (const [, entry] of pending) {
+      entry.fn();
+    }
+  } else if (step.action === "clickContrast") {
+    elementsById.contrast.click();
+  } else if (step.action === "clickDarkMode") {
+    elementsById.darkMode.click();
+  }
+  results.push({
+    greetingKey: elementsById.dayGreeting.dataset.i,
+    greetingText: elementsById.dayGreeting.textContent,
+    summaryText: elementsById.daySummary.textContent,
+    lang: document.documentElement.lang,
+    bodyClasses: document.body.classList.toArray().sort(),
+    htmlClasses: document.documentElement.classList.toArray().sort(),
+    contrastPressed: elementsById.contrast.getAttribute("aria-pressed"),
+    darkModePressed: elementsById.darkMode.getAttribute("aria-pressed"),
+    storage: { ...storage },
+    pendingTimerDelays: Array.from(timers.values()).map((t) => t.delay),
+  });
+}
+
+process.stdout.write(JSON.stringify(results));
+"""
+
+
+def _run_site_js(steps, *, initial_iso="2026-12-16T09:00:00+08:00", initial_storage=None):
+    payload = {
+        "siteJsPath": str(SITE_JS),
+        "translationsPath": str(TRANSLATIONS_FILE),
+        "initialIso": initial_iso,
+        "initialStorage": initial_storage or {},
+        "steps": steps,
+    }
+    completed = subprocess.run(
+        ["node", "-e", _JS_HARNESS],
+        input=json.dumps(payload),
+        text=True,
+        capture_output=True,
+        check=True,
+        encoding="utf-8",
+    )
+    return json.loads(completed.stdout)
 
 
 @pytest.fixture
@@ -30,6 +247,107 @@ def test_home_page(client, page):
     assert "SilverCare" in page
 
 
+def test_home_day_greeting_has_translated_content(client, page, translations):
+    assert 'id="dayGreeting" data-i="greetingMorning">Good Morning</h1>' in page
+    assert 'data-i="daySummary">Your day at a glance.</p>' in page
+    css = client.get("/static/site.css").get_data(as_text=True)
+    summary_style = re.search(r"\.today \.day-summary\s*\{([^}]*)\}", css)
+    assert summary_style is not None
+    assert re.search(r"\bfont-size:\s*2\.25rem\s*;", summary_style.group(1))
+    greeting_style = re.search(r"\.today h1\s*\{([^}]*)\}", css)
+    assert greeting_style is not None
+    assert (
+        'font: 700 clamp(40px, 7vw, 58px)/1 Arial, "Noto Sans", sans-serif;'
+        in greeting_style.group(1)
+    )
+    assert "todayTitle" not in page
+    for words in translations.values():
+        assert "todayTitle" not in words
+        assert all(
+            words[key]
+            for key in [
+                "greetingMorning",
+                "greetingAfternoon",
+                "greetingEvening",
+                "daySummary",
+            ]
+        )
+
+
+def test_home_keeps_activities_tile_and_screen(client, page, translations):
+    tile = re.search(r'<button[^>]*data-open="activities"[^>]*>.*?</button>', page, re.DOTALL)
+    assert tile is not None
+    assert 'data-i="activities"' in tile.group(0)
+    assert translations["en"]["activities"] == "Find Activities"
+    assert '<section class="screen" id="screen-activities" hidden>' in page
+    activities_screen = page.split('id="screen-activities"', maxsplit=1)[1].split(
+        "</section>",
+        maxsplit=1,
+    )[0]
+    assert 'data-i="activities">Find Activities</h1>' in activities_screen
+    css = client.get("/static/site.css").get_data(as_text=True)
+    activities_style = re.search(
+        r"#screen-activities \.title\s*\{([^}]*)\}",
+        css,
+    )
+    assert activities_style is not None
+    assert "font-family: Arial, \"Noto Sans\", sans-serif;" in activities_style.group(1)
+    assert "font-weight: 700;" in activities_style.group(1)
+
+
+def test_plans_label_is_singular(client, page, translations):
+    assert translations["en"]["plans"] == "My Plan"
+    assert 'data-i="plans">My Plan</button>' in page
+    assert 'data-i="plans">My Plan</h1>' in page
+    css = client.get("/static/site.css").get_data(as_text=True)
+    plans_style = re.search(r"#screen-plans \.title\s*\{([^}]*)\}", css)
+    assert plans_style is not None
+    assert "font-family: Arial, \"Noto Sans\", sans-serif;" in plans_style.group(1)
+    assert "font-weight: 700;" in plans_style.group(1)
+
+
+@pytest.mark.parametrize(
+    ("sgt_iso", "expected_key"),
+    [
+        ("2026-12-16T00:00:00+08:00", "greetingMorning"),
+        ("2026-12-16T11:59:59+08:00", "greetingMorning"),
+        ("2026-12-16T12:00:00+08:00", "greetingAfternoon"),
+        ("2026-12-16T17:59:59+08:00", "greetingAfternoon"),
+        ("2026-12-16T18:00:00+08:00", "greetingEvening"),
+        ("2026-12-16T23:59:59+08:00", "greetingEvening"),
+    ],
+)
+def test_home_day_greeting_uses_singapore_time_boundaries_in_all_languages(
+    translations, sgt_iso, expected_key
+):
+    steps = [{"action": "setLanguage", "lang": lang} for lang in ("en", "zh", "ms", "ta")]
+    results = _run_site_js(steps, initial_iso=sgt_iso)
+    for lang, result in zip(("en", "zh", "ms", "ta"), results, strict=True):
+        assert result["greetingKey"] == expected_key
+        assert result["greetingText"] == translations[lang][expected_key]
+        assert result["summaryText"] == translations[lang]["daySummary"]
+
+
+def test_home_day_greeting_updates_while_page_is_open(translations):
+    results = _run_site_js(
+        [
+            {"action": "noop"},
+            {"action": "advanceTimer", "iso": "2026-12-16T12:00:00+08:00"},
+            {"action": "setLanguage", "lang": "ms"},
+            {"action": "advanceTimer", "iso": "2026-12-16T18:00:00+08:00"},
+        ],
+        initial_iso="2026-12-16T11:59:30.250+08:00",
+    )
+    assert results[0]["greetingKey"] == "greetingMorning"
+    assert results[0]["greetingText"] == translations["en"]["greetingMorning"]
+    assert results[0]["pendingTimerDelays"] == [29750]
+    assert results[1]["greetingKey"] == "greetingAfternoon"
+    assert results[1]["greetingText"] == translations["en"]["greetingAfternoon"]
+    assert results[2]["greetingText"] == translations["ms"]["greetingAfternoon"]
+    assert results[3]["greetingKey"] == "greetingEvening"
+    assert results[3]["greetingText"] == translations["ms"]["greetingEvening"]
+
+
 @pytest.mark.parametrize("path", ["/", "/nope", "/login"])
 def test_pages_use_silvercare_favicon(client, path):
     page = client.get(path).get_data(as_text=True)
@@ -39,13 +357,30 @@ def test_pages_use_silvercare_favicon(client, path):
     ) in page
 
 
-def test_caregivers_tile_keeps_existing_route(page, translations):
+@pytest.mark.parametrize("path", ["/login", "/register"])
+def test_auth_pages_with_sign_in_enabled_use_silvercare_favicon(path):
+    app = create_app(environ={"SILVERCARE_SECRET_KEY": "k" * 48})
+    app.testing = True
+    page = app.test_client().get(path).get_data(as_text=True)
+    assert (
+        '<link rel="icon" type="image/svg+xml" '
+        'href="/static/art/logo.svg">'
+    ) in page
+
+
+def test_caregivers_tile_keeps_existing_route(client, page, translations):
     tile = re.search(r'<button class="tile" data-open="people"[^>]*>.*?</button>', page)
     assert tile is not None
     assert 'data-i="caregivers"' in tile.group(0)
-    assert translations["en"]["caregivers"] == "My caregivers"
+    assert translations["en"]["caregivers"] == "My Caregivers"
+    assert 'data-i="caregivers">My Caregivers</h1>' in page
     assert 'id="screen-people"' in page
     assert 'data-i="caregivers"' in page
+    css = client.get("/static/site.css").get_data(as_text=True)
+    caregivers_style = re.search(r"#screen-people \.title\s*\{([^}]*)\}", css)
+    assert caregivers_style is not None
+    assert "font-family: Arial, \"Noto Sans\", sans-serif;" in caregivers_style.group(1)
+    assert "font-weight: 700;" in caregivers_style.group(1)
 
 
 def test_caregiver_permissions_are_translated(page, translations):
@@ -76,11 +411,50 @@ def test_seating_label_uses_seat(page, translations):
     assert all(words["seating"] for words in translations.values())
 
 
-def test_help_copy_says_speaking_is_not_required(page, translations):
-    assert translations["en"]["noSpeech"] == (
-        "Choose an option or type. You don’t have to speak."
-    )
+def test_help_copy_removes_speaking_sentence(page, translations):
+    assert translations["en"]["noSpeech"] == "Choose an option or type."
+    assert "You don’t have to speak." not in page
     assert all(words["noSpeech"] for words in translations.values())
+
+
+def test_help_options_are_in_requested_order(page, translations, client):
+    help_screen = page.split(
+        '<section class="screen" id="screen-help" hidden>',
+        maxsplit=1,
+    )[1].split("</section>", maxsplit=1)[0]
+    choice_keys = re.findall(r'<button class="phrase"[^>]*data-i="([^"]+)"', help_screen)
+    expected_labels = {
+        "ride": "I need a ride",
+        "booking": "Help me with a booking",
+        "publicTransport": "Public Transport",
+        "homeHelp": "I need help at home",
+        "grabFood": "Grab Food",
+        "groceryShopping": "Grocery Shopping",
+        "internetBanking": "Internet Banking",
+        "text": "Please contact me via text",
+    }
+    assert choice_keys == list(expected_labels)
+    for key, label in expected_labels.items():
+        assert translations["en"][key] == label
+        assert all(words[key] for words in translations.values())
+
+    css = client.get("/static/site.css").get_data(as_text=True)
+    grid_style = re.search(r"\.phrasegrid\s*\{([^}]*)\}", css)
+    phrase_style = re.search(r"\.phrase\s*\{([^}]*)\}", css)
+    assert grid_style is not None
+    assert "grid-template-columns: 1fr 1fr;" in grid_style.group(1)
+    assert phrase_style is not None
+    assert "cursor: pointer;" in phrase_style.group(1)
+
+
+def test_help_heading_uses_bold_sans_serif(client, page, translations):
+    assert translations["en"]["helpTitle"] == "How can we help?"
+    assert 'data-i="helpTitle">How can we help?</h1>' in page
+    css = client.get("/static/site.css").get_data(as_text=True)
+    help_style = re.search(r"#screen-help \.title\s*\{([^}]*)\}", css)
+    assert help_style is not None
+    assert "font-family: Arial, \"Noto Sans\", sans-serif;" in help_style.group(1)
+    assert "font-weight: 700;" in help_style.group(1)
 
 
 def test_medication_plan_tile_keeps_existing_route(page, translations):
@@ -90,7 +464,7 @@ def test_medication_plan_tile_keeps_existing_route(page, translations):
     )
     assert tile is not None
     assert 'data-i="medicationTab"' in tile.group(0)
-    assert translations["en"]["medicationTab"] == "Medication plan"
+    assert translations["en"]["medicationTab"] == "Medical Plan"
     assert all(words["medicationTab"] for words in translations.values())
 
 
@@ -228,16 +602,75 @@ def test_languages_have_the_same_words(translations):
     )
 
 
-def test_display_settings_have_independent_high_contrast_and_dark_mode(page, translations):
-    contrast = re.search(r'<button[^>]*id="contrast"[^>]*>', page)
-    dark_mode = re.search(r'<button[^>]*id="darkMode"[^>]*>', page)
+def test_display_settings_have_independent_high_contrast_and_dark_mode(
+    client, page, translations
+):
+    display_group = re.search(
+        r'<div class="display-options">(.*?)</div>',
+        page,
+        re.DOTALL,
+    )
+    assert display_group is not None
+    contrast = re.search(r'<button[^>]*id="contrast"[^>]*>', display_group.group(1))
+    dark_mode = re.search(r'<button[^>]*id="darkMode"[^>]*>', display_group.group(1))
     assert contrast is not None
     assert dark_mode is not None
+    assert display_group.group(1).index('id="contrast"') < display_group.group(1).index(
+        'id="darkMode"'
+    )
     assert 'aria-pressed="false"' in contrast.group(0)
     assert 'data-i="highContrast"' in contrast.group(0)
     assert 'aria-pressed="false"' in dark_mode.group(0)
     assert 'data-i="darkMode"' in dark_mode.group(0)
     assert all(words["darkMode"] for words in translations.values())
+
+    css = client.get("/static/site.css").get_data(as_text=True)
+    assert "body.hc {" in css
+    assert "body.dark {" in css
+    assert "body.dark.hc {" in css
+
+    toggled = _run_site_js(
+        [
+            {"action": "clickDarkMode"},
+            {"action": "clickContrast"},
+            {"action": "clickDarkMode"},
+        ]
+    )
+    assert toggled[0]["bodyClasses"] == ["dark"]
+    assert toggled[0]["htmlClasses"] == ["dark"]
+    assert toggled[0]["darkModePressed"] == "true"
+    assert toggled[0]["contrastPressed"] == "false"
+    assert toggled[0]["storage"] == {"silvercare-dark-mode": "true"}
+
+    assert toggled[1]["bodyClasses"] == ["dark", "hc"]
+    assert toggled[1]["htmlClasses"] == ["dark"]
+    assert toggled[1]["darkModePressed"] == "true"
+    assert toggled[1]["contrastPressed"] == "true"
+    assert toggled[1]["storage"] == {
+        "silvercare-dark-mode": "true",
+        "silvercare-high-contrast": "true",
+    }
+
+    assert toggled[2]["bodyClasses"] == ["hc"]
+    assert toggled[2]["htmlClasses"] == []
+    assert toggled[2]["darkModePressed"] == "false"
+    assert toggled[2]["contrastPressed"] == "true"
+    assert toggled[2]["storage"] == {
+        "silvercare-dark-mode": "false",
+        "silvercare-high-contrast": "true",
+    }
+
+    restored = _run_site_js(
+        [{"action": "noop"}],
+        initial_storage={
+            "silvercare-dark-mode": "true",
+            "silvercare-high-contrast": "true",
+        },
+    )
+    assert restored[0]["bodyClasses"] == ["dark", "hc"]
+    assert restored[0]["htmlClasses"] == ["dark"]
+    assert restored[0]["darkModePressed"] == "true"
+    assert restored[0]["contrastPressed"] == "true"
 
 
 def test_upcoming_date_includes_day_month_and_year(page, translations):
@@ -271,12 +704,16 @@ def test_medication_prompt_is_translated(page, translations):
 
 
 def test_medication_intro_is_aligned_with_medical_plan(page, translations):
+    assert 'data-i="medicationTitle">Medical Plan</h1>' in page
+    assert "Medication reminders" not in page
+    assert translations["en"]["medicationTitle"] == "Medical Plan"
     assert 'data-i="medicationIntro"' in page
     assert translations["en"]["medicationIntro"] == (
         "These reminders are aligned with your medical plan. "
         "This is not a medical advice."
     )
     for words in translations.values():
+        assert words["medicationTitle"]
         assert words["medicationIntro"]
 
 
@@ -290,9 +727,11 @@ def test_medication_list_is_below_reminder_time(page):
     content = medicine_list.group(0)
     assert "Example medicines" not in content
     assert "medicationStrengthNote" not in content
-    assert "Atorvastatin - 20mg" in content
-    assert "Apixaban - 5mg" in content
-    assert "AmLODIPine - 2.5mg" in content
+    assert re.findall(r"<li>(.*?)</li>", content) == [
+        "AmLODIPine - 2.5mg",
+        "Apixaban - 5.0mg",
+        "Atorvastatin - 20mg",
+    ]
     assert page.index('data-i="medicationTime"') < page.index(content)
     assert page.index(content) < page.index('data-i="medicationPrompt"')
 
@@ -322,6 +761,24 @@ def test_medication_refill_bar_is_translated_below_reminder(page, translations):
     assert 'class="medication-followup"' in page
     for words in translations.values():
         assert words["medicationRefill"]
+
+
+def test_book_medical_appointments_bar_shares_refill_style_below_it(client, page, translations):
+    followup = page.split('<div class="medication-followup">', maxsplit=1)[1].split(
+        '<div class="taken-state"', maxsplit=1
+    )[0]
+    bars = re.findall(r'<div class="medication-refill"[^>]*>.*?</div>', followup)
+    assert len(bars) == 2
+    assert 'data-i="medicationRefill"' in bars[0]
+    assert 'data-i="bookMedicalAppointments"' in bars[1]
+    assert "Book medical appointments" in bars[1]
+    assert translations["en"]["bookMedicalAppointments"] == "Book medical appointments"
+    for words in translations.values():
+        assert words["bookMedicalAppointments"]
+    css = client.get("/static/site.css").get_data(as_text=True)
+    refill_style = re.search(r"\.medication-refill\s*\{([^}]*)\}", css)
+    assert refill_style is not None
+    assert re.search(r"\bcursor:\s*pointer\s*;", refill_style.group(1))
 
 
 def test_medication_controls_share_a_width_group(page):
@@ -359,9 +816,9 @@ def test_kampung_activity_uses_supplied_icon(client, page, translations):
     assert page.count('data-i="yoga"') == 2
     assert page.count('data-i="kampung"') == 1
     assert "Kampung makan session" in page
-    assert "Chair yoga" in page
+    assert "Chair Yoga" in page
     assert translations["en"]["kampung"] == "Kampung makan session"
-    assert translations["en"]["yoga"] == "Chair yoga"
+    assert translations["en"]["yoga"] == "Chair Yoga"
     response = client.get("/static/art/kampung-makan.png")
     assert response.status_code == 200
     assert response.mimetype == "image/png"
