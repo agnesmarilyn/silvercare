@@ -1,4 +1,4 @@
-﻿import importlib
+import importlib
 import json
 import re
 import shutil
@@ -82,7 +82,7 @@ def source(name):
     try:
         src, fn, _ = env.loader.get_source(env, name)
         return src, Path(fn)
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None, None
 
 chain, queue = [], list(dict.fromkeys(rendered))

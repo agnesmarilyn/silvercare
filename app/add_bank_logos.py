@@ -1,4 +1,4 @@
-﻿import json
+import json
 import shutil
 from pathlib import Path
 
@@ -42,7 +42,7 @@ print("STEP 1: bank logos")
 for label, fname, key in BANKS:
     src = find(fname)
     if not src:
-        print("  %-5s %s  NOT FOUND" % (label, fname))
+        print(f"  {label:<5} {fname}  NOT FOUND")
         continue
     bk = BACKUP / ("bank_" + fname.lower())
     if not bk.exists():

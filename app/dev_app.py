@@ -1,4 +1,4 @@
-﻿import importlib
+import importlib
 import time
 
 from flask import request
@@ -8,7 +8,7 @@ app = getattr(mod, "app", None)
 if app is None:
     app = mod.create_app()
 
-TAG = '<script src="%s/store-icons.js?v=%d" defer></script>' % ((app.static_url_path or "/static"), int(time.time()))
+TAG = f'<script src="{app.static_url_path or "/static"}/store-icons.js?v={int(time.time())}" defer></script>'
 
 @app.after_request
 def add_store_icons(resp):
@@ -19,6 +19,6 @@ def add_store_icons(resp):
                 i = html.lower().rfind("</body>")
                 html = (html[:i] + TAG + html[i:]) if i != -1 else (html + TAG)
                 resp.set_data(html)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print("[dev_app] inject failed:", e)
     return resp
