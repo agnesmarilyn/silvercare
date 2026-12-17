@@ -6,6 +6,11 @@ Newest date first.
 
 ### Added
 
+- Setup guide section 10 (card 60): the owner's one-off steps for the container
+  registry (register `Microsoft.ContainerRegistry`, then the `AcrPull` and
+  `AcrPush` role assignments), plus a troubleshooting note for the 409
+  `MissingSubscriptionRegistration` deploy error. The error is recorded in
+  `bugfixes.md`.
 - An Azure Container Registry for the website image (card 59, step 2 of the
   container plan): `infra/registry.tf`, Basic plan in eastasia, admin user off,
   plus `registry_name` and `registry_login_server` outputs. The website itself is

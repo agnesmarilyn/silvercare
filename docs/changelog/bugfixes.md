@@ -1,5 +1,23 @@
 # Bug fixes
 
+## 2026-12-17: deploying the container registry failed with MissingSubscriptionRegistration
+
+- **Problem:** after the registry pull request was merged, the Deploy stage
+  (main build 145) stopped at "Apply the approved plan" with
+  `409 MissingSubscriptionRegistration: the subscription is not registered to use
+  namespace 'Microsoft.ContainerRegistry'`. Nothing was created and the live
+  site was unaffected (the publish step was skipped).
+- **Cause:** a subscription must be registered for each Azure service before it
+  can create resources of that type. The pipeline cannot do this: Terraform is
+  set to `resource_provider_registrations = "none"` and the pipeline may only
+  change one resource group. The service had never been used here.
+- **Fix:** the owner ran `az provider register --namespace
+  Microsoft.ContainerRegistry --wait`, then reran the failed Deploy stage
+  (build 146 succeeded). The registry exists and the live site stayed healthy.
+- **Regression risk:** low. It happens once per new Azure service type. The
+  steps are now in `docs/setup-azure-devops.md` section 10 and the troubleshooting
+  list, so register a service before merging a pull request that first uses it.
+
 ## 2026-12-17: choosing a language left the signed-in pages in English
 
 - **Problem:** choosing Chinese, Malay or Tamil translated the home page, but
