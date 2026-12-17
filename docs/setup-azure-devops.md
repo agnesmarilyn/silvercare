@@ -166,6 +166,13 @@ Never switch on the registry's admin user: it is a single shared password.
   `main`.
 - **A quota or region error**: the student subscription may not allow free hosting
   in East Asia. Stop and ask.
+- **The site shows an error right after the container switch**: look at
+  `az webapp log tail -g rg-gen-capstone -n <app_name>`. To go back at once,
+  repoint the site at an earlier image (the tags are commit hashes, see
+  `az acr repository show-tags -n <registry_name> --repository silvercare`):
+  `az webapp config container set -g rg-gen-capstone -n <app_name> --container-image-name <registry_login_server>/silvercare:<old tag>`.
+  The next pipeline run sets it back to that run's commit, so also revert the
+  pull request that broke it.
 - **Undo a bad release**: open the pull request that caused it and choose
   **Revert**, then merge the new pull request.
 - **The site is slow to open**: the free plan sleeps when nobody visits.
