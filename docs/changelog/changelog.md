@@ -47,6 +47,10 @@ Newest date first.
 
 ### Changed
 
+- The container now starts gunicorn with two workers of four threads each and an
+  explicit 30 second timeout (it used one worker). A request waiting for a paused
+  database no longer holds up `/health` and other visitors, so the container's
+  health check is less likely to fail while the database wakes.
 - The capstone write-up and demo script now describe the container setup (card
   63): the image in the Container Registry pulled with a managed identity, the
   pipeline building and pushing it, rollback by image tag, and the cost of about
@@ -91,6 +95,11 @@ Newest date first.
 
 ### Fixed
 
+- Deleting an activity that only had cancelled bookings no longer gives a server
+  error. The delete now checks for any booking row (a cancelled booking stays as
+  a row and its foreign key blocks the delete) and checks and deletes in one
+  statement. The administrator sees "That activity has bookings, so it cannot be
+  deleted." Found in a code review of `main`; recorded in `bugfixes.md`.
 - `scripts/azdo-tasks.ps1 list` works again. It asked for ids 2 to 999 in one
   call and got a 404; it now asks the board which cards exist and fetches them
   in batches of 200.
