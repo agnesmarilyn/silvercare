@@ -8,13 +8,23 @@ Singapore time.
 
 from datetime import UTC, timedelta, timezone
 
-from flask import Blueprint, current_app, render_template
+from flask import Blueprint, current_app, render_template, request
 
 from silvercare import auth
 from silvercare.auth import current_user, login_required
 
 SINGAPORE = timezone(timedelta(hours=8))
-KEYS = ("id", "title", "place", "starts_at", "capacity", "booked")
+KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category")
+
+# key, English name, picture. The key is what the database stores.
+CATEGORIES = (
+    ("exercise", "Exercise", "art/chair-yoga-seniors.png"),
+    ("learning", "Learning", "My Plan.png"),
+    ("social", "Social & Food", "art/kampung-makan.png"),
+    ("arts", "Arts & Music", "art/watercolour-palette.png"),
+)
+CATEGORY_KEYS = tuple(key for key, _name, _picture in CATEGORIES)
+DEFAULT_CATEGORY = "social"
 
 bp = Blueprint("activities", __name__)
 
@@ -33,7 +43,7 @@ class SqlActivityStore:
             cursor.execute(
                 "SELECT a.id, a.title, a.place, a.starts_at, a.capacity, "
                 "(SELECT COUNT(*) FROM bookings b "
-                "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked "
+                "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked, a.category "
                 "FROM activities a WHERE a.starts_at >= ? ORDER BY a.sort_order, a.starts_at, a.id",
                 (now,),
             )
@@ -66,6 +76,23 @@ def places_left_text(capacity: int, booked: int) -> str:
     return f"{left} place left" if left == 1 else f"{left} places left"
 
 
+def category_cards(activities):
+    """One card per category: how many activities it holds and how many the person booked."""
+    cards = []
+    for key, name, picture in CATEGORIES:
+        inside = [a for a in activities if a["category"] == key]
+        cards.append(
+            {
+                "key": key,
+                "name": name,
+                "picture": picture,
+                "count": len(inside),
+                "booked": sum(1 for a in inside if a["booked_by_me"]),
+            }
+        )
+    return cards
+
+
 @bp.get("/activities")
 @login_required
 def list_activities():
@@ -87,12 +114,22 @@ def list_activities():
             "places": places_left_text(row["capacity"], row["booked"]),
             "places_count": max(row["capacity"] - row["booked"], 0),
             "full": row["booked"] >= row["capacity"],
+            "category": row.get("category") or DEFAULT_CATEGORY,
         }
         for row in rows
     ]
+    chosen = request.args.get("category", "")
+    chosen = chosen if chosen in CATEGORY_KEYS else None
+    confirm = request.args.get("cancel", type=int) if chosen else None
+    cards = category_cards(activities)
+    if chosen:
+        activities = [a for a in activities if a["category"] == chosen]
     return render_template(
         "activities/list.html",
         activities=activities,
+        categories=cards,
+        chosen=next((c for c in cards if c["key"] == chosen), None),
+        confirm_id=confirm,
         user=user,
         can_book=is_senior,
         csrf_token=auth.csrf_token(),

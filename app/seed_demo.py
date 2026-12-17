@@ -83,16 +83,16 @@ def seed(cursor, data: dict, password_hashes: dict) -> None:
         found = _one(
             cursor, "SELECT id FROM activities WHERE title = ? AND is_demo = 1", activity["title"]
         )
-        values = (activity["place"], activity["starts_at"], activity["capacity"])
+        values = (activity["place"], activity["starts_at"], activity["capacity"], activity["category"])
         if found is None:
             cursor.execute(
-                "INSERT INTO activities (place, starts_at, capacity, title, is_demo) "
-                "VALUES (?, ?, ?, ?, 1)",
+                "INSERT INTO activities (place, starts_at, capacity, category, title, is_demo) "
+                "VALUES (?, ?, ?, ?, ?, 1)",
                 (*values, activity["title"]),
             )
         else:
             cursor.execute(
-                "UPDATE activities SET place = ?, starts_at = ?, capacity = ? WHERE id = ?",
+                "UPDATE activities SET place = ?, starts_at = ?, capacity = ?, category = ? WHERE id = ?",
                 (*values, found),
             )
     activity_ids = _ids(cursor, "activities", "title")

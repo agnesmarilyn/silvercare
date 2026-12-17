@@ -2,13 +2,51 @@
 {% block title %}Find activities{% endblock %}
 {% block body %}
 <section class="today">
+  {% if not chosen and can_book %}
   <h1 data-i="activities">{{ translations.en.activities }}</h1>
+  <p class="category-hint" data-i="whatToDo">{{ translations.en.whatToDo }}</p>
+  <nav class="tiles category-tiles" aria-label="Activity categories">
+    {% for card in categories %}
+    <a class="tile" href="/activities?category={{ card.key }}">
+      {% if card.booked %}<span class="category-badge" data-i="bookedCount" data-n="{{ card.booked }}">{{ card.booked }} booked</span>{% endif %}
+      <img data-tile-icon alt="" src="{{ url_for('static', filename=card.picture) }}">
+      <span>
+        <span data-i="cat{{ card.key|capitalize }}">{{ card.name }}</span>
+        <small data-i="activitiesCount" data-n="{{ card.count }}">{{ card.count }} activities</small>
+      </span>
+    </a>
+    {% endfor %}
+  </nav>
+  {% else %}
+  {% if chosen %}
+  <a class="page-button back-button" href="/activities" data-i="allActivities">{{ translations.en.allActivities }}</a>
+  <h1 data-i="cat{{ chosen.key|capitalize }}">{{ chosen.name }}</h1>
+  {% else %}
+  <h1 data-i="activities">{{ translations.en.activities }}</h1>
+  {% endif %}
   {% if activities %}
   <div class="today-list">
     {% for activity in activities %}
-    <article class="today-event{% if activity.full %} is-full{% endif %}">
+    <article class="today-event{% if activity.full and not activity.booked_by_me %} is-full{% endif %}">
+      {% if activity.booked_by_me and can_book and confirm_id == activity.id %}
       <div>
-        {% if activity.full %}
+        <h2>{{ activity.title }}</h2>
+        <p><time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time><br>{{ activity.place }}</p>
+        <p class="confirm-question" role="alert" data-i="cancelThisBooking">{{ translations.en.cancelThisBooking }}</p>
+        <div class="confirm-row">
+          <form method="post" action="/bookings/{{ activity.id }}/cancel">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="return_to" value="activities">
+            <input type="hidden" name="category" value="{{ chosen.key if chosen else '' }}">
+            <button class="page-button page-button--danger" type="submit"><span data-i="yesCancel">{{ translations.en.yesCancel }}</span><span class="visually-hidden"> {{ activity.title }}</span></button>
+          </form>
+          <a class="page-button" href="/activities?category={{ chosen.key }}" data-i="noKeep">{{ translations.en.noKeep }}</a>
+        </div>
+      </div>
+      {% else %}
+      <div>
+        {% if activity.booked_by_me %}
+        {% elif activity.full %}
         <span class="tag" data-i="full">{{ translations.en.full }}</span>
         {% else %}
         <span class="tag" data-i="placesLeft" data-n="{{ activity.places_count }}">{{ activity.places }}</span>
@@ -18,12 +56,18 @@
       </div>
       {% if can_book %}
       {% if activity.booked_by_me %}
-      <span class="tag" data-i="youAreBooked">{{ translations.en.youAreBooked }}</span>
+      <div class="card-actions">
+        <span class="tag" data-i="youAreBooked">{{ translations.en.youAreBooked }}</span>
+        <a class="page-button" href="/activities?category={{ chosen.key if chosen else activity.category }}&amp;cancel={{ activity.id }}"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden"> {{ activity.title }}</span></a>
+      </div>
       {% elif not activity.full %}
       <form method="post" action="/activities/{{ activity.id }}/book">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="return_to" value="activities">
+        <input type="hidden" name="category" value="{{ chosen.key if chosen else '' }}">
         <button class="page-button" type="submit"><span data-i="bookButton">{{ translations.en.bookButton }}</span><span class="visually-hidden"> {{ activity.title }}</span></button>
       </form>
+      {% endif %}
       {% endif %}
       {% endif %}
     </article>
@@ -31,6 +75,7 @@
   </div>
   {% else %}
   <p data-i="noActivities">{{ translations.en.noActivities }}</p>
+  {% endif %}
   {% endif %}
 </section>
 {% endblock %}

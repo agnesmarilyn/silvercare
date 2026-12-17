@@ -15,10 +15,11 @@ from flask import (
     redirect,
     render_template,
     request,
+    url_for,
 )
 
 from silvercare import auth
-from silvercare.activities import utc_iso, when
+from silvercare.activities import CATEGORY_KEYS, utc_iso, when
 from silvercare.auth import current_user, login_required
 
 BOOKED, ALREADY, FULL, CLOSED = "booked", "already", "full", "closed"
@@ -127,6 +128,20 @@ def _audit(user, action, activity_id):
     current_app.config["STORE"].add_audit_event(user["id"], action, f"activities/{activity_id}")
 
 
+def _back(default):
+    """Where to go after booking or cancelling.
+
+    The activities page sends `return_to=activities` (and the category being viewed) so the
+    person stays there. Anything else goes to `default`. Only known category keys are used.
+    """
+    if request.form.get("return_to") == "activities":
+        category = request.form.get("category", "")
+        if category in CATEGORY_KEYS:
+            return redirect(url_for("activities.list_activities", category=category))
+        return redirect(url_for("activities.list_activities"))
+    return redirect(default)
+
+
 @bp.before_request
 def guard():
     if request.method == "POST":
@@ -169,7 +184,7 @@ def book(activity_id):
     if result == BOOKED:
         _audit(user, "booking.create", activity_id)
         flash("You are booked. See you there!")
-        return redirect("/bookings")
+        return _back("/bookings")
     flash(
         {
             ALREADY: "You have already booked this activity.",
@@ -178,7 +193,7 @@ def book(activity_id):
         }[result],
         "error",
     )
-    return redirect("/activities")
+    return _back("/activities")
 
 
 @bp.post("/bookings/<int:activity_id>/cancel")
@@ -191,4 +206,4 @@ def cancel(activity_id):
         flash("Your booking is cancelled.")
     else:
         flash("That booking could not be cancelled.", "error")
-    return redirect("/bookings")
+    return _back("/bookings")

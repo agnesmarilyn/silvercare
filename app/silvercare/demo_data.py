@@ -40,6 +40,7 @@ ACTIVITIES = [
     ("Gardening morning", "Rooftop Garden", 9, 9, 8),
     ("Movie matinee", "Community Club, Hall B", 12, 14, 25),
 ]
+CATEGORY_OF = {"Craft hour": "arts", "Tai chi in the park": "exercise", "Tea and chat": "social", "Phone skills class": "learning", "Karaoke afternoon": "arts", "Walking club": "exercise", "Chair yoga": "exercise", "Board games": "social", "Gardening morning": "social", "Movie matinee": "arts"}
 FULL_ACTIVITY = "Craft hour"
 ALMOST_FULL_ACTIVITY = "Phone skills class"
 
@@ -106,6 +107,7 @@ def build_demo_data(today: date, seed: int = SEED) -> dict:
             "place": place,
             "starts_at": _utc(today + timedelta(days=days), hour),
             "capacity": capacity,
+            "category": CATEGORY_OF[title],
         }
         for title, place, days, hour, capacity in ACTIVITIES
     ]

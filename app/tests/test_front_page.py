@@ -230,7 +230,15 @@ def test_every_label_on_each_signed_in_page_can_be_translated():
     browser = Browser(app)
     browser.login()
     labels = set()
-    for path in ("/activities", "/bookings", "/care", "/reminders", "/account"):
+    for path in (
+        "/activities",
+        "/activities?category=social",
+        "/activities?category=social&cancel=1",
+        "/bookings",
+        "/care",
+        "/reminders",
+        "/account",
+    ):
         labels |= set(re.findall(r'data-i="(\w+)"', text(browser.get(path))))
     assert labels
     for language in words.values():
@@ -300,3 +308,30 @@ def test_every_activity_picture_exists_in_the_static_folder():
     art = Path(__file__).resolve().parent.parent / "silvercare" / "static" / "art"
     for _word, file in home.ICONS:
         assert (art / file).is_file(), file
+
+
+@pytest.mark.parametrize("path", ["/activities", "/bookings", "/care", "/reminders", "/account"])
+def test_every_page_has_a_home_button_and_the_home_tiles_at_the_bottom(path):
+    from test_activities import CRAFT, FakeActivities
+    from test_care import FakeCare
+
+    store = FakeStore()
+    store.add("rani", GOOD_PASSWORD, display_name="Rani Devi")
+    app = create_app(
+        store=store,
+        activity_store=FakeActivities([dict(CRAFT)]),
+        booking_store=FakeBookings([]),
+        care_store=FakeCare(),
+        reminder_store=FakeReminders([]),
+        clock=Clock(),
+        environ={"SILVERCARE_SECRET_KEY": KEY},
+    )
+    app.testing = True
+    browser = Browser(app)
+    browser.login()
+    html = text(browser.get(path))
+    header, body = html.split("</header>", 1)
+    assert 'class="help" href="/"' in header  # the Home button at the top
+    for link in ("/bookings", "/activities", "/reminders", "/care"):
+        assert f'href="{link}"' in body
+    assert body.index('class="tiles page-tiles"') > body.index("<h1")  # tiles come after the content
