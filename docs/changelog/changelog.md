@@ -6,6 +6,9 @@ Newest date first.
 
 ### Added
 
+- A "Book medical appointments" tab below "Medication refill" on the Medical
+  plans screen, matching its colour and width and translated across all four
+  supported languages.
 - A dark-mode toggle beside high contrast in the display settings. Each
   preference is saved separately in the visitor's browser and remains selected
   between visits.
@@ -28,6 +31,55 @@ Newest date first.
     `bookings` (`grants.sql`). Apply it with `db.apply_grants` before this
     deploys, or the page shows a database error. See
     `docs/stage2-database-setup.md`, section 7.
+
+### Changed
+
+- The help screen no longer says "You don't have to speak" and shows eight
+  choices in the requested two-column order on the web view, including Public
+  Transport and Grab Food. All choices share the same style and show a hand
+  cursor on hover.
+- The How can we help? page heading now uses bold Arial with Noto Sans and
+  sans-serif fallbacks.
+- The My Caregivers page heading now uses bold Arial with Noto Sans and
+  sans-serif fallbacks.
+- The My Plan page heading now uses bold Arial with Noto Sans and sans-serif
+  fallbacks.
+- The Find Activities page heading now uses bold Arial with Noto Sans and
+  sans-serif fallbacks.
+- The time-based greeting heading is now bold.
+- Home navigation labels now read "Medical Plan", "My Plan", "Find Activities",
+  and "My Caregivers". The greeting heading uses Arial with Noto Sans and
+  sans-serif fallbacks.
+- The Medical Plan heading is now bold.
+- The English Medical plans heading is now "Medical Plan" and uses Arial with
+  Noto Sans and sans-serif fallbacks.
+- The medication list is now ordered as AmLODIPine, Apixaban, and Atorvastatin;
+  Apixaban is displayed as 5.0mg.
+- The home page replaces "Activities" with a greeting based on Singapore time:
+  Good Morning before noon, Good Afternoon from noon to 5:59 pm, and Good
+  Evening from 6 pm. It also shows "Your day at a glance" (`2.25rem` / 36 px at
+  the default size); the greeting updates as the day changes, all four supported
+  languages have translations, and the Activities feature and navigation stay
+  intact.
+  - Purpose: greet seniors warmly for the time of day while keeping the
+    activities screen easy to open and the subtitle clearly readable for older
+    adults.
+  - Behavior: uses Singapore time (`Asia/Singapore`), updates automatically
+    while the page stays open, and translates across English, Chinese, Malay,
+    and Tamil.
+  - Constraints: browser-side time formatting relies on the visitor's device
+    clock and `Intl.DateTimeFormat`; initial server HTML renders "Good
+    Morning" before `site.js` updates it.
+- The medication screen heading now reads "Medical plans" instead of
+  "Medication reminders" across English, Chinese, Malay, and Tamil.
+  - Constraints: the new Chinese, Malay, and Tamil wording should be checked by
+    fluent speakers.
+
+### Removed
+
+- Unused `app/silvercare/static/art/garden-icon.svg` (confirmed unreferenced;
+  garden items use `sunflower.png`) and workspace `.vscode/settings.json`.
+
 ## 2026-12-15
 
 ### Added
@@ -49,16 +101,6 @@ Newest date first.
 - Malay is available as a fully translated app language, between Chinese and
   Tamil.
 
-### Changed
-
-- The Find activities title is now "Kampung makan session".
-- The kampung makan and watercolour icons now have transparent backgrounds.
-  The kampung icon is optimized to less than 1 MB.
-- The kampung makan illustration has been replaced with the latest supplied
-  image, retaining its transparent background and sub-1 MB size.
-
-### Added
-
 - Audit events for sign-in, and an 8-hour limit on every session.
   - Purpose: close two gaps from the security review of the sign-in code.
   - Behavior: sign-ins, wrong passwords, lockouts, registrations and sign-outs
@@ -71,21 +113,6 @@ Newest date first.
   - Constraints: everyone who was signed in when this deploys has to sign in
     once more, because old sessions have no start time. Reading the audit events
     is not built yet; use the Query editor.
-
-### Fixed
-
-- The database permissions file (`grants.sql`) is accepted by Azure SQL: INSERT
-  on accounts is table-wide because SQL Server has no column list for INSERT. See
-  `docs/changelog/bugfixes.md`.
-- A sign-in whose first database try times out while the free database wakes
-  up now retries and shows the "waking up" page instead of a raw server error.
-  See `docs/changelog/bugfixes.md`.
-- A web request no longer waits so long for a paused database that gunicorn
-  kills it. See `docs/changelog/bugfixes.md`.
-- A paused free database no longer produces a raw server error on sign-in. See
-  `docs/changelog/bugfixes.md`.
-
-### Added
 
 - Sign-in for the website: register, sign in and sign out, plus an account page
   and an administrator page (`app/silvercare/auth.py`, `accounts.py`, templates
@@ -104,17 +131,6 @@ Newest date first.
     page links to sign-in yet. The SQL has only been tested against a stand-in
     database, so check it on the live site after deployment.
 
-### Changed
-
-- `docs/stage2-database-setup.md` section 5 (Key Vault) now has the step that
-  makes Azure look the session key up again, and a check that it resolved.
-  - Purpose: a restart alone does not clear Azure's remembered failure.
-  - Behavior: documents only; nothing in the site or Terraform changes.
-  - Constraints: use a file for the setting, because the parentheses in the
-    value break `az` on Windows.
-
-### Added
-
 - Terraform for a Key Vault (`infra/keyvault.tf`) that holds the key signing the
   website's sign-in sessions, and a setting that points the website at it.
   - Purpose: keep the session key out of the Terraform records, the repository
@@ -127,20 +143,6 @@ Newest date first.
     protection is off so the name can be reused; soft delete keeps deleted
     secrets for 7 days. The vault accepts public requests because the free web
     plan has no fixed address.
-
-### Changed
-
-- `app/requirements.txt` now lists `mssql-python==1.19.0`, the SQL driver the
-  website needs to reach the database.
-  - Purpose: let the website open a database connection with its own identity.
-  - Behavior: the next deployment installs the driver. Nothing in the site calls
-    the database yet.
-  - Constraints: the driver already worked on App Service in the throwaway
-    test, but check the site still starts after the deployment.
-- `docs/stage2-database-setup.md` uses the firewall rule name `owner-laptop`
-  throughout, matching the commands the owner actually ran.
-
-### Added
 
 - A section in `docs/stage2-database-setup.md` for adding the other group
   members as database owners (`db_owner`).
@@ -204,6 +206,26 @@ Newest date first.
 
 ### Changed
 
+- The Find activities title is now "Kampung makan session".
+- The kampung makan and watercolour icons now have transparent backgrounds.
+  The kampung icon is optimized to less than 1 MB.
+- The kampung makan illustration has been replaced with the latest supplied
+  image, retaining its transparent background and sub-1 MB size.
+- `docs/stage2-database-setup.md` section 5 (Key Vault) now has the step that
+  makes Azure look the session key up again, and a check that it resolved.
+  - Purpose: a restart alone does not clear Azure's remembered failure.
+  - Behavior: documents only; nothing in the site or Terraform changes.
+  - Constraints: use a file for the setting, because the parentheses in the
+    value break `az` on Windows.
+- `app/requirements.txt` now lists `mssql-python==1.19.0`, the SQL driver the
+  website needs to reach the database.
+  - Purpose: let the website open a database connection with its own identity.
+  - Behavior: the next deployment installs the driver. Nothing in the site calls
+    the database yet.
+  - Constraints: the driver already worked on App Service in the throwaway
+    test, but check the site still starts after the deployment.
+- `docs/stage2-database-setup.md` uses the firewall rule name `owner-laptop`
+  throughout, matching the commands the owner actually ran.
 - The stage 2 database is changing from PostgreSQL Flexible Server to the free
   Azure SQL Database offer. The design and infrastructure brief now say Azure
   SQL, and the site can stay on the free App Service plan because Azure SQL does
@@ -215,6 +237,19 @@ Newest date first.
 - `infra/bootstrap.ps1` now also registers the `Microsoft.Sql` service, and
   `scripts/terraform-init.sh` now requires the pipeline variables
   `SQL_ADMIN_LOGIN` and `SQL_ADMIN_OBJECT_ID`.
+
+### Fixed
+
+- The database permissions file (`grants.sql`) is accepted by Azure SQL: INSERT
+  on accounts is table-wide because SQL Server has no column list for INSERT.
+  See `docs/changelog/bugfixes.md`.
+- A sign-in whose first database try times out while the free database wakes
+  up now retries and shows the "waking up" page instead of a raw server error.
+  See `docs/changelog/bugfixes.md`.
+- A web request no longer waits so long for a paused database that gunicorn
+  kills it. See `docs/changelog/bugfixes.md`.
+- A paused free database no longer produces a raw server error on sign-in. See
+  `docs/changelog/bugfixes.md`.
 
 ### Removed
 
@@ -309,7 +344,7 @@ Newest date first.
 
 ### Fixed
 
-- The "Get help" message box now has an accessible name, so screen readers
+- The "Get Help" message box now has an accessible name, so screen readers
   announce what it is for instead of just "edit text".
 - The infrastructure diagram is now readable when draw.io uses its dark theme.
 
