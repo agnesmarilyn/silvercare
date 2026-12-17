@@ -269,25 +269,6 @@ html[lang^=ta] .today h1 {
   object-fit: contain;
 }
 
-.garden-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 9px;
-  margin: 8px 0 3px;
-}
-
-.garden-title h2 {
-  margin: 0;
-}
-
-.garden-icon {
-  width: 64px;
-  height: 64px;
-  flex: none;
-  order: 2;
-}
-
 .today-event p {
   margin: 0;
   color: var(--muted);
