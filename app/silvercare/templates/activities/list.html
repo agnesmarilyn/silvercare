@@ -2,23 +2,27 @@
 {% block title %}Find activities{% endblock %}
 {% block body %}
 <section class="today">
-  <h1>Find activities</h1>
+  <h1 data-i="activities">{{ translations.en.activities }}</h1>
   {% if activities %}
   <div class="today-list">
     {% for activity in activities %}
     <article class="today-event{% if activity.full %} is-full{% endif %}">
       <div>
-        <span class="tag">{{ activity.places }}</span>
+        {% if activity.full %}
+        <span class="tag" data-i="full">{{ translations.en.full }}</span>
+        {% else %}
+        <span class="tag" data-i="placesLeft" data-n="{{ activity.places_count }}">{{ activity.places }}</span>
+        {% endif %}
         <h2>{{ activity.title }}</h2>
-        <p>{{ activity.when }}<br>{{ activity.place }}</p>
+        <p><time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time><br>{{ activity.place }}</p>
       </div>
       {% if can_book %}
       {% if activity.booked_by_me %}
-      <span class="tag">You are booked</span>
+      <span class="tag" data-i="youAreBooked">{{ translations.en.youAreBooked }}</span>
       {% elif not activity.full %}
       <form method="post" action="/activities/{{ activity.id }}/book">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="page-button" type="submit">Book<span class="visually-hidden"> {{ activity.title }}</span></button>
+        <button class="page-button" type="submit"><span data-i="bookButton">{{ translations.en.bookButton }}</span><span class="visually-hidden"> {{ activity.title }}</span></button>
       </form>
       {% endif %}
       {% endif %}
@@ -26,7 +30,7 @@
     {% endfor %}
   </div>
   {% else %}
-  <p>No activities are planned yet. Please check again soon.</p>
+  <p data-i="noActivities">{{ translations.en.noActivities }}</p>
   {% endif %}
 </section>
 {% endblock %}

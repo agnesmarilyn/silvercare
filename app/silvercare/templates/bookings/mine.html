@@ -2,24 +2,24 @@
 {% block title %}My bookings{% endblock %}
 {% block body %}
 <section class="today">
-  <h1>My bookings</h1>
+  <h1 data-i="navBookings">{{ translations.en.navBookings }}</h1>
   {% if bookings %}
   <div class="today-list">
     {% for booking in bookings %}
     <article class="today-event">
       <div>
         <h2>{{ booking.title }}</h2>
-        <p>{{ booking.when }}<br>{{ booking.place }}</p>
+        <p><time data-datetime="{{ booking.starts_at_iso }}">{{ booking.when }}</time><br>{{ booking.place }}</p>
       </div>
       <form method="post" action="/bookings/{{ booking.id }}/cancel">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="page-button" type="submit">Cancel<span class="visually-hidden"> {{ booking.title }}</span></button>
+        <button class="page-button" type="submit"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden"> {{ booking.title }}</span></button>
       </form>
     </article>
     {% endfor %}
   </div>
   {% else %}
-  <p>You have no bookings yet. <a href="/activities">Find an activity</a> to join.</p>
+  <p><span data-i="noBookingsYet">{{ translations.en.noBookingsYet }}</span> <a href="/activities" data-i="findActivity">{{ translations.en.findActivity }}</a> <span data-i="toJoin">{{ translations.en.toJoin }}</span></p>
   {% endif %}
 </section>
 {% endblock %}

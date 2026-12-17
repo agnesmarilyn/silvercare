@@ -2,11 +2,11 @@
 {% block title %}Your account{% endblock %}
 {% block body %}
 <section class="today">
-  <h1>Hello, {{ user.display_name }}</h1>
-  <p>You are signed in as {{ user.username }}.</p>
+  <h1><span data-i="hello">{{ translations.en.hello }}</span> {{ user.display_name }}</h1>
+  <p data-i="signedInAs" data-username="{{ user.username }}">You are signed in as {{ user.username }}.</p>
   <form method="post" action="/logout">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button class="page-button" type="submit">Sign out</button>
+    <button class="page-button" type="submit" data-i="signOut">{{ translations.en.signOut }}</button>
   </form>
 </section>
 {% endblock %}

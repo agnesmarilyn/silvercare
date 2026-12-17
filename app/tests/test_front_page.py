@@ -135,6 +135,8 @@ def test_a_senior_sees_their_name_and_next_two_bookings(browser):
     assert "Chair yoga" in html and "10:00 am" in html and "Ang Mo Kio Community Club" in html
     assert "TODAY · BOOKED" in html
     assert "Community garden visit" in html and "Thu 17 Dec" in html
+    assert 'data-date="2026-12-17T06:00:00+00:00"' in html
+    assert 'data-time="2026-12-17T06:00:00+00:00"' in html
     assert "Third thing" not in html
 
 
@@ -198,6 +200,38 @@ def test_every_label_on_the_new_pages_can_be_translated(browser):
     browser.login()
     pages = text(browser.get("/")) + text(make_browser().get("/")) + text(browser.get("/singpass"))
     labels = set(re.findall(r'data-i="(\w+)"', pages))
+    assert labels
+    for language in words.values():
+        assert labels <= language.keys()
+
+
+def test_every_label_on_each_signed_in_page_can_be_translated():
+    import json
+    from pathlib import Path
+
+    from test_activities import CRAFT, FakeActivities
+    from test_care import FakeCare
+
+    words = json.loads(
+        (Path(__file__).parents[1] / "silvercare" / "translations.json").read_text(encoding="utf-8")
+    )
+    store = FakeStore()
+    store.add("rani", GOOD_PASSWORD, display_name="Rani Devi")
+    app = create_app(
+        store=store,
+        activity_store=FakeActivities([dict(CRAFT)]),
+        booking_store=FakeBookings([]),
+        care_store=FakeCare(),
+        reminder_store=FakeReminders([]),
+        clock=Clock(),
+        environ={"SILVERCARE_SECRET_KEY": KEY},
+    )
+    app.testing = True
+    browser = Browser(app)
+    browser.login()
+    labels = set()
+    for path in ("/activities", "/bookings", "/care", "/reminders", "/account"):
+        labels |= set(re.findall(r'data-i="(\w+)"', text(browser.get(path))))
     assert labels
     for language in words.values():
         assert labels <= language.keys()

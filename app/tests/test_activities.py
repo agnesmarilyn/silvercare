@@ -116,6 +116,7 @@ def test_it_shows_title_place_and_singapore_time(browser):
     assert "Community Club, Room 2" in html
     assert "Thu 17 Dec" in html
     assert "2:00 pm" in html
+    assert 'data-datetime="2026-12-17T06:00:00+00:00"' in html
 
 
 def test_it_says_how_many_places_are_left(browser):
@@ -142,7 +143,7 @@ def test_places_left_never_goes_below_zero(browser, activities):
     html = page(browser)
     card = html.split("<article")[1]
     before_title = card.split("Craft hour")[0]
-    places = before_title.split('<span class="tag">')[1].split("</span>")[0]
+    places = before_title.split('<span class="tag"')[1].split(">", 1)[1].split("</span>")[0]
     assert places.strip() == "Full"
 
 

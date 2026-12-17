@@ -1,5 +1,26 @@
 # Bug fixes
 
+## 2026-12-17: choosing a language left the signed-in pages in English
+
+- **Problem:** choosing Chinese, Malay or Tamil translated the home page, but
+  the signed-in pages (Find activities, My bookings, Ask for help, Reminders,
+  Your account) kept English navigation, headings, buttons and dates.
+- **Cause:** only the home page's text was linked to translation keys
+  (`data-i`), and dates were built in English on the server. The signed-in
+  templates used plain text, so `page.js` had nothing to swap.
+- **Fix:** the signed-in templates now use `data-i` labels, with new keys in
+  `translations.json` in all four languages, and carry each date's UTC instant
+  (`data-datetime`, `data-date`, `data-time`). `page.js` formats those instants
+  in Singapore time with the browser's locale data and fills the `{n}` and
+  `{username}` placeholders. Activity titles and places stay as stored
+  (translating them is a pending group decision); care-request types and
+  statuses and typed messages are unchanged.
+- **Regression risk:** low to medium. The English text shown before the script
+  runs is unchanged and 302 tests pass. New static text must be linked with
+  `data-i` and added to all four languages, or the key-parity and
+  label-coverage tests fail. The new Chinese, Malay and Tamil wording needs a
+  fluent speaker's check.
+
 ## 2026-12-17: signing in while the database was paused sent the visitor back to a blank sign-in page
 
 - **Problem:** pressing Sign in with the database paused showed the "waking up"

@@ -31,10 +31,61 @@ function savePreference(name, value) {
   }
 }
 
+function fillTemplate(text, element) {
+  return text.replace(/\{(\w+)\}/g, (match, name) =>
+    element.dataset[name] === undefined ? match : element.dataset[name]
+  );
+}
+
+function formatDateTime(value, options) {
+  const locale = document.documentElement.lang || "en-SG";
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      timeZone: "Asia/Singapore",
+      ...options,
+    }).format(new Date(value));
+  } catch {
+    return value;
+  }
+}
+
 function setLanguage(newLanguage) {
   document.documentElement.lang = PAGE_LANGUAGES[newLanguage];
   document.querySelectorAll("[data-i]").forEach((element) => {
-    element.textContent = translations[newLanguage][element.dataset.i];
+    const key = element.dataset.i;
+    let value = translations[newLanguage][key];
+    if (value === undefined) {
+      return;
+    }
+    if (element.dataset.n !== undefined) {
+      const singular = `${key}One`;
+      if (element.dataset.n === "1" && Object.hasOwn(translations[newLanguage], singular)) {
+        value = translations[newLanguage][singular];
+      }
+    }
+    element.textContent = fillTemplate(value, element);
+  });
+  document.querySelectorAll("[data-datetime]").forEach((element) => {
+    element.textContent = formatDateTime(element.dataset.datetime, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  });
+  document.querySelectorAll("[data-date]").forEach((element) => {
+    element.textContent = formatDateTime(element.dataset.date, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
+  });
+  document.querySelectorAll("[data-time]").forEach((element) => {
+    element.textContent = formatDateTime(element.dataset.time, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
   });
   document.querySelectorAll("[data-lang]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.lang === newLanguage));

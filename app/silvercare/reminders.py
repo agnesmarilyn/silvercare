@@ -11,7 +11,7 @@ from flask import (
 )
 
 from silvercare import auth
-from silvercare.activities import when
+from silvercare.activities import utc_iso, when
 from silvercare.auth import current_user, login_required
 
 KEYS = ("id", "title", "remind_at", "seen")
@@ -80,7 +80,13 @@ def my_reminders():
     user = _senior()
     rows = current_app.config["REMINDER_STORE"].mine(user["id"])
     reminders = [
-        {"id": r["id"], "title": r["title"], "when": when(r["remind_at"]), "seen": r["seen"]}
+        {
+            "id": r["id"],
+            "title": r["title"],
+            "remind_at_iso": utc_iso(r["remind_at"]),
+            "when": when(r["remind_at"]),
+            "seen": r["seen"],
+        }
         for r in rows
     ]
     return render_template(
