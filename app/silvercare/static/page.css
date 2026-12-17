@@ -63,7 +63,7 @@ a.brand {
   padding: 12px 20px;
   border: 2px solid var(--green);
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
   color: var(--green);
   font-weight: 800;
   text-decoration: none;
@@ -95,7 +95,7 @@ a.brand {
   padding: 10px 24px;
   border: 2px solid var(--green);
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
   color: var(--green);
   font-weight: 800;
 }
@@ -171,6 +171,8 @@ a.brand {
   padding: 12px;
   border: 2px solid var(--green);
   border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
 }
 
@@ -429,7 +431,7 @@ a.tile {
   padding: 2px 12px;
   border-radius: 999px;
   background: var(--green);
-  color: white;
+  color: var(--paper);
   font-size: .95rem;
 }
 
@@ -472,4 +474,28 @@ a.page-button {
 
 .page-button--danger:hover {
   background: #fbeaea;
+}
+
+/* Dark mode: the cards, messages and buttons that had fixed light colours. */
+body.dark .today-event.is-full {
+  background: #2b2a22;
+}
+
+body.dark .today-event.is-full .tag {
+  background: #4a4330;
+}
+
+body.dark .page-message--error {
+  border-color: #ffb4b4;
+  background: #3b2222;
+  color: #ffb4b4;
+}
+
+body.dark .page-button--danger {
+  border-color: #ffb4b4;
+  color: #ffb4b4;
+}
+
+body.dark .page-button--danger:hover {
+  background: #3b2222;
 }

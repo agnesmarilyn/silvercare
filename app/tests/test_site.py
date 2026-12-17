@@ -131,3 +131,10 @@ def test_not_found_words_exist(translations, lang):
 
 def test_not_found_script_loads(client):
     assert client.get("/static/not_found.js").status_code == 200
+
+
+@pytest.mark.parametrize("sheet", ["page.css", "not_found.css"])
+def test_buttons_follow_the_theme_instead_of_a_fixed_white(sheet):
+    # A fixed white background stays white in dark mode (the Sign out button did).
+    css = (Path(__file__).parents[1] / "silvercare" / "static" / sheet).read_text(encoding="utf-8")
+    assert not re.search(r"background(-color)?:\s*(white|#fff|#ffffff)\s*;", css, re.IGNORECASE)

@@ -4,6 +4,13 @@ Newest date first.
 
 ## 2026-12-18
 
+### Fixed
+
+- Buttons that stayed white in dark mode (Sign out, Book, Cancel, the top-of-page
+  links, and the language buttons on the not-found page) now follow the theme.
+  Full activity cards, error messages and the cancel confirmation also have dark
+  mode colours (card 76).
+
 ### Added
 
 - Activity categories. Find Activities opens on four big cards (Exercise, Learning,
