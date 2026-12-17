@@ -38,6 +38,14 @@ Newest date first.
 
 ### Changed
 
+- The website now runs from a container image (card 61, step 3 of the container
+  plan). On a merge to `main` the Plan stage builds the image and pushes it to
+  the registry tagged with the commit (`scripts/push-image.sh`); Terraform then
+  points the web app at that tag (new `image_tag` variable, pulled with the
+  website's managed identity, `WEBSITES_PORT=8000`, still on the free plan).
+  The zip packaging and publish steps and the Python runtime settings are
+  removed. The sign-in, database and Key Vault settings are unchanged. Setup
+  guide troubleshooting now explains how to repoint the site at an earlier image.
 - The draft container plan now records the decision (card 57): the website pulls
   its image from the registry with a role assignment (`AcrPull`) and the pipeline
   pushes with another (`AcrPush`), both made once by the owner. No registry

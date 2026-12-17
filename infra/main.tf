@@ -42,13 +42,18 @@ resource "azurerm_linux_web_app" "main" {
 
   site_config {
     always_on           = false # Not available on the free plan.
-    app_command_line    = "gunicorn --bind=0.0.0.0:8000 \"silvercare:create_app()\""
     ftps_state          = "Disabled"
     http2_enabled       = true
     minimum_tls_version = "1.2"
 
+    # The site runs from a container image in our own registry. It pulls with
+    # its managed identity (the AcrPull role, see registry.tf), so no registry
+    # password exists. The image's own start command runs gunicorn.
+    container_registry_use_managed_identity = true
+
     application_stack {
-      python_version = "3.13"
+      docker_image_name   = "silvercare:${var.image_tag}"
+      docker_registry_url = "https://${azurerm_container_registry.main.login_server}"
     }
   }
 
@@ -70,10 +75,13 @@ resource "azurerm_linux_web_app" "main" {
   }
 
   app_settings = {
-    SCM_DO_BUILD_DURING_DEPLOYMENT = "true"
-    SILVERCARE_SQL_SERVER          = azurerm_mssql_server.main.fully_qualified_domain_name
-    SILVERCARE_SQL_DATABASE        = local.sql_database_name
-    SILVERCARE_SQL_AUTH            = "ActiveDirectoryMSI"
+    # The container listens on 8000 and keeps nothing between restarts.
+    WEBSITES_PORT                       = "8000"
+    WEBSITES_ENABLE_APP_SERVICE_STORAGE = "false"
+
+    SILVERCARE_SQL_SERVER   = azurerm_mssql_server.main.fully_qualified_domain_name
+    SILVERCARE_SQL_DATABASE = local.sql_database_name
+    SILVERCARE_SQL_AUTH     = "ActiveDirectoryMSI"
 
     # Azure fills this in from the vault at start-up. Until the owner stores the
     # secret, the setting stays unresolved and the site must not use it.
