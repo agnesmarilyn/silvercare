@@ -4,6 +4,16 @@ Newest date first.
 
 ## 2026-12-17
 
+### Added
+
+- Capstone documents for card 18: a write-up
+  (`docs/capstone/write-up.md`) and a live demo script
+  (`docs/capstone/demo-script.md`). The write-up covers the purpose, features,
+  architecture, security, delivery and how the project meets each capstone
+  requirement, and reuses the current architecture diagram in
+  `docs/infra-diagrams/`. The demo script runs through the visitor,
+  administrator and senior flows in order, using the fictional seed accounts.
+
 ### Changed
 
 - The sign-in page now stays put while a paused database wakes (card 51).
