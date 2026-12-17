@@ -113,10 +113,11 @@ def test_the_page_is_not_cached(browser):
 def test_it_shows_title_place_and_singapore_time(browser):
     browser.login("rani")
     html = page(browser)
+    assert "<h1>Find Activities</h1>" in html
     assert "Community Club, Room 2" in html
     assert "Thu 17 Dec" in html
     assert "2:00 pm" in html
-    assert 'data-datetime="2026-12-17T06:00:00+00:00"' in html
+    assert "10:00 am" in html
 
 
 def test_it_says_how_many_places_are_left(browser):

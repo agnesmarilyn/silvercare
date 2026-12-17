@@ -139,6 +139,7 @@
   SilverCare logo SVG as the favicon.
 - **Regression risk:** low. A test checks the favicon link on all three page
   types, and the existing logo asset is already served as SVG.
+
 ## 2026-12-16: the database permissions file was rejected by Azure SQL
 
 - **Problem:** running `db.apply_grants` (section 6, step 2) failed with
