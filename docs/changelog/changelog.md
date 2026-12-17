@@ -2,6 +2,35 @@
 
 Newest date first.
 
+## 2026-12-18
+
+### Added
+
+- Activity categories. Find Activities opens on four big cards (Exercise, Learning,
+  Social & Food, Arts & Music) with the number of activities in each and a badge
+  for the ones the person booked. A card opens only that category's list
+  (`/activities?category=<key>`). Administrators choose a category on the activity
+  form. New `category` column on `activities` (added by `schema.sql` to existing
+  databases, default `social`); the demo data assigns each activity a category.
+- Cancel on the Find Activities card of a booked activity, with a "Cancel this
+  booking?" step (Yes, cancel / No, keep it) that works without JavaScript.
+- A Home button at the top of every signed-in page, next to Need help?.
+- Text for the new labels in English, Chinese, Malay and Tamil.
+- `app/categorize_activities.py`, a one-off script for the owner: it sorts the existing
+  activities into categories from words in their titles. It shows the changes by
+  default and writes only with `--apply`, and never overwrites a category an
+  administrator chose.
+
+### Changed
+
+- Every signed-in page now has the home page layout: the banner picture on top of
+  the page's card, then the page, then the five home tiles (the current page's tile
+  is outlined), then Language and Your account. The row of buttons at the top is gone
+  (administrators get their Administration links at the bottom).
+- Booking or cancelling from Find Activities now keeps the person on that page and
+  category instead of opening My bookings. Booked activities no longer show places
+  left.
+
 ## 2026-12-17
 
 ### Fixed

@@ -18,11 +18,11 @@ from flask import (
 )
 
 from silvercare import auth
-from silvercare.activities import when
+from silvercare.activities import CATEGORIES, CATEGORY_KEYS, DEFAULT_CATEGORY, when
 from silvercare.auth import admin_required, current_user
 
 SINGAPORE = timezone(timedelta(hours=8))
-ACTIVITY_KEYS = ("id", "title", "place", "starts_at", "capacity", "booked")
+ACTIVITY_KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category")
 BOOKING_KEYS = ("id", "senior", "title", "status", "starts_at")
 
 bp = Blueprint("admin_console", __name__, url_prefix="/admin")
@@ -51,7 +51,7 @@ class SqlAdminStore:
             cursor.execute(
                 "SELECT a.id, a.title, a.place, a.starts_at, a.capacity, "
                 "(SELECT COUNT(*) FROM bookings b "
-                "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked "
+                "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked, a.category "
                 "FROM activities a ORDER BY a.sort_order, a.starts_at, a.id"
             )
             return [dict(zip(ACTIVITY_KEYS, row, strict=True)) for row in cursor.fetchall()]
@@ -73,16 +73,16 @@ class SqlAdminStore:
         finally:
             connection.close()
 
-    def create_activity(self, title, place, starts_at, capacity):
+    def create_activity(self, title, place, starts_at, capacity, category=DEFAULT_CATEGORY):
         """Add an activity and return its id."""
         connection = self._connect()
         try:
             cursor = connection.cursor()
             cursor.execute(
-                "INSERT INTO activities (title, place, starts_at, capacity, sort_order) "
+                "INSERT INTO activities (title, place, starts_at, capacity, category, sort_order) "
                 "OUTPUT INSERTED.id "
-                "VALUES (?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM activities))",
-                (title, place, starts_at, capacity),
+                "VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM activities))",
+                (title, place, starts_at, capacity, category),
             )
             activity_id = cursor.fetchone()[0]
             connection.commit()
@@ -90,15 +90,15 @@ class SqlAdminStore:
         finally:
             connection.close()
 
-    def update_activity(self, activity_id, title, place, starts_at, capacity):
+    def update_activity(self, activity_id, title, place, starts_at, capacity, category=DEFAULT_CATEGORY):
         """Change an activity. False when the id does not exist."""
         connection = self._connect()
         try:
             cursor = connection.cursor()
             cursor.execute(
-                "UPDATE activities SET title = ?, place = ?, starts_at = ?, capacity = ? "
+                "UPDATE activities SET title = ?, place = ?, starts_at = ?, capacity = ?, category = ? "
                 "WHERE id = ?",
-                (title, place, starts_at, capacity, activity_id),
+                (title, place, starts_at, capacity, category, activity_id),
             )
             changed = cursor.rowcount > 0
             connection.commit()
@@ -152,7 +152,7 @@ def _audit(user, action, activity_id):
     current_app.config["STORE"].add_audit_event(user["id"], action, f"activities/{activity_id}")
 
 
-def check_activity(title, place, starts_at, capacity):
+def check_activity(title, place, starts_at, capacity, category=DEFAULT_CATEGORY):
     problems = []
     if not title or len(title) > 100:
         problems.append("Title is required (up to 100 characters).")
@@ -162,6 +162,8 @@ def check_activity(title, place, starts_at, capacity):
         problems.append("Date and time must be YYYY-MM-DD HH:MM in Singapore time.")
     if not isinstance(capacity, int) or capacity < 1:
         problems.append("Places must be a whole number of at least 1.")
+    if category not in CATEGORY_KEYS:
+        problems.append("Choose a category.")
     return problems
 
 
@@ -189,6 +191,7 @@ def activities_page():
             "when": when(r["starts_at"]),
             "capacity": r["capacity"],
             "booked": r["booked"],
+            "category": {k: n for k, n, _p in CATEGORIES}.get(r.get("category"), ""),
         }
         for r in rows
     ]
@@ -240,6 +243,7 @@ def edit_activity(activity_id):
         "place": activity["place"],
         "starts_at": local.strftime("%Y-%m-%d %H:%M"),
         "capacity": activity["capacity"],
+        "category": activity.get("category") or DEFAULT_CATEGORY,
     }
     return _form("Edit activity", form, activity_id=activity_id)
 
@@ -282,11 +286,13 @@ def bookings_page():
 
 
 def _form(title, form, activity_id=None):
+    form = {"category": DEFAULT_CATEGORY, **form}
     return render_template(
         "admin/activity_form.html",
         title=title,
         form=form,
         problems=[],
+        categories=CATEGORIES,
         activity_id=activity_id,
         user=current_user(),
         csrf_token=auth.csrf_token(),
@@ -298,11 +304,12 @@ def _save(activity_id=None):
     place = request.form.get("place", "").strip()
     starts_at = parse_starts_at(request.form.get("starts_at", ""))
     capacity_text = request.form.get("capacity", "").strip()
+    category = request.form.get("category", "")
     try:
         capacity = int(capacity_text)
     except ValueError:
         capacity = 0
-    problems = check_activity(title, place, starts_at, capacity)
+    problems = check_activity(title, place, starts_at, capacity, category)
     if problems:
         return (
             render_template(
@@ -313,8 +320,10 @@ def _save(activity_id=None):
                     "place": place,
                     "starts_at": request.form.get("starts_at", ""),
                     "capacity": capacity_text,
+                    "category": category,
                 },
                 problems=problems,
+                categories=CATEGORIES,
                 activity_id=activity_id,
                 user=current_user(),
                 csrf_token=auth.csrf_token(),
@@ -322,11 +331,11 @@ def _save(activity_id=None):
             400,
         )
     if activity_id is None:
-        new_id = _store().create_activity(title, place, starts_at, capacity)
+        new_id = _store().create_activity(title, place, starts_at, capacity, category)
         _audit(current_user(), "activity.create", new_id)
         flash("Activity created.")
     else:
-        if not _store().update_activity(activity_id, title, place, starts_at, capacity):
+        if not _store().update_activity(activity_id, title, place, starts_at, capacity, category):
             abort(404)
         _audit(current_user(), "activity.update", activity_id)
         flash("Activity updated.")

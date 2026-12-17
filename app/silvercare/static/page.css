@@ -10,6 +10,47 @@ a.brand {
   flex: 1;
 }
 
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-tiles {
+  margin-top: 30px;
+}
+
+.tile.is-current {
+  outline: 4px solid var(--green);
+  outline-offset: 3px;
+}
+
+.page-nav--bottom {
+  margin-top: 24px;
+  justify-content: center;
+}
+
+/* The same banner as the home page, at the top of every page's card. */
+.page .today::before {
+  content: "";
+  display: block;
+  width: calc(100% + 56px);
+  aspect-ratio: 2897 / 768;
+  margin: -24px -28px 28px;
+  background: url("art/silvercare-banner.jpeg") center / cover no-repeat;
+}
+
+@media (max-width: 640px) {
+  .page .today::before {
+    width: calc(100% + 36px);
+    margin: -24px -18px 22px;
+  }
+}
+
+.page .links {
+  margin-top: 24px;
+}
+
 .page-nav {
   display: flex;
   flex-wrap: wrap;
@@ -346,4 +387,89 @@ a.tile {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+}
+
+/* Activity categories. */
+.category-hint {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.category-tiles {
+  margin: 0;
+}
+
+.category-tiles .tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.category-tiles .tile:nth-child(5) {
+  grid-column: auto;
+  width: auto;
+  justify-self: stretch;
+}
+
+.category-tiles .tile small {
+  display: block;
+  margin-top: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.category-badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--green);
+  color: white;
+  font-size: .95rem;
+}
+
+.back-button {
+  display: inline-block;
+  margin-bottom: 12px;
+  text-decoration: none;
+}
+
+a.page-button {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.today-event .confirm-question {
+  margin: 16px 0 12px;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.confirm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.page-button--danger {
+  border-color: #8a1c1c;
+  color: #8a1c1c;
+}
+
+.page-button--danger:hover {
+  background: #fbeaea;
 }
