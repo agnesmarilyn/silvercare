@@ -38,6 +38,11 @@ Newest date first.
 
 ### Changed
 
+- The infrastructure diagram and brief now show the container setup (card 62):
+  the new Container Registry, the web app running an image it pulls with its
+  managed identity, and the pipeline building and pushing that image. The diagram
+  is redrawn with more space between the parts and checked against live Azure on
+  2026-12-17.
 - The website now runs from a container image (card 61, step 3 of the container
   plan). On a merge to `main` the Plan stage builds the image and pushes it to
   the registry tagged with the commit (`scripts/push-image.sh`); Terraform then
