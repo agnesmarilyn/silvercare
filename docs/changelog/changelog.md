@@ -2,13 +2,242 @@
 
 Newest date first.
 
+## 2026-12-17
+
+### Added
+
+- Setup guide section 10 (card 60): the owner's one-off steps for the container
+  registry (register `Microsoft.ContainerRegistry`, then the `AcrPull` and
+  `AcrPush` role assignments), plus a troubleshooting note for the 409
+  `MissingSubscriptionRegistration` deploy error. The error is recorded in
+  `bugfixes.md`.
+- An Azure Container Registry for the website image (card 59, step 2 of the
+  container plan): `infra/registry.tf`, Basic plan in eastasia, admin user off,
+  plus `registry_name` and `registry_login_server` outputs. The website itself is
+  unchanged and keeps its Python runtime. Access will use two Azure role
+  assignments made once by the owner (`AcrPull` for the website, `AcrPush` for
+  the pipeline); no registry password exists. Cost is about $5 a month.
+- A container image for the website (card 58, step 1 of the container plan). New
+  `app/Dockerfile` and `app/.dockerignore` package only the website; it runs as an
+  ordinary user and reads its database and key settings when it starts. The
+  pipeline's Checks stage now builds the image (`scripts/check-image.sh`), checks
+  the SQL driver loads, that it is not root, and that `/health` answers. The live
+  site still runs the same way: nothing is pushed or deployed.
+- Draft plan for running the website as a container
+  (`docs/superpowers/plans/2026-12-17-containerize-website.md`, card 57). Nothing
+  is built or deployed. It records the steps, the cost to 28 February 2027 (about
+  $12 for a Basic registry), and that the free F1 plan was tested and can run a
+  custom container.
+- Capstone documents for card 18: a write-up
+  (`docs/capstone/write-up.md`) and a live demo script
+  (`docs/capstone/demo-script.md`). The write-up covers the purpose, features,
+  architecture, security, delivery and how the project meets each capstone
+  requirement, and reuses the current architecture diagram in
+  `docs/infra-diagrams/`. The demo script runs through the visitor,
+  administrator and senior flows in order, using the fictional seed accounts.
+
+### Changed
+
+- The website now runs from a container image (card 61, step 3 of the container
+  plan). On a merge to `main` the Plan stage builds the image and pushes it to
+  the registry tagged with the commit (`scripts/push-image.sh`); Terraform then
+  points the web app at that tag (new `image_tag` variable, pulled with the
+  website's managed identity, `WEBSITES_PORT=8000`, still on the free plan).
+  The zip packaging and publish steps and the Python runtime settings are
+  removed. The sign-in, database and Key Vault settings are unchanged. Setup
+  guide troubleshooting now explains how to repoint the site at an earlier image.
+- The draft container plan now records the decision (card 57): the website pulls
+  its image from the registry with a role assignment (`AcrPull`) and the pipeline
+  pushes with another (`AcrPush`), both made once by the owner. No registry
+  password is used.
+- The sign-in page now stays put while a paused database wakes (card 51).
+  Pressing Sign in first checks `/health/database`. If the database is asleep,
+  the page shows "The system is waking up" (in all four languages), checks every
+  5 seconds, and sends the form by itself once the database is ready, so nobody
+  has to sign in twice. The typed details stay in the form fields and are never
+  copied or stored. After 5 minutes it stops and asks the visitor to try again.
+  If the check itself fails, or JavaScript is off, the form is sent as before.
+  New `static/login-wait.js`. The Malay and Tamil wording needs a check by a
+  native speaker.
+- The sign-in page now wakes a paused database as soon as it opens (card 50),
+  so it is usually awake by the time the visitor has typed their details. The
+  page asks `/health/database` once, at most once every 10 minutes per browser
+  tab, using the new `static/wake.js`. Before, the database only started waking
+  when someone pressed Sign in.
+- The task-card helper `scripts/azdo-tasks.ps1` no longer assumes AndrewL. New
+  cards are assigned to whoever is signed in to the Azure CLI (ZulhardyR,
+  AndrewL or AgnesT), and `-AssignedTo` still overrides it. The board section of
+  `AGENTS.md` is reworded to match.
+
+### Fixed
+
+- `scripts/azdo-tasks.ps1 list` works again. It asked for ids 2 to 999 in one
+  call and got a 404; it now asks the board which cards exist and fetches them
+  in batches of 200.
+- The language choice now translates the signed-in pages, not just the home
+  page (card 49). The navigation, headings, buttons and dates on Find
+  activities, My bookings, Ask for help, Reminders and Your account follow the
+  chosen language in all four languages. Dates are formatted in the visitor's
+  browser in Singapore time from the stored UTC instant. Activity titles and
+  places stay as the organiser typed them, and care-request types, statuses and
+  typed messages are unchanged. See `docs/changelog/bugfixes.md`.
+
 ## 2026-12-16
 
 ### Added
 
-- A "Book medical appointments" tab below "Medication refill" on the Medical
-  plans screen, matching its colour and width and translated across all four
-  supported languages.
+- The main address now shows the login page, and a signed-in senior sees their
+  own home page there (cards 15 and 46). The login page has a banner picture, a
+  "Log in with Singpass (mockup)" button, and the username and password fields.
+  `/singpass` is a clearly marked MOCKUP page that signs nobody in, and `/help`
+  is a short help page for visitors who are signed out.
+  - The signed-in home page keeps the sample home page's look (banner, cards,
+    tiles). Its cards show the senior's own next two bookings and next unseen
+    reminder. The tiles go to My bookings, Activities, Reminders and Ask for help;
+    "My caregivers" is marked "Coming soon". Administrators are sent to `/admin`.
+  - The language, text-size and display panel is on every page, including the
+    login page, and closes when tapping outside it (card 14, from AndrewL's
+    `feat/signed-in-display-controls`, now shared as `_display_panel.html`).
+  - Sign-in and registration now end on the home page instead of `/account`.
+  - New words are translated into all four languages in `translations.json`.
+  - Without a session key the front page says sign-in is unavailable (503), like
+    `/login`; `/health` and `/help` still work.
+
+- Mockups for the signed-in home page, the main-site login page with a Singpass
+  stand-in, and a clickable prototype of the whole site, in
+  `docs/mockups/signed-in-home/` and `docs/mockups/prototype/`. They are marked
+  MOCKUP, use sample data and change nothing in the application. They show the
+  sample home page layout for signed-in seniors, "My caregivers" marked
+  "Coming soon", and the language, text size and display panel on every page
+  (closes when tapping outside it). For board cards 15 and 46; not yet approved.
+
+- Automatic Azure DevOps task-card management for this project.
+  - Purpose: every engineering task now has one card on the shared board, so
+    work, progress, blockers and verification are visible to all three group
+    members and can be audited against commits, pull requests and pipeline runs.
+  - Behavior: a helper (`scripts/azdo-tasks.ps1`) and a workflow in `AGENTS.md`
+    make each session check the board first, create and assign AndrewL's missing
+    cards, move cards through `To Do` → `Doing` → `Done`, and link the relevant
+    pull request, branch and commits. A card moves to `Done` only after the pull
+    request is merged, required tests pass, deployment succeeds and the feature
+    is verified. A failed deployment keeps the card in `Doing` with the blocker
+    recorded.
+  - Reconciliation performed: AndrewL's three existing cards (Admin: manage
+    activities #11, Admin: handle care requests #12, Reminders #13) now have
+    acceptance criteria and links. Five missing cards were created and completed
+    from real history: accessibility/security headers and stage 2 plan (#40,
+    PR 12), trilingual not-found page and Azure SQL docs (#41, PR 24), remove
+    superseded docs (#42, PR 47), booking errors as warnings (#43, PR 49), and
+    serialize main pipeline runs (#44, PR 57). Each cites the successful pull
+    request and main pipeline builds as deployment evidence.
+
+
+- Language, text-size, high-contrast and dark-mode controls on every signed-in
+  page. The home page already had this panel; the signed-in pages now share it
+  through `site_page.html` with a small `static/page.js`, and all four choices
+  are remembered in the visitor's browser under the same keys, so a senior's
+  settings follow them between the home page and signed-in pages.
+  - Behavior: the language choice updates the panel labels and the page's
+    language attribute and is remembered site-wide. Signed-in page copy is not
+    translated yet, so the page text itself stays English until those pages are
+    translated in a later task.
+
+- The "The system is waking up" page now checks by itself every 5 seconds
+  (new `GET /health/database`, which makes one quick connection try, and
+  `static/waking.js`) and opens the sign-in page as soon as the database is
+  awake. It stops after 5 minutes and asks the visitor to try again later.
+
+- Drag-to-reorder activities. On `/admin/activities` an Administrator drags the
+  activity cards into the order seniors should see them, and the senior
+  `/activities` page shows that order. The order is saved to the new
+  `activities.sort_order` column and the change is written to the audit trail
+  (`activities.reorder`).
+  - Constraints: the live database needs the new column, so the administrator
+    runs `db.apply_schema` once, and re-runs `db.apply_grants` for the added
+    `sort_order` permission, before this deploys.
+
+- Administrator screens for activities and bookings. At `/admin/activities` an
+  Administrator lists every activity with its booked count, creates one, edits
+  its title, place, time and capacity, and deletes one that has no active
+  bookings. At `/admin/bookings` they read the whole booking list. The `/admin`
+  page links to both. Create, change and delete are written to the audit trail.
+  - Constraints: grants `INSERT`, `UPDATE (title, place, starts_at, capacity)`
+    and `DELETE` on `activities`. Apply `grants.sql` with `db.apply_grants`
+    before this deploys, or the pages show a database error.
+
+- Admin care requests. An Administrator sees every care request at
+  `/admin/care` (menu: Care requests) with the senior's name, the type, the
+  message, the status and the Singapore time sent, open ones first and the
+  finished ones below. Buttons move a request along: Start (Submitted to In
+  progress), Complete (In progress to Completed), and Decline (from Submitted or
+  In progress).
+  - Behavior: staff cannot set Cancelled (that is the senior's choice) and
+    cannot change a request that is Completed, Declined or Cancelled. The old
+    status is part of the same SQL statement as the change, so a stale click or
+    two staff clicking at once cannot reopen or overwrite a finished request; the
+    page then says nothing was done. A senior's page shows the new status.
+    Each change is written to the audit trail (`care_request.start`,
+    `care_request.complete`, `care_request.decline`). The page shows the newest
+    200 requests.
+  - Security: Administrator only (a senior or visitor gets "not found" or the
+    sign-in page), the form token is required, and names and messages are escaped.
+  - Constraints: no new database permission. It uses the existing `SELECT` on
+    `care_requests` and `users` and `UPDATE` of `status` and `updated_at`, so
+    nothing has to be applied live before this deploys. A test checks that.
+
+- Reminders. A Senior can see their own reminders at `/reminders` (menu:
+  Reminders), soonest first, with the Singapore time, and mark one as seen. A
+  seen reminder stays listed and is marked "Seen"; an Administrator gets "not
+  found" on these pages.
+  - Constraints: grants `SELECT` on `reminders` and `UPDATE` of the `seen`
+    column only, and denies `DELETE`. Apply `grants.sql` with `db.apply_grants`
+    before this deploys, or the page shows a database error.
+
+- Care requests. A Senior can ask the care centre for help at `/care` (menu: Ask
+  for help): choose Call me, Ride, Home help or Other, write a short message and
+  send it. The page also lists their own requests, newest first, with the status
+  and the Singapore time they were sent.
+  - Behavior: a request starts as Submitted. A senior can cancel their own
+    request only while it is still Submitted (not once staff have started on it).
+    A senior sees only their own requests; an Administrator gets "not found" on
+    these pages (staff handling comes with the admin screens). A bad form keeps
+    what was typed and says what to fix. A senior can have at most 5 open
+    requests (Submitted or In progress), so one person cannot flood the staff.
+    Sending and cancelling are written to the audit trail
+    (`care_request.create`, `care_request.cancel`); the message text is never put
+    in the audit trail.
+  - Security: sign-in and the form token are required; the owner of a request
+    always comes from the session; the message is limited to 1000 characters and
+    is escaped when shown. The limit check and the insert are one SQL statement.
+  - Constraints: grants `SELECT` and `INSERT` on `care_requests`, `UPDATE` of
+    `status` and `updated_at` only, and denies `DELETE`. Apply `grants.sql` with
+    `db.apply_grants` before this deploys (`docs/stage2-database-setup.md`,
+    section 7), or the page shows a database error. INSERT cannot take a column
+    list, so only the code keeps the status at 'Submitted' (a test checks it).
+
+- Bookings. A Senior can book an activity from the activities page, see their
+  upcoming bookings at `/bookings` (menu: My bookings) and cancel one.
+  - Behavior: only Seniors can book (an Administrator sees the list of
+    activities without Book buttons and gets "not found" on the booking pages).
+    You cannot book twice, book a full activity, or book one that has started.
+    Cancelling frees the place; booking again after cancelling reuses the same
+    row. Booking and cancelling are written to the audit trail
+    (`booking.create`, `booking.cancel`).
+  - No overbooking: booking runs in one transaction that first locks the
+    activity's row, then counts the places, then writes, so two people taking
+    the last place at the same moment cannot both get it. The table's unique
+    key also stops a double booking.
+  - Security: booking pages need the sign-in and the form token (the check is
+    now shared as `auth.require_csrf`). A senior can only cancel their own
+    booking; who is booking always comes from the session.
+  - Constraints: grants `INSERT` on `bookings` and `UPDATE (status)` only, and
+    denies `DELETE`. Apply `grants.sql` with `db.apply_grants` before this
+    deploys (`docs/stage2-database-setup.md`, section 7), or booking shows a
+    database error. The tests use stand-ins, so the locking itself could only be
+    proven on the live site.
+  - Verified live on 2026-12-16: the owner booked, cancelled and booked again,
+    and two seniors clicking Book on the last place at the same moment gave one
+    booking and one "Sorry, this activity is full."
 - A dark-mode toggle beside high contrast in the display settings. Each
   preference is saved separately in the visitor's browser and remains selected
   between visits.
@@ -34,51 +263,58 @@ Newest date first.
 
 ### Changed
 
-- The help screen no longer says "You don't have to speak" and shows eight
-  choices in the requested two-column order on the web view, including Public
-  Transport and Grab Food. All choices share the same style and show a hand
-  cursor on hover.
-- The How can we help? page heading now uses bold Arial with Noto Sans and
-  sans-serif fallbacks.
-- The My Caregivers page heading now uses bold Arial with Noto Sans and
-  sans-serif fallbacks.
-- The My Plan page heading now uses bold Arial with Noto Sans and sans-serif
-  fallbacks.
-- The Find Activities page heading now uses bold Arial with Noto Sans and
-  sans-serif fallbacks.
-- The time-based greeting heading is now bold.
-- Home navigation labels now read "Medical Plan", "My Plan", "Find Activities",
-  and "My Caregivers". The greeting heading uses Arial with Noto Sans and
-  sans-serif fallbacks.
-- The Medical Plan heading is now bold.
-- The English Medical plans heading is now "Medical Plan" and uses Arial with
-  Noto Sans and sans-serif fallbacks.
-- The medication list is now ordered as AmLODIPine, Apixaban, and Atorvastatin;
-  Apixaban is displayed as 5.0mg.
-- The home page replaces "Activities" with a greeting based on Singapore time:
-  Good Morning before noon, Good Afternoon from noon to 5:59 pm, and Good
-  Evening from 6 pm. It also shows "Your day at a glance" (`2.25rem` / 36 px at
-  the default size); the greeting updates as the day changes, all four supported
-  languages have translations, and the Activities feature and navigation stay
-  intact.
-  - Purpose: greet seniors warmly for the time of day while keeping the
-    activities screen easy to open and the subtitle clearly readable for older
-    adults.
-  - Behavior: uses Singapore time (`Asia/Singapore`), updates automatically
-    while the page stays open, and translates across English, Chinese, Malay,
-    and Tamil.
-  - Constraints: browser-side time formatting relies on the visitor's device
-    clock and `Intl.DateTimeFormat`; initial server HTML renders "Good
-    Morning" before `site.js` updates it.
-- The medication screen heading now reads "Medical plans" instead of
-  "Medication reminders" across English, Chinese, Malay, and Tamil.
-  - Constraints: the new Chinese, Malay, and Tamil wording should be checked by
-    fluent speakers.
+- The docs and diagram no longer say the free database pauses after 60 minutes
+  idle. The Azure setting reads 60, but the billing history showed the database
+  pausing 17 to 37 minutes after it woke, and the owner saw it pause within
+  minutes. They now say it pauses soon after the site goes quiet.
+- The current infrastructure diagram is redrawn to read left to right, with
+  straight arrows. Azure DevOps and the pipeline are no longer drawn; the picture
+  shows only the application in Azure: visitors, the App Service and its plan,
+  the SQL server and database, the Key Vault and the storage account, all inside
+  the resource group `rg-gen-capstone`. The brief now explains how changes reach
+  Azure in its own section.
+- The current infrastructure diagram and brief now show stage 2: the Azure SQL
+  database (serverless, free offer, Entra sign-in only), the Key Vault with the
+  session key, and the website's managed identity reaching both. The old text
+  saying there was no database or login was removed. The `.png` was exported
+  again from the `.drawio` file.
+- `docs/stage2-database-setup.md` section 4 now says what to do when the
+  `CREATE USER ... WITH OBJECT_ID` line is refused: create the user by name
+  only, which worked for Andrew on this server.
+- The changelog now has one "Added", "Changed", "Fixed" and "Removed" heading
+  per date instead of repeating them. Only headings were merged; no entry was
+  changed or removed.
+
+- The Azure DevOps pipeline now serializes `main` runs (`batch: true`). Before
+  this, two merges could each run the Plan stage at the same time, and when the
+  first approved deployment applied, the second run's saved Terraform plan
+  became stale and its deployment failed with "Terraform saved plan is stale".
+  Now a new merge waits until the previous run has fully finished, so each plan
+  is made from the current state and applied exactly as the person approved it.
+
+- Booking pages now show a message that something could not be done (the
+  activity is full, already booked, closed, or the cancel failed) in a distinct
+  warning style, announced to screen readers, so it cannot be mistaken for a
+  success.
+
+### Fixed
+
+- Signing in while the free database was waking could show a bare "Internal
+  Server Error". Each website connection attempt now has a hard deadline (8
+  seconds plus 2) and turns a hung attempt into the friendly waking page.
 
 ### Removed
 
-- Unused `app/silvercare/static/art/garden-icon.svg` (confirmed unreferenced;
-  garden items use `sunflower.png`) and workspace `.vscode/settings.json`.
+- Removed superseded and unneeded working files at the group member's request:
+  the four completed stage plans (`docs/superpowers/plans/`), the AI-skills
+  install guide (`docs/AI-skills/install.md`), the not-yet-approved scaling
+  demo design (`docs/planned/`), and the VSCode workspace settings
+  (`.vscode/settings.json`). The approved design spec
+  (`docs/superpowers/specs/2026-12-11-silvercare-poc-design.md`) is kept.
+
+- The sample home page (its demo screens for plans, medication, caregivers and
+  help, and `static/site.js`) and the tests that checked it. Its look lives on
+  in the signed-in home page.
 
 ## 2026-12-15
 
@@ -211,12 +447,14 @@ Newest date first.
   The kampung icon is optimized to less than 1 MB.
 - The kampung makan illustration has been replaced with the latest supplied
   image, retaining its transparent background and sub-1 MB size.
+
 - `docs/stage2-database-setup.md` section 5 (Key Vault) now has the step that
   makes Azure look the session key up again, and a check that it resolved.
   - Purpose: a restart alone does not clear Azure's remembered failure.
   - Behavior: documents only; nothing in the site or Terraform changes.
   - Constraints: use a file for the setting, because the parentheses in the
     value break `az` on Windows.
+
 - `app/requirements.txt` now lists `mssql-python==1.19.0`, the SQL driver the
   website needs to reach the database.
   - Purpose: let the website open a database connection with its own identity.
@@ -226,6 +464,7 @@ Newest date first.
     test, but check the site still starts after the deployment.
 - `docs/stage2-database-setup.md` uses the firewall rule name `owner-laptop`
   throughout, matching the commands the owner actually ran.
+
 - The stage 2 database is changing from PostgreSQL Flexible Server to the free
   Azure SQL Database offer. The design and infrastructure brief now say Azure
   SQL, and the site can stay on the free App Service plan because Azure SQL does
@@ -241,8 +480,8 @@ Newest date first.
 ### Fixed
 
 - The database permissions file (`grants.sql`) is accepted by Azure SQL: INSERT
-  on accounts is table-wide because SQL Server has no column list for INSERT.
-  See `docs/changelog/bugfixes.md`.
+  on accounts is table-wide because SQL Server has no column list for INSERT. See
+  `docs/changelog/bugfixes.md`.
 - A sign-in whose first database try times out while the free database wakes
   up now retries and shows the "waking up" page instead of a raw server error.
   See `docs/changelog/bugfixes.md`.
@@ -272,16 +511,6 @@ Newest date first.
 - `docs/AI-skills/install.md`, which tells group members what to install to use
   the project's AI skills.
 
-### Fixed
-
-- A damaged saved language setting no longer blanks every label.
-
-### Removed
-
-- The Application Insights resource, Log Analytics workspace and action group
-  that were created outside Terraform, deleted in the Azure portal. The diagram
-  and brief now say no monitoring is provisioned.
-
 ### Changed
 
 - Rewrote `docs/AI-skills/install.md`. It now starts with a table of the skills
@@ -299,6 +528,16 @@ Newest date first.
 - The current infrastructure diagram no longer draws the monitoring resources
   that are outside Terraform. A note at the bottom says none is provisioned by
   Terraform, and the brief still lists what exists in Azure.
+
+### Fixed
+
+- A damaged saved language setting no longer blanks every label.
+
+### Removed
+
+- The Application Insights resource, Log Analytics workspace and action group
+  that were created outside Terraform, deleted in the Azure portal. The diagram
+  and brief now say no monitoring is provisioned.
 
 ## 2026-12-13
 
@@ -344,7 +583,7 @@ Newest date first.
 
 ### Fixed
 
-- The "Get Help" message box now has an accessible name, so screen readers
+- The "Get help" message box now has an accessible name, so screen readers
   announce what it is for instead of just "edit text".
 - The infrastructure diagram is now readable when draw.io uses its dark theme.
 

@@ -62,6 +62,13 @@ stages:
           - script: bash scripts/install-tools.sh terraform
             displayName: Install Terraform
           - task: AzureCLI@2
+            displayName: Build and push the website image
+            inputs:
+              azureSubscription: sc-azure-gen-capstone
+              scriptType: bash
+              scriptLocation: scriptPath
+              scriptPath: scripts/push-image.sh
+          - task: AzureCLI@2
             displayName: Plan
             inputs:
               azureSubscription: sc-azure-gen-capstone
@@ -91,16 +98,5 @@ stages:
                     scriptLocation: scriptPath
                     scriptPath: scripts/apply.sh
                     addSpnToEnvironment: true
-                - script: zip -qr "$(Agent.TempDirectory)/site.zip" silvercare requirements.txt
-                  displayName: Package the website
-                  workingDirectory: app
-                - task: AzureWebApp@1
-                  displayName: Publish the website
-                  inputs:
-                    azureSubscription: sc-azure-gen-capstone
-                    appType: webAppLinux
-                    appName: $(appName)
-                    package: $(Agent.TempDirectory)/site.zip
-                    deploymentMethod: zipDeploy
                 - script: bash scripts/check-site.sh "$(siteUrl)"
                   displayName: Check the live site
