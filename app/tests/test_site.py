@@ -4,9 +4,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from test_auth import GOOD_PASSWORD, KEY, Browser, Clock, FakeStore
 
 from silvercare import create_app
-from test_auth import Browser, Clock, FakeStore, GOOD_PASSWORD, KEY
 
 SITE_JS = Path(__file__).parents[1] / "silvercare" / "static" / "site.js"
 TRANSLATIONS_FILE = Path(__file__).parents[1] / "silvercare" / "translations.json"
