@@ -4,6 +4,32 @@ Newest date first.
 
 ## 2026-12-17
 
+### Fixed
+
+- Restored the working site after PR 78 and kept its design (card 74). The signed-in
+  home page and Find Activities are the server-rendered pages again: the home page
+  shows the person's own name, next bookings and reminder, and Find Activities has
+  the Book button, "You are booked" and "Full" tags. Language switching and Singapore
+  times work again on them.
+
+### Changed
+
+- From PR 78, kept on the working pages: the Arial/Noto Sans headings, capitalised
+  labels, tile icons on the home page, a Light mode button beside Dark mode in the
+  display panel, and the Medication refill and Book medical appointments links on
+  the Medical Plan (Reminders) page.
+- The self-help links (Public Transport, Grab Food, Grocery Shopping, Internet
+  Banking, meWatch, YouTube) now sit on Ask for help (`/care`). `/internet-banking`
+  and `/grocery-shopping` are their own pages in `app/silvercare/selfhelp.py`. They
+  need a sign-in and only link to the companies' own sites. Their text is in all four
+  languages. The "You don't have to speak" sentence is back in the help hint.
+
+### Removed
+
+- From PR 78: the fixed demo home page and its script `site.js`, the `/get-help`
+  page (its form sent nothing to the care team), about 90 backup files, log files,
+  one-off helper scripts and large loose pictures. Their inline styles and scripts
+  were also blocked by the site's security policy.
 ### Added
 
 - Board epics and reconciliation (card 71). `scripts/azdo-tasks.ps1` gains

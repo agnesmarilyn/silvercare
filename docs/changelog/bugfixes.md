@@ -1,5 +1,21 @@
 # Bug fixes
 
+## 2026-12-17: PR 78 replaced working pages with a fixed demo
+
+- **Problem:** after PR 78 the signed-in home page showed a fixed demo (no name, no
+  real bookings or reminder) and Find Activities lost its Book button. The tests
+  had been rewritten to match, so the pipeline still passed.
+- **Cause:** the design work was built as a standalone page and replaced
+  `home.html` and `activities/list.html` instead of restyling them. The activity
+  picture `chair-yoga-seniors.svg` was also swapped for a PNG while `home.py` still
+  named the SVG.
+- **Fix:** the earlier templates and tests are back; the design was re-applied on
+  top (see changelog). `home.py` names the PNG, and a test now checks that every
+  activity picture exists. New tests cover the tile icons, the Light mode button,
+  the self-help pages and that they need a sign-in.
+- **Regression risk:** a new look must not replace a page's data. Do not weaken a
+  test to make a change pass; the home and activities tests check real bookings,
+  names and the Book form.
 ## 2026-12-17: deleting an activity with a cancelled booking gave a server error
 
 - **Problem:** an administrator deleting an activity that someone had booked and

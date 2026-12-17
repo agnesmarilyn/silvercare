@@ -1406,18 +1406,6 @@ button:has(img[src*="Caregivers"]) {
   justify-content: center !important;
   gap: 14px !important;
 }
-span:has(> img[src*="Caregivers"]),
-div:has(> img[src*="Caregivers"]):not(.grid):not(.tiles) {
-  width: 48px !important;
-  height: 48px !important;
-  min-width: 48px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex-shrink: 0 !important;
-}
 img[src*="Caregivers"] {
   width: 48px !important;
   height: 48px !important;

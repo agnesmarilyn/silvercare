@@ -17,6 +17,7 @@ from silvercare import (
     db,
     home,
     reminders,
+    selfhelp,
 )
 from silvercare.accounts import SqlUserStore
 from silvercare.activities import SqlActivityStore
@@ -105,6 +106,7 @@ def create_app(*, store=None, activity_store=None, booking_store=None, care_stor
     app.register_blueprint(activities.bp)
     app.register_blueprint(bookings.bp)
     app.register_blueprint(care.bp)
+    app.register_blueprint(selfhelp.bp)
     app.register_blueprint(reminders.bp)
     app.register_blueprint(admin.bp)
     app.register_blueprint(admin_care.bp)
@@ -194,25 +196,4 @@ def create_app(*, store=None, activity_store=None, booking_store=None, care_stor
         )
         return response
 
-    @app.route("/internet-banking")
-    def internet_banking():
-        try:
-            t = translations
-        except NameError:
-            import json
-            t = json.loads((Path(__file__).resolve().parent / "translations.json").read_text(encoding="utf-8"))
-        return render_template("internet_banking.html", translations=t)
-
-    @app.route("/grocery-shopping")
-    def grocery_shopping():
-        try:
-            t = translations
-        except NameError:
-            t = json.loads((Path(__file__).resolve().parent / "translations.json").read_text(encoding="utf-8"))
-        return render_template("grocery_shopping.html", translations=t)
-    @app.route('/get-help', methods=['GET', 'POST'])
-    def get_help():
-        return render_template('get_help.html')
-
     return app
-

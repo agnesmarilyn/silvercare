@@ -319,3 +319,31 @@ a.tile {
   width: calc(100% + 52px);
   margin: -26px -26px 22px;
 }
+
+/* Home tiles with an icon beside the label, and bank and supermarket logos. */
+.tile-with-icon {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.phrase-logo {
+  width: 72px;
+  height: 30px;
+  object-fit: contain;
+  flex: none;
+}
+
+.medical-links,
+.care-heading + .phrasegrid {
+  margin-bottom: 20px;
+}
+
+.tile-soon > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}

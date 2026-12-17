@@ -307,3 +307,9 @@ def test_cancel_reports_when_nothing_changed():
     store, _, _ = sql_store(rowcount=0)
     assert store.cancel(7, 3) is False
 
+def test_ask_for_help_has_the_self_help_links(browser):
+    browser.login()
+    html = text(browser.get("/care"))
+    for link in ("https://www.mytransport.sg/", "https://food.grab.com/sg/en/", "/grocery-shopping",
+                 "/internet-banking", "https://www.mewatch.sg/", "https://www.youtube.com/"):
+        assert f'href="{link}"' in html
