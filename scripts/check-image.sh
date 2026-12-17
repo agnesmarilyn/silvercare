@@ -8,8 +8,7 @@ folder="${1:-app}"
 image="silvercare:check"
 name="silvercare-check-$$"
 
-cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; }
-trap cleanup EXIT
+trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
 
 docker build -t "$image" "$folder"
 
