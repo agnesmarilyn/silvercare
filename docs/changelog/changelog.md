@@ -6,6 +6,11 @@ Newest date first.
 
 ### Added
 
+- Draft plan for running the website as a container
+  (`docs/superpowers/plans/2026-12-17-containerize-website.md`, card 57). Nothing
+  is built or deployed. It records the steps, the cost to 28 February 2027 (about
+  $12 for a Basic registry), and that the free F1 plan was tested and can run a
+  custom container.
 - Capstone documents for card 18: a write-up
   (`docs/capstone/write-up.md`) and a live demo script
   (`docs/capstone/demo-script.md`). The write-up covers the purpose, features,
