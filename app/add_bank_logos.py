@@ -58,7 +58,7 @@ for label, fname, key in BANKS:
         canvas = canvas.resize((600, round(canvas.height * 600 / canvas.width)), Image.LANCZOS)
     dest = STATIC / src.name if src.parent == STATIC else STATIC / fname
     canvas.save(dest, format="PNG")
-    print("  %-5s found %s (in %s) -> static\\%s  %dx%d transparent" % (label, src.name, src.parent.name, dest.name, canvas.width, canvas.height))
+    print(f"  {label:<5} found {src.name} (in {src.parent.name}) -> static\\{dest.name}  {canvas.width}x{canvas.height} transparent")
     cfg.append({"label": label, "match": key, "url": "/static/" + dest.name})
 
 if not cfg:
