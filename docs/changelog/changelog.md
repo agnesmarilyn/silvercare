@@ -6,6 +6,12 @@ Newest date first.
 
 ### Added
 
+- An Azure Container Registry for the website image (card 59, step 2 of the
+  container plan): `infra/registry.tf`, Basic plan in eastasia, admin user off,
+  plus `registry_name` and `registry_login_server` outputs. The website itself is
+  unchanged and keeps its Python runtime. Access will use two Azure role
+  assignments made once by the owner (`AcrPull` for the website, `AcrPush` for
+  the pipeline); no registry password exists. Cost is about $5 a month.
 - A container image for the website (card 58, step 1 of the container plan). New
   `app/Dockerfile` and `app/.dockerignore` package only the website; it runs as an
   ordinary user and reads its database and key settings when it starts. The
