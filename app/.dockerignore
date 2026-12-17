@@ -1,0 +1,12 @@
+# Keep the image to what the website needs to run.
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.venv
+tests
+pytest.ini
+requirements-dev.txt
+seed_demo.py
+Dockerfile
+.dockerignore

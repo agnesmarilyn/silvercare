@@ -6,6 +6,12 @@ Newest date first.
 
 ### Added
 
+- A container image for the website (card 58, step 1 of the container plan). New
+  `app/Dockerfile` and `app/.dockerignore` package only the website; it runs as an
+  ordinary user and reads its database and key settings when it starts. The
+  pipeline's Checks stage now builds the image (`scripts/check-image.sh`), checks
+  the SQL driver loads, that it is not root, and that `/health` answers. The live
+  site still runs the same way: nothing is pushed or deployed.
 - Draft plan for running the website as a container
   (`docs/superpowers/plans/2026-12-17-containerize-website.md`, card 57). Nothing
   is built or deployed. It records the steps, the cost to 28 February 2027 (about

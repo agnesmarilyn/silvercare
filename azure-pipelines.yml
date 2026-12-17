@@ -30,6 +30,8 @@ stages:
             workingDirectory: app
           - script: shellcheck -x -P scripts scripts/*.sh
             displayName: Check the scripts
+          - script: bash scripts/check-image.sh app
+            displayName: Build and check the website image
           - script: bash scripts/install-tools.sh terraform tflint
             displayName: Install Terraform and TFLint
           - script: |
