@@ -6,6 +6,8 @@
   <title>{% block title %}{% endblock %} · SilverCare SG</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='page.css') }}">
+  <script type="application/json" id="translations">{{ translations|tojson }}</script>
+  <script src="{{ url_for('static', filename='page.js') }}" defer></script>
 </head>
 <body>
 <div class="app">
@@ -15,14 +17,24 @@
       <span>SilverCare</span>
     </a>
     <nav class="page-nav" aria-label="Main">
-      <a href="/">Home</a>
-      <a href="/activities">Activities</a>
-      <a href="/account">Your account</a>
+      <a href="/" data-i="navHome">{{ translations.en.navHome }}</a>
+      <a href="/activities" data-i="navActivities">{{ translations.en.navActivities }}</a>
+      {% if user and user.role == "Senior" %}<a href="/bookings" data-i="navBookings">{{ translations.en.navBookings }}</a>{% endif %}
+      {% if user and user.role == "Senior" %}<a href="/care" data-i="navCare">{{ translations.en.navCare }}</a>{% endif %}
+      {% if user and user.role == "Senior" %}<a href="/reminders" data-i="navReminders">{{ translations.en.navReminders }}</a>{% endif %}
+      {% if user and user.role == "Administrator" %}<a href="/admin" data-i="navAdmin">{{ translations.en.navAdmin }}</a>{% endif %}
+      {% if user and user.role == "Administrator" %}<a href="/admin/care" data-i="navAdminCare">{{ translations.en.navAdminCare }}</a>{% endif %}
+      <a href="/account" data-i="yourAccount">{{ translations.en.yourAccount }}</a>
     </nav>
+    <button class="language" id="openLang" data-i="language">{{ translations.en.language }}</button>
   </header>
   <main class="page">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="page-message{% if category == 'error' %} page-message--error{% endif %}" {% if category == 'error' %}role="alert"{% else %}role="status"{% endif %}>{{ message }}</p>
+    {% endfor %}
     {% block body %}{% endblock %}
   </main>
 </div>
+{% include "_display_panel.html" %}
 </body>
 </html>

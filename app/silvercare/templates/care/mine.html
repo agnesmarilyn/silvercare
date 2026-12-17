@@ -1,0 +1,48 @@
+{% extends "site_page.html" %}
+{% block title %}Ask for help{% endblock %}
+{% block body %}
+<section class="today">
+  <h1 data-i="navCare">{{ translations.en.navCare }}</h1>
+  {% if problems %}
+  <div class="page-message" role="alert">
+    {% for problem in problems %}<p>{{ problem }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  <form class="care-form" method="post" action="/care">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <fieldset>
+      <legend data-i="careHeading">{{ translations.en.careHeading }}</legend>
+      {% for option in types %}
+      <label class="care-choice"><input type="radio" name="type" value="{{ option }}"{% if option == kind %} checked{% endif %}> {{ option }}</label>
+      {% endfor %}
+    </fieldset>
+    <label for="message" data-i="careMessageLabel">{{ translations.en.careMessageLabel }}</label>
+    <textarea id="message" name="message" rows="4" maxlength="{{ max_message }}" required>{{ message }}</textarea>
+    <button class="page-button" type="submit" data-i="send">{{ translations.en.send }}</button>
+  </form>
+
+  <h2 class="care-heading" data-i="yourRequests">{{ translations.en.yourRequests }}</h2>
+  {% if requests %}
+  <div class="today-list">
+    {% for item in requests %}
+    <article class="today-event">
+      <div>
+        <span class="tag">{{ item.status }}</span>
+        <h3>{{ item.type }}</h3>
+        <p>{{ item.message }}</p>
+        <p><span data-i="sent">{{ translations.en.sent }}</span> <time data-datetime="{{ item.created_at_iso }}">{{ item.when }}</time></p>
+      </div>
+      {% if item.status == "Submitted" %}
+      <form method="post" action="/care/{{ item.id }}/cancel">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="page-button" type="submit"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden"> {{ item.type }} request</span></button>
+      </form>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p data-i="noCare">{{ translations.en.noCare }}</p>
+  {% endif %}
+</section>
+{% endblock %}

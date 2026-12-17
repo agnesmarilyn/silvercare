@@ -33,6 +33,11 @@ class FakeActivities:
         return [dict(row) for row in self.rows if row["starts_at"] >= now]
 
 
+class NoBookings:
+    def mine(self, senior_id, now):
+        return []
+
+
 @pytest.fixture
 def activities():
     return FakeActivities([CRAFT, FULL])
@@ -51,6 +56,7 @@ def browser(store, activities):
     app = create_app(
         store=store,
         activity_store=activities,
+        booking_store=NoBookings(),
         clock=Clock(),
         environ={"SILVERCARE_SECRET_KEY": KEY},
     )
@@ -62,6 +68,19 @@ def page(browser):
     response = browser.get("/activities")
     assert response.status_code == 200
     return response.get_data(as_text=True)
+
+
+def test_signed_in_page_has_language_and_display_controls(browser):
+    browser.login("rani")
+    html = page(browser)
+    assert 'id="openLang"' in html
+    assert 'data-lang="zh"' in html
+    assert 'id="larger"' in html
+    assert 'id="smaller"' in html
+    assert 'id="contrast"' in html
+    assert 'id="darkMode"' in html
+    assert 'id="translations"' in html
+    assert 'src="/static/page.js"' in html
 
 
 # --- who may see it ---------------------------------------------------------------------------
@@ -98,6 +117,7 @@ def test_it_shows_title_place_and_singapore_time(browser):
     assert "Community Club, Room 2" in html
     assert "Thu 17 Dec" in html
     assert "2:00 pm" in html
+    assert 'data-datetime="2026-12-17T06:00:00+00:00"' in html
 
 
 def test_it_says_how_many_places_are_left(browser):
@@ -122,7 +142,10 @@ def test_places_left_never_goes_below_zero(browser, activities):
     activities.rows = [{**CRAFT, "booked": 9}]
     browser.login("rani")
     html = page(browser)
-    assert "Full" in html and "-" not in html.split("Craft hour")[1].split("</li>")[0]
+    card = html.split("<article")[1]
+    before_title = card.split("Craft hour")[0]
+    places = before_title.split('<span class="tag"')[1].split(">", 1)[1].split("</span>")[0]
+    assert places.strip() == "Full"
 
 
 def test_it_asks_only_for_activities_from_now_on(browser, activities):

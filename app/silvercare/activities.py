@@ -10,6 +10,7 @@ from datetime import UTC, timedelta, timezone
 
 from flask import Blueprint, current_app, render_template
 
+from silvercare import auth
 from silvercare.auth import current_user, login_required
 
 SINGAPORE = timezone(timedelta(hours=8))
@@ -33,7 +34,7 @@ class SqlActivityStore:
                 "SELECT a.id, a.title, a.place, a.starts_at, a.capacity, "
                 "(SELECT COUNT(*) FROM bookings b "
                 "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked "
-                "FROM activities a WHERE a.starts_at >= ? ORDER BY a.starts_at, a.id",
+                "FROM activities a WHERE a.starts_at >= ? ORDER BY a.sort_order, a.starts_at, a.id",
                 (now,),
             )
             return [dict(zip(KEYS, row, strict=True)) for row in cursor.fetchall()]
@@ -49,6 +50,15 @@ def when(starts_at) -> str:
     return f"{local:%a} {local.day} {local:%b}, {hour}:{local:%M} {suffix}"
 
 
+def utc_iso(moment) -> str:
+    """The stored time as an ISO 8601 string with a UTC offset.
+
+    The database keeps times without a time zone, meaning UTC. The browser turns
+    this string into Singapore time in the visitor's chosen language.
+    """
+    return moment.replace(tzinfo=UTC).isoformat()
+
+
 def places_left_text(capacity: int, booked: int) -> str:
     left = max(capacity - booked, 0)
     if left == 0:
@@ -61,17 +71,32 @@ def places_left_text(capacity: int, booked: int) -> str:
 def list_activities():
     now = current_app.config["CLOCK"]()
     rows = current_app.config["ACTIVITY_STORE"].upcoming(now)
+    user = current_user()
+    is_senior = user["role"] == "Senior"
+    mine = set()
+    if is_senior:
+        mine = {b["activity_id"] for b in current_app.config["BOOKING_STORE"].mine(user["id"], now)}
     activities = [
         {
+            "id": row["id"],
+            "booked_by_me": row["id"] in mine,
             "title": row["title"],
             "place": row["place"],
+            "starts_at_iso": utc_iso(row["starts_at"]),
             "when": when(row["starts_at"]),
             "places": places_left_text(row["capacity"], row["booked"]),
+            "places_count": max(row["capacity"] - row["booked"], 0),
             "full": row["booked"] >= row["capacity"],
         }
         for row in rows
     ]
-    return render_template("activities/list.html", activities=activities, user=current_user())
+    return render_template(
+        "activities/list.html",
+        activities=activities,
+        user=user,
+        can_book=is_senior,
+        csrf_token=auth.csrf_token(),
+    )
 
 
 @bp.after_request

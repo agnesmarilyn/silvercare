@@ -1,0 +1,24 @@
+{% extends "site_page.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<section class="today">
+  <h1>{{ title }}</h1>
+  {% if problems %}
+  <div class="page-message page-message--error" role="alert">
+    {% for problem in problems %}<p>{{ problem }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  <form class="care-form" method="post" action="{% if activity_id %}/admin/activities/{{ activity_id }}/edit{% else %}/admin/activities{% endif %}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="title">Title</label>
+    <input id="title" name="title" value="{{ form.title }}" required>
+    <label for="place">Place</label>
+    <input id="place" name="place" value="{{ form.place }}" required>
+    <label for="starts_at">Date and time (Singapore, YYYY-MM-DD HH:MM)</label>
+    <input id="starts_at" name="starts_at" value="{{ form.starts_at }}" required>
+    <label for="capacity">Places</label>
+    <input id="capacity" name="capacity" type="number" min="1" value="{{ form.capacity }}" required>
+    <button class="page-button" type="submit">Save</button>
+  </form>
+</section>
+{% endblock %}

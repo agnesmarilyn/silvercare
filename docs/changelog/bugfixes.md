@@ -1,5 +1,111 @@
 # Bug fixes
 
+## 2026-12-17: deploying the container registry failed with MissingSubscriptionRegistration
+
+- **Problem:** after the registry pull request was merged, the Deploy stage
+  (main build 145) stopped at "Apply the approved plan" with
+  `409 MissingSubscriptionRegistration: the subscription is not registered to use
+  namespace 'Microsoft.ContainerRegistry'`. Nothing was created and the live
+  site was unaffected (the publish step was skipped).
+- **Cause:** a subscription must be registered for each Azure service before it
+  can create resources of that type. The pipeline cannot do this: Terraform is
+  set to `resource_provider_registrations = "none"` and the pipeline may only
+  change one resource group. The service had never been used here.
+- **Fix:** the owner ran `az provider register --namespace
+  Microsoft.ContainerRegistry --wait`, then reran the failed Deploy stage
+  (build 146 succeeded). The registry exists and the live site stayed healthy.
+- **Regression risk:** low. It happens once per new Azure service type. The
+  steps are now in `docs/setup-azure-devops.md` section 10 and the troubleshooting
+  list, so register a service before merging a pull request that first uses it.
+
+## 2026-12-17: choosing a language left the signed-in pages in English
+
+- **Problem:** choosing Chinese, Malay or Tamil translated the home page, but
+  the signed-in pages (Find activities, My bookings, Ask for help, Reminders,
+  Your account) kept English navigation, headings, buttons and dates.
+- **Cause:** only the home page's text was linked to translation keys
+  (`data-i`), and dates were built in English on the server. The signed-in
+  templates used plain text, so `page.js` had nothing to swap.
+- **Fix:** the signed-in templates now use `data-i` labels, with new keys in
+  `translations.json` in all four languages, and carry each date's UTC instant
+  (`data-datetime`, `data-date`, `data-time`). `page.js` formats those instants
+  in Singapore time with the browser's locale data and fills the `{n}` and
+  `{username}` placeholders. Activity titles and places stay as stored
+  (translating them is a pending group decision); care-request types and
+  statuses and typed messages are unchanged.
+- **Regression risk:** low to medium. The English text shown before the script
+  runs is unchanged and 302 tests pass. New static text must be linked with
+  `data-i` and added to all four languages, or the key-parity and
+  label-coverage tests fail. The new Chinese, Malay and Tamil wording needs a
+  fluent speaker's check.
+
+## 2026-12-17: signing in while the database was paused sent the visitor back to a blank sign-in page
+
+- **Problem:** pressing Sign in with the database paused showed the "waking up"
+  page, which then opened a new sign-in page. The visitor had to type their
+  username and password again.
+- **Cause:** the form was sent first and the database was only found asleep
+  afterwards, which replaced the whole page.
+- **Fix:** `login-wait.js` checks `/health/database` before sending the form. If the
+  database is asleep it shows a waiting message on the same page, keeps the typed
+  details in the form, and sends the form when the database is ready. If the check
+  fails, the form is sent anyway so the server decides (fail safe).
+- **Regression risk:** low to medium, because it changes how the sign-in form is
+  sent. Tests cover the page, the script and the translations. Checked by hand in
+  a browser with a fake database that wakes after 12 seconds: the page waited,
+  checked every 5 seconds, then signed in with a single `POST /login`. Not yet
+  checked against the real paused database.
+
+## 2026-12-17: the database only started waking after the visitor pressed Sign in
+
+- **Problem:** a visitor who opened the site while the database was paused had to
+  wait on the "waking up" page after pressing Sign in, then sign in again.
+- **Cause:** opening the sign-in page never touched the database, so nothing woke
+  it until the form was sent.
+- **Fix:** the sign-in page runs `wake.js`, which asks `/health/database` once on
+  load (and again only after 10 minutes). That connection attempt makes Azure
+  resume the database while the visitor types. The answer is ignored.
+- **Regression risk:** low. Only the sign-in pages load the script. Not covered:
+  a visitor who signs in before the database finishes waking still sees the
+  waking page (card 51 keeps them on the sign-in page instead).
+
+## 2026-12-17: `azdo-tasks.ps1 list` failed with 404
+
+- **Problem:** `scripts\azdo-tasks.ps1 list` stopped with "404 (Not Found)".
+- **Cause:** it requested work items 2 to 999 in one call. Azure DevOps accepts
+  about 200 ids per call, and one missing id also fails the call.
+- **Fix:** `list` runs a WIQL query for the project's card ids, then reads them
+  in batches of 200. `Invoke-AdoRest` gained a `-ContentType` parameter because
+  WIQL takes plain JSON, not the JSON-patch format.
+- **Regression risk:** low. Checked against the live board: 39 cards listed.
+
+## 2026-12-16: sign-in showed "Internal Server Error" while the database woke
+
+- **Problem:** `POST /login` returned a bare "Internal Server Error" after the
+  database had been paused.
+- **Cause:** the log showed `WORKER TIMEOUT`. The SQL driver's connect call hung
+  past the 8-second login timeout (`TCP Provider: Error code 0x2714`), so
+  gunicorn killed the worker at 30 seconds before the friendly page could show.
+- **Fix:** `db.opener` runs each attempt in a thread with a hard deadline
+  (login timeout plus 2 seconds). A hung attempt raises `ConnectTimeout`, which
+  counts as a waking database, so `connect` retries and then shows the waking
+  page. A late connection is closed. Worst case for one request is about 23
+  seconds. The same applies to `/health/database`.
+- **Regression risk:** low. Tests cover a connection that never returns, a real
+  driver error passing through, and a normal fast connection.
+
+## 2026-12-16: visitors had to guess when the paused database was awake
+
+- **Problem:** the waking page said "wait about a minute, then try again", so
+  visitors reloaded by hand and often hit the page again.
+- **Cause:** the page did nothing after it loaded.
+- **Fix:** the page asks `/health/database` every 5 seconds and goes to sign-in
+  when it answers ready. The check uses one 8-second connection try, so it stays
+  inside gunicorn's 30-second limit.
+- **Regression risk:** low. Tests cover the ready and not-ready answers and that
+  the page loads the script. Each check opens one database connection, only while
+  a visitor is on the waking page.
+
 ## 2026-12-16: browser tab showed a default globe for SilverCare
 
 - **Problem:** the browser tab beside "SilverCare SG" showed its generic globe

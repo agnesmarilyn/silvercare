@@ -1,7 +1,8 @@
 # SilverCare infrastructure brief
 
-Current state on 2026-12-13, `main` at `f3470d3`, checked against live Azure.
-The resources in the resource group were rechecked on 2026-12-14.
+Current state on 2026-12-16, `main` at `1a6e8a1`. The resources in the resource
+group were rechecked against live Azure on 2026-12-16: the web app and its plan,
+the storage account, the SQL server with the `silvercare` database, and the Key Vault.
 The reasons below come from the
 [approved design](../superpowers/specs/2026-12-11-silvercare-poc-design.md), the
 Terraform in `infra/` and the pipeline file.
@@ -12,33 +13,50 @@ Terraform in `infra/` and the pipeline file.
 
 SilverCare is a website for seniors, built with Flask and hosted on free Azure
 App Service in East Asia. Terraform creates the hosting, and Azure DevOps tests
-and deploys every change after a group member approves it. This is stage 1 of
-three: the website only, with no login and no database yet.
+and deploys every change after a group member approves it. Stage 2 is built: the
+site has sign-in, activities, bookings, care requests and admin screens, backed
+by a free Azure SQL database and a Key Vault that holds the session key. Stage 3
+(monitoring) is not built yet.
 
 ## How to read the diagram
 
-1. Visitors open the site over HTTPS.
-2. A group member pushes a branch and opens a pull request. The pipeline runs the
+The picture shows only what runs in Azure for the website, left to right.
+
+1. Visitors open the site over HTTPS. The site reads and writes its data in the
+   Azure SQL database, signing in as its own managed identity with no password,
+   and reads the session key from Key Vault when it starts.
+2. Everything sits in one resource group, `rg-gen-capstone`, in East Asia. The
+   storage account holds Terraform's state and saved plans, not site data.
+
+## How changes reach Azure (not drawn)
+
+Azure DevOps holds the code and runs the delivery pipeline; it is left out of
+the picture on purpose.
+
+1. A group member pushes a branch and opens a pull request. The pipeline runs the
    checks, and `main` accepts changes only through pull requests.
-3. After a merge, the pipeline shows the Terraform plan and saves it in private
+2. After a merge, the pipeline shows the Terraform plan and saves it in private
    storage.
-4. A group member approves. The pipeline applies that exact plan, publishes the
+3. A group member approves. The pipeline applies that exact plan, publishes the
    site and checks that it responds.
-5. The pipeline signs in to Azure with a short-lived token, so no password is
-   stored.
+4. The pipeline signs in to Azure with a short-lived token, so no password is
+   stored. It can change only this resource group, use the storage containers and
+   read the subscription.
 
 ## Why these services
 
 | Service | Why we use it | Alternative and why not |
 |---|---|---|
 | App Service (Linux) | Runs the Flask app as it is, with HTTPS included, and matches the group's slides. One app to build and explain. | Static Web Apps with a separate API would split login and data across two parts. Container Apps with Docker scales well but is more to build and explain. |
-| App Service plan, F1 Free | Stage 1 needs no database or private network, so hosting costs about nothing. | Azure SQL reaches the app over its normal endpoint, so the paid Basic B1 plan is no longer needed. |
+| App Service plan, F1 Free | The database is reached over its normal endpoint, so no private network is needed and hosting costs about nothing. | The paid Basic B1 plan was only needed for a private network, which Azure SQL does not require. |
+| Azure SQL Database (serverless, free offer) | Holds accounts, activities, bookings, care requests and reminders at no cost. Only Entra sign-in is allowed (no SQL passwords), the firewall allows Azure services only, and the website's role can do only what `grants.sql` gives it. | A paid tier would cost money. The free database pauses soon after the site goes quiet (the setting reads 60 minutes, but in practice it pauses after minutes, not an hour), so the first request wakes it and the site shows a "waking up" page that checks by itself. |
+| Key Vault | Keeps the session key out of the code and the Terraform state. The website can only read; the owner can manage it. | Storing the key in app settings would put it in plain text. |
 | East Asia region | The student subscription blocks Southeast Asia. | Southeast Asia is nearer to Singapore, but not available to us. |
 | Storage account | Keeps Terraform's state and saved plans private and shared by the pipeline. Shared keys and public access are off, and old plans are deleted after 30 days. | State on one person's computer could not be used by the pipeline. |
 | Terraform | Creates the same hosting every time, and shows changes before they happen. | Setting up by hand in the portal cannot be reviewed or repeated. |
 | Azure Repos and Pipelines | Code, checks and approvals in one place, meeting the capstone's CI/CD requirement. The group decided to keep the code only in Azure DevOps. | GitHub with Actions, named in the earlier slides, was replaced by this choice. |
 | Workload identity federation | The pipeline signs in without a stored secret. It can change only this resource group and read the subscription. | A client secret would have to be stored and renewed. |
-| Managed identity on the web app | Lets the app sign in to other Azure services without a password. Nothing uses it yet; the database will in stage 2. | A database password would have to be stored. |
+| Managed identity on the web app | Lets the app sign in to the database and read Key Vault without a password. | A database password would have to be stored. |
 
 ## Monitoring
 
@@ -51,17 +69,23 @@ on 2026-12-14.
 - The design plans Application Insights with a daily limit, a health page and a
   server-error alert, created by Terraform in stage 3.
 
-## Planned next, not built yet
+## Planned next, not built yet (stage 3)
 
 | Stage | Adds |
 |---|---|
-| 2. Login and database | Azure SQL Database (free offer), Key Vault, two user roles, staying on the free App Service plan. |
-| 3. Demo features | Activities, bookings, care requests, admin screens and monitoring. |
+| 3. Monitoring | Application Insights with a daily limit, a health page and a server-error alert, created by Terraform. |
 
 Costs are US list-price estimates from the design, checked on 2026-12-11.
 
 ## Current limits
 
 - The free plan sleeps when nobody visits, so the first page load is slow.
+- The free database pauses soon after the site goes quiet and takes about a
+  minute to wake. The Azure setting reads 60 minutes, but the billing history
+  shows it pausing 17 to 37 minutes after it woke today, so expect a pause after
+  only a few minutes without visits. The site shows a waking page and moves on by itself.
+- Group members other than the Entra administrator are database owners inside
+  the database (created by hand, not in Terraform); the firewall has only the
+  Azure services rule, and the owner opens a temporary rule for anything else.
 - It runs one copy of the site in one region, with no redundancy.
 - To scale, move to larger or more App Service instances.

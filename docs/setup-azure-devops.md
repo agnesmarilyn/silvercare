@@ -111,9 +111,56 @@ listed, stop and ask for help: there is another method, a managed identity.
 
 They do not need access to the Azure subscription.
 
+## 10. Container registry (owner, once)
+
+Needed for the container plan (`docs/superpowers/plans/2026-12-17-containerize-website.md`).
+The pipeline may only change one resource group, so it cannot do either of these
+itself. You need the **Owner** role.
+
+1. **Register the service.** This must happen before the registry is deployed,
+   or the deployment stops with `409 MissingSubscriptionRegistration`:
+
+   ```powershell
+   az provider register --namespace Microsoft.ContainerRegistry --wait
+   az provider show -n Microsoft.ContainerRegistry --query registrationState -o tsv
+   ```
+
+   The second command should print `Registered`.
+
+2. **Deploy the registry.** Merge the pull request that adds it, read the Plan
+   stage (it should show only the new registry), and approve Deploy.
+
+3. **Give out the two roles, one at a time.** Both are on the registry only, never
+   on the whole resource group. Find the three values first:
+
+   ```powershell
+   az acr show -n <registry_name> --query id -o tsv
+   az webapp identity show -g rg-gen-capstone -n <app_name> --query principalId -o tsv
+   az ad sp show --id <client id of sc-azure-gen-capstone> --query id -o tsv
+   ```
+
+   (`registry_name` and `app_name` are pipeline outputs. The client id is in
+   **Project settings > Service connections > sc-azure-gen-capstone**.) Then:
+
+   ```powershell
+   az role assignment create --assignee-object-id <website principalId> --assignee-principal-type ServicePrincipal --role AcrPull --scope <registry id>
+   az role assignment create --assignee-object-id <pipeline object id> --assignee-principal-type ServicePrincipal --role AcrPush --scope <registry id>
+   ```
+
+   **AcrPull** lets the website download its image; **AcrPush** lets the pipeline
+   upload it. Check with
+   `az role assignment list --scope <registry id> -o table`: two rows.
+
+Never switch on the registry's admin user: it is a single shared password.
+
 ## If something goes wrong
 
 - **"Saved plan is stale"**: start a new run on `main` instead of rerunning the failed one.
+  (Rerunning the failed Deploy is fine only when the failed step created nothing,
+  as with the registry error in section 10.)
+- **`MissingSubscriptionRegistration` (409) on Deploy**: the subscription is not
+  registered for that Azure service. Run the registration in section 10, then
+  rerun Deploy.
 - **Error 403 or "AuthorizationPermissionMismatch"**: a role from section 4 is
   missing or has not taken effect yet. Wait five minutes, then start a new run on
   `main`.

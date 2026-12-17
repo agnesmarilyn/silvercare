@@ -36,3 +36,40 @@ GRANT SELECT ON dbo.activities TO silvercare_app;
 GO
 GRANT SELECT ON dbo.bookings TO silvercare_app;
 GO
+
+-- Bookings: book (INSERT) and cancel (UPDATE the status column only). No DELETE: a
+-- cancelled booking stays as a row, so the history is kept. A DENY beats any role.
+GRANT INSERT ON dbo.bookings TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.bookings (status) TO silvercare_app;
+GO
+DENY DELETE ON dbo.bookings TO silvercare_app;
+GO
+
+-- Care requests: add one (INSERT cannot take a column list; the code fixes the status
+-- to 'Submitted'), read your own, and cancel (UPDATE status and updated_at only).
+-- No DELETE: a cancelled request stays as a row. A DENY beats any role.
+GRANT SELECT ON dbo.care_requests TO silvercare_app;
+GO
+GRANT INSERT ON dbo.care_requests TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.care_requests (status, updated_at) TO silvercare_app;
+GO
+DENY DELETE ON dbo.care_requests TO silvercare_app;
+GO
+
+-- Reminders: read them and mark one as seen. No delete: a reminder stays as a row.
+GRANT SELECT ON dbo.reminders TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.reminders (seen) TO silvercare_app;
+GO
+DENY DELETE ON dbo.reminders TO silvercare_app;
+GO
+
+-- Admin screens: create, change and delete activities, and read the booking list.
+GRANT INSERT ON dbo.activities TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.activities (title, place, starts_at, capacity, sort_order) TO silvercare_app;
+GO
+GRANT DELETE ON dbo.activities TO silvercare_app;
+GO

@@ -4,12 +4,27 @@ import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, jsonify, redirect, render_template, url_for
 from jinja2 import StrictUndefined
 
-from silvercare import activities, auth, db
+from silvercare import (
+    activities,
+    admin,
+    admin_care,
+    auth,
+    bookings,
+    care,
+    db,
+    home,
+    reminders,
+)
 from silvercare.accounts import SqlUserStore
 from silvercare.activities import SqlActivityStore
+from silvercare.admin import SqlAdminStore
+from silvercare.admin_care import SqlAdminCareStore
+from silvercare.bookings import SqlBookingStore
+from silvercare.care import SqlCareStore
+from silvercare.reminders import SqlReminderStore
 
 # Windows can report a different type for SVG files, which browsers refuse to show.
 mimetypes.add_type("image/svg+xml", ".svg")
@@ -40,7 +55,7 @@ def _web_connect(environ):
     )
 
 
-def create_app(*, store=None, activity_store=None, clock=None, environ=None) -> Flask:
+def create_app(*, store=None, activity_store=None, booking_store=None, care_store=None, admin_care_store=None, reminder_store=None, admin_store=None, clock=None, environ=None) -> Flask:
     """Build the site. `store` and `clock` are replaced in tests."""
     environ = os.environ if environ is None else environ
     app = Flask(__name__)
@@ -57,6 +72,27 @@ def create_app(*, store=None, activity_store=None, clock=None, environ=None) -> 
             if activity_store is not None
             else SqlActivityStore(lambda: _web_connect(environ))
         ),
+        BOOKING_STORE=(
+            booking_store
+            if booking_store is not None
+            else SqlBookingStore(lambda: _web_connect(environ))
+        ),
+        CARE_STORE=(
+            care_store if care_store is not None else SqlCareStore(lambda: _web_connect(environ))
+        ),
+        REMINDER_STORE=(
+            reminder_store
+            if reminder_store is not None
+            else SqlReminderStore(lambda: _web_connect(environ))
+        ),
+        ADMIN_STORE=(
+            admin_store if admin_store is not None else SqlAdminStore(lambda: _web_connect(environ))
+        ),
+        ADMIN_CARE_STORE=(
+            admin_care_store
+            if admin_care_store is not None
+            else SqlAdminCareStore(lambda: _web_connect(environ))
+        ),
         CLOCK=clock if clock is not None else _utc_now,
         SESSION_COOKIE_SECURE=True,
         SESSION_COOKIE_HTTPONLY=True,
@@ -67,15 +103,69 @@ def create_app(*, store=None, activity_store=None, clock=None, environ=None) -> 
         app.secret_key = key
     app.register_blueprint(auth.bp)
     app.register_blueprint(activities.bp)
+    app.register_blueprint(bookings.bp)
+    app.register_blueprint(care.bp)
+    app.register_blueprint(reminders.bp)
+    app.register_blueprint(admin.bp)
+    app.register_blueprint(admin_care.bp)
     translations = json.loads(TRANSLATIONS_FILE.read_text(encoding="utf-8"))
 
+    @app.context_processor
+    def inject_translations():
+        return {"translations": translations}
+
     @app.get("/")
-    def home():
-        return render_template("home.html", translations=translations)
+    def front_page():
+        """The login page for visitors; a senior's own home page once signed in."""
+        if not app.config["AUTH_ENABLED"]:
+            return render_template("auth/unavailable.html"), 503
+        user = auth.current_user()
+        if user is None:
+            page, status = auth.login_page("", None, 200)
+        elif user["role"] != "Senior":
+            return redirect(url_for("auth.admin"))
+        else:
+            now = app.config["CLOCK"]()
+            bookings = app.config["BOOKING_STORE"].mine(user["id"], now)
+            reminders = app.config["REMINDER_STORE"].mine(user["id"])
+            page, status = render_template(
+                "home.html",
+                user=user,
+                bookings=home.booking_cards(bookings, now),
+                reminder=home.next_reminder(reminders),
+            ), 200
+        response = app.make_response((page, status))
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.get("/singpass")
+    def singpass():
+        return render_template("singpass.html")
+
+    @app.get("/help")
+    def public_help():
+        return render_template("public_help.html")
 
     @app.get("/health")
     def health():
         return {"status": "ok"}
+
+    @app.get("/health/database")
+    def database_ready():
+        """One quick try, so the waking page can ask "is it awake yet?". Opening the
+        connection also nudges a paused database to wake."""
+        try:
+            conn = db.connect(
+                environ, open_connection=db.opener(WEB_LOGIN_TIMEOUT_SECONDS), attempts=1
+            )
+        except db.DatabaseUnavailable:
+            ready = False
+        else:
+            conn.close()
+            ready = True
+        response = jsonify({"ready": ready})
+        response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.errorhandler(db.DatabaseUnavailable)
     def database_waking(_error):

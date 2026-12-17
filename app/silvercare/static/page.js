@@ -1,0 +1,152 @@
+const translations = JSON.parse(document.getElementById("translations").textContent);
+const PAGE_LANGUAGES = { en: "en-SG", zh: "zh-SG", ms: "ms-SG", ta: "ta-SG" };
+const MIN_TEXT_SIZE = 18;
+const MAX_TEXT_SIZE = 30;
+const STORAGE = {
+  language: "silvercare-language",
+  textSize: "silvercare-text-size",
+  contrast: "silvercare-high-contrast",
+  darkMode: "silvercare-dark-mode",
+};
+
+const languagePanel = document.getElementById("panel");
+const contrastButton = document.getElementById("contrast");
+const darkModeButton = document.getElementById("darkMode");
+
+let textSize = 22;
+
+function loadPreference(name) {
+  try {
+    return window.localStorage.getItem(name);
+  } catch {
+    return null;
+  }
+}
+
+function savePreference(name, value) {
+  try {
+    window.localStorage.setItem(name, value);
+  } catch {
+    // The browser may block saving; the page still works, it just forgets.
+  }
+}
+
+function fillTemplate(text, element) {
+  return text.replace(/\{(\w+)\}/g, (match, name) =>
+    element.dataset[name] === undefined ? match : element.dataset[name]
+  );
+}
+
+function formatDateTime(value, options) {
+  const locale = document.documentElement.lang || "en-SG";
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      timeZone: "Asia/Singapore",
+      ...options,
+    }).format(new Date(value));
+  } catch {
+    return value;
+  }
+}
+
+function setLanguage(newLanguage) {
+  document.documentElement.lang = PAGE_LANGUAGES[newLanguage];
+  document.querySelectorAll("[data-i]").forEach((element) => {
+    const key = element.dataset.i;
+    let value = translations[newLanguage][key];
+    if (value === undefined) {
+      return;
+    }
+    if (element.dataset.n !== undefined) {
+      const singular = `${key}One`;
+      if (element.dataset.n === "1" && Object.hasOwn(translations[newLanguage], singular)) {
+        value = translations[newLanguage][singular];
+      }
+    }
+    element.textContent = fillTemplate(value, element);
+  });
+  document.querySelectorAll("[data-datetime]").forEach((element) => {
+    element.textContent = formatDateTime(element.dataset.datetime, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  });
+  document.querySelectorAll("[data-date]").forEach((element) => {
+    element.textContent = formatDateTime(element.dataset.date, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
+  });
+  document.querySelectorAll("[data-time]").forEach((element) => {
+    element.textContent = formatDateTime(element.dataset.time, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  });
+  document.querySelectorAll("[data-lang]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.lang === newLanguage));
+  });
+  savePreference(STORAGE.language, newLanguage);
+}
+
+function changeTextSize(change) {
+  textSize = Math.min(MAX_TEXT_SIZE, Math.max(MIN_TEXT_SIZE, textSize + change));
+  document.documentElement.style.setProperty("--base", `${textSize}px`);
+  savePreference(STORAGE.textSize, String(textSize));
+}
+
+function toggleContrast() {
+  const isOn = document.body.classList.toggle("hc");
+  contrastButton.setAttribute("aria-pressed", String(isOn));
+  savePreference(STORAGE.contrast, String(isOn));
+}
+
+function toggleDarkMode() {
+  const isOn = document.body.classList.toggle("dark");
+  darkModeButton.setAttribute("aria-pressed", String(isOn));
+  savePreference(STORAGE.darkMode, String(isOn));
+}
+
+document.getElementById("openLang").addEventListener("click", () => languagePanel.showModal());
+document.getElementById("closeLang").addEventListener("click", () => languagePanel.close());
+languagePanel.addEventListener("click", (event) => {
+  if (event.target === languagePanel) {
+    languagePanel.close();
+  }
+});
+document.querySelectorAll("[data-lang]").forEach((button) => {
+  button.addEventListener("click", () => setLanguage(button.dataset.lang));
+});
+document.getElementById("larger").addEventListener("click", () => changeTextSize(2));
+document.getElementById("smaller").addEventListener("click", () => changeTextSize(-2));
+contrastButton.addEventListener("click", toggleContrast);
+darkModeButton.addEventListener("click", toggleDarkMode);
+
+const savedLanguage = loadPreference(STORAGE.language);
+if (savedLanguage && Object.hasOwn(translations, savedLanguage)) {
+  setLanguage(savedLanguage);
+}
+
+const savedTextSize = Number(loadPreference(STORAGE.textSize));
+if (
+  Number.isInteger(savedTextSize) &&
+  savedTextSize >= MIN_TEXT_SIZE &&
+  savedTextSize <= MAX_TEXT_SIZE
+) {
+  textSize = savedTextSize;
+  document.documentElement.style.setProperty("--base", `${textSize}px`);
+}
+
+if (loadPreference(STORAGE.contrast) === "true") {
+  document.body.classList.add("hc");
+  contrastButton.setAttribute("aria-pressed", "true");
+}
+
+if (loadPreference(STORAGE.darkMode) === "true") {
+  document.body.classList.add("dark");
+  darkModeButton.setAttribute("aria-pressed", "true");
+}

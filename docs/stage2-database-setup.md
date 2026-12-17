@@ -117,6 +117,18 @@ CREATE USER [<their sign-in name>] FROM EXTERNAL PROVIDER WITH OBJECT_ID='<their
 ALTER ROLE db_owner ADD MEMBER [<their sign-in name>];
 ```
 
+   **If the first line is refused**, create the user by name only. This server
+   refused the `WITH OBJECT_ID=...` form, so the working form is:
+
+```sql
+CREATE USER [<their sign-in name>] FROM EXTERNAL PROVIDER;
+ALTER ROLE db_owner ADD MEMBER [<their sign-in name>];
+```
+
+   Azure SQL looks the name up in Entra ID itself, so the object ID is not
+   needed and step 1 can skip it. The sign-in name must be exactly the
+   `userPrincipalName` from step 1.
+
 4. The new owner signs in with their own `az login` (or the portal Query
    editor). Remove their firewall rule when they are done:
 
@@ -226,6 +238,10 @@ change, add the table to `TABLES_IN_USE` in `app/tests/test_grants.py`, and run
 
 Each feature adds `GRANT` lines to `grants.sql` and runs them live before it
 deploys. The activities page needs `SELECT` on `activities` and `bookings`.
+Bookings add `INSERT` on `bookings` and `UPDATE` of its `status` column only
+(cancelling keeps the row); `DELETE` is denied. Care requests add `SELECT` and `INSERT` on
+`care_requests`, `UPDATE` of `status` and `updated_at` only, and deny `DELETE`.
+Run new lines the same way before the change that needs them deploys.
 
 1. Open the temporary firewall rule (section 3, step 1).
 2. From the `app` folder, in a throwaway virtual environment, run
@@ -236,7 +252,9 @@ deploys. The activities page needs `SELECT` on `activities` and `bookings`.
 
 ## Things to know
 
-- The database pauses after 60 minutes idle. The first request afterwards waits
+- The database pauses soon after the site goes quiet. The Azure setting reads 60
+  minutes, but it was seen pausing about 20 to 40 minutes after waking, so
+  expect a pause after only a few minutes without visits. The first request afterwards waits
   for it to wake; `app/silvercare/db.py` retries for about two minutes.
 - The database has `prevent_destroy`, so Terraform will refuse to delete or
   replace it. A person has to decide that.

@@ -140,14 +140,17 @@ def register_form(browser, **overrides):
     return browser.post("/register", data)
 
 
-# --- the site works without a key, sign-in does not ---------------------------
+# --- without a key the sign-in pages say so; the rest of the site still works --
 
 
 def test_sign_in_unavailable_without_a_key():
     app = create_app(environ={})
     client = app.test_client()
     assert client.get("/login").status_code == 503
-    assert client.get("/").status_code == 200
+    # The front page is the sign-in page, so it says the same.
+    assert client.get("/").status_code == 503
+    assert client.get("/health").status_code == 200
+    assert client.get("/help").status_code == 200
 
 
 def test_an_unresolved_key_vault_reference_counts_as_no_key():
@@ -267,7 +270,7 @@ def test_wrong_password_and_unknown_name_look_the_same(browser):
 
 
 def _message(response):
-    return re.search(r'<p class="error"[^>]*>(.*?)</p>', response.get_data(as_text=True), re.DOTALL).group(1)
+    return re.search(r'<p class="page-message page-message--error"[^>]*>(.*?)</p>', response.get_data(as_text=True), re.DOTALL).group(1)
 
 
 def test_sign_in_refuses_an_overlong_password_without_hashing_it(browser):
@@ -554,6 +557,75 @@ def test_one_web_request_cannot_outlast_gunicorns_thirty_second_limit(monkeypatc
     assert seen["attempts"] == silvercare.WEB_ATTEMPTS
     assert seen["delay_seconds"] == silvercare.WEB_DELAY_SECONDS
     assert callable(seen["open_connection"])
+
+
+def test_the_waking_page_checks_by_itself_and_goes_to_sign_in(clock):
+    app = create_app(store=PausedStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
+    app.testing = False
+    page = Browser(app).login().get_data(as_text=True)
+    assert "waking.js" in page
+    script = app.test_client().get("/static/waking.js").get_data(as_text=True)
+    assert "/health/database" in script and "/login" in script
+
+
+def test_the_sign_in_page_wakes_the_database_while_the_visitor_types(clock):
+    app = create_app(store=FakeStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
+    client = app.test_client()
+    for address in ("/login", "/"):
+        assert "wake.js" in client.get(address).get_data(as_text=True)
+    script = client.get("/static/wake.js").get_data(as_text=True)
+    assert "/health/database" in script
+    assert "sessionStorage" in script, "ask once per while, not on every reload"
+
+
+def test_other_pages_do_not_wake_the_database(clock):
+    app = create_app(store=FakeStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
+    client = app.test_client()
+    assert "wake.js" not in client.get("/register").get_data(as_text=True)
+    assert "wake.js" not in client.get("/help").get_data(as_text=True)
+
+
+def test_the_sign_in_form_waits_for_a_waking_database_and_then_sends_itself(clock):
+    import json
+    from pathlib import Path
+
+    app = create_app(store=FakeStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
+    client = app.test_client()
+    page = client.get("/login").get_data(as_text=True)
+    assert 'id="login-form"' in page and "login-wait.js" in page
+    assert 'id="login-waking"' in page and 'id="login-waking-slow"' in page
+    script = client.get("/static/login-wait.js").get_data(as_text=True)
+    assert "/health/database" in script and "form.submit()" in script
+    # The typed details stay in the form: never copied, never stored.
+    assert "password" not in script.lower()
+    assert "localStorage" not in script and "sessionStorage" not in script
+    words = json.loads((Path(__file__).parents[1] / "silvercare" / "translations.json").read_text(encoding="utf-8"))
+    for language in words.values():
+        assert language["loginWaking"] and language["loginWakingSlow"]
+
+
+def test_database_status_says_not_ready_while_paused_and_ready_once_awake(monkeypatch):
+    app = create_app(environ={"SILVERCARE_SECRET_KEY": KEY})
+    client = app.test_client()
+
+    def paused(environ=None, **kwargs):
+        assert kwargs["attempts"] == 1, "one quick try, not a long wait"
+        raise db.DatabaseUnavailable("not currently available")
+
+    monkeypatch.setattr(db, "connect", paused)
+    response = client.get("/health/database")
+    assert response.get_json() == {"ready": False}
+    assert response.headers["Cache-Control"] == "no-store"
+
+    closed = []
+
+    class Conn:
+        def close(self):
+            closed.append(True)
+
+    monkeypatch.setattr(db, "connect", lambda environ=None, **kwargs: Conn())
+    assert client.get("/health/database").get_json() == {"ready": True}
+    assert closed == [True]
 
 
 # --- audit events ----------------------------------------------------------------------------
