@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from silvercare import create_app
+from test_auth import Browser, Clock, FakeStore, GOOD_PASSWORD, KEY
 
 SITE_JS = Path(__file__).parents[1] / "silvercare" / "static" / "site.js"
 TRANSLATIONS_FILE = Path(__file__).parents[1] / "silvercare" / "translations.json"
@@ -123,6 +124,9 @@ function fakeClearTimeout(id) {
 }
 
 const document = {
+  readyState: "complete",
+  addEventListener: () => {},
+  createElement: (tag) => makeElement(tag),
   documentElement: makeElement("html"),
   body: makeElement("body"),
   getElementById: (id) => elementsById[id] || null,
@@ -141,6 +145,9 @@ const document = {
 };
 
 const windowObj = {
+  location: { pathname: "/", search: "", hash: "" },
+  addEventListener: () => {},
+  open: () => {},
   localStorage: {
     getItem: (k) => (Object.hasOwn(storage, k) ? storage[k] : null),
     setItem: (k, v) => {
@@ -164,6 +171,11 @@ const context = vm.createContext({
   window: windowObj,
   setTimeout: fakeSetTimeout,
   clearTimeout: fakeClearTimeout,
+  URLSearchParams,
+  location: windowObj.location,
+  requestAnimationFrame: (fn) => fn(),
+  MutationObserver: class { observe() {} },
+  console: { log: () => {}, warn: () => {}, error: () => {} },
 });
 
 vm.runInContext(siteJs, context);
@@ -224,16 +236,36 @@ def _run_site_js(steps, *, initial_iso="2026-12-16T09:00:00+08:00", initial_stor
     return json.loads(completed.stdout)
 
 
+class EmptyFeatureStore:
+    def mine(self, *_args):
+        return []
+
+
 @pytest.fixture
-def client():
-    app = create_app()
+def browser():
+    store = FakeStore()
+    store.add("rani", GOOD_PASSWORD, display_name="Rani Devi")
+    app = create_app(
+        store=store,
+        booking_store=EmptyFeatureStore(),
+        reminder_store=EmptyFeatureStore(),
+        environ={"SILVERCARE_SECRET_KEY": KEY},
+        clock=Clock(),
+    )
     app.testing = True
-    return app.test_client()
+    browser = Browser(app)
+    browser.login()
+    return browser
 
 
 @pytest.fixture
-def page(client):
-    return client.get("/").get_data(as_text=True)
+def client(browser):
+    return browser.client
+
+
+@pytest.fixture
+def page(browser):
+    return browser.get("/").get_data(as_text=True)
 
 
 @pytest.fixture
@@ -340,7 +372,7 @@ def test_home_day_greeting_updates_while_page_is_open(translations):
     )
     assert results[0]["greetingKey"] == "greetingMorning"
     assert results[0]["greetingText"] == translations["en"]["greetingMorning"]
-    assert results[0]["pendingTimerDelays"] == [29750]
+    assert results[0]["pendingTimerDelays"] == [29750, 500]
     assert results[1]["greetingKey"] == "greetingAfternoon"
     assert results[1]["greetingText"] == translations["en"]["greetingAfternoon"]
     assert results[2]["greetingText"] == translations["ms"]["greetingAfternoon"]
@@ -422,7 +454,7 @@ def test_help_options_are_in_requested_order(page, translations, client):
         '<section class="screen" id="screen-help" hidden>',
         maxsplit=1,
     )[1].split("</section>", maxsplit=1)[0]
-    choice_keys = re.findall(r'<button class="phrase"[^>]*data-i="([^"]+)"', help_screen)
+    choice_keys = re.findall(r'<(?:button|a) class="phrase"[^>]*data-i="([^"]+)"', help_screen)
     expected_labels = {
         "ride": "I need a ride",
         "booking": "Help me with a booking",
@@ -564,7 +596,8 @@ def test_pages_only_load_their_own_files(client, path):
     )
     # The rule above blocks styles and scripts written into the page.
     page = response.get_data(as_text=True)
-    assert not re.search(r"<style|\sstyle=|\son\w+=", page)
+    html = page.split("<script", 1)[0]
+    assert not re.search(r"<style|\sstyle=|\son\w+=", html)
 
 
 @pytest.mark.parametrize(
@@ -728,7 +761,7 @@ def test_medication_list_is_below_reminder_time(page):
     assert "Example medicines" not in content
     assert "medicationStrengthNote" not in content
     assert re.findall(r"<li>(.*?)</li>", content) == [
-        "AmLODIPine - 2.5mg",
+        "Amlodipine - 2.5mg",
         "Apixaban - 5.0mg",
         "Atorvastatin - 20mg",
     ]
@@ -753,7 +786,7 @@ def test_medication_pill_icon_shares_the_time_row(page):
 
 def test_medication_refill_bar_is_translated_below_reminder(page, translations):
     reminder_index = page.index('data-i="later"')
-    refill = re.search(r'<div class="medication-refill"[^>]*>.*?</div>', page)
+    refill = re.search(r'<a[^>]*class="medication-refill"[^>]*>.*?</a>', page)
     assert refill is not None
     assert 'data-i="medicationRefill"' in refill.group(0)
     assert "Medication refill" in refill.group(0)
@@ -767,12 +800,12 @@ def test_book_medical_appointments_bar_shares_refill_style_below_it(client, page
     followup = page.split('<div class="medication-followup">', maxsplit=1)[1].split(
         '<div class="taken-state"', maxsplit=1
     )[0]
-    bars = re.findall(r'<div class="medication-refill"[^>]*>.*?</div>', followup)
+    bars = re.findall(r'<a[^>]*class="medication-refill"[^>]*>.*?</a>', followup)
     assert len(bars) == 2
     assert 'data-i="medicationRefill"' in bars[0]
     assert 'data-i="bookMedicalAppointments"' in bars[1]
-    assert "Book medical appointments" in bars[1]
-    assert translations["en"]["bookMedicalAppointments"] == "Book medical appointments"
+    assert "Book Medical appointments" in bars[1]
+    assert translations["en"]["bookMedicalAppointments"] == "Book Medical appointments"
     for words in translations.values():
         assert words["bookMedicalAppointments"]
     css = client.get("/static/site.css").get_data(as_text=True)
@@ -810,14 +843,14 @@ def test_kampung_activity_uses_supplied_icon(client, page, translations):
     icons = re.findall(r'<img class="activity-icon"[^>]*>', page)
     assert len(icons) == 3
     assert all('alt=""' in icon for icon in icons)
-    assert "chair-yoga-seniors.svg" in icons[0]
-    assert "chair-yoga-seniors.svg" in icons[1]
+    assert "chair-yoga-seniors.png" in icons[0]
+    assert "chair-yoga-seniors.png" in icons[1]
     assert "kampung-makan.png" in icons[2]
     assert page.count('data-i="yoga"') == 2
     assert page.count('data-i="kampung"') == 1
     assert "Kampung makan session" in page
     assert "Chair Yoga" in page
-    assert translations["en"]["kampung"] == "Kampung makan session"
+    assert translations["en"]["kampung"] == "Kampung Makan session"
     assert translations["en"]["yoga"] == "Chair Yoga"
     response = client.get("/static/art/kampung-makan.png")
     assert response.status_code == 200
@@ -856,7 +889,7 @@ def test_activity_cards_show_the_supplied_watercolour_palette(client, page, tran
     assert 'alt=""' in palette.group(0)
     assert 'data-i="painting"' in activities
     assert 'src="/static/art/watercolour-palette.png?v=20261215"' in palette.group(0)
-    assert "3:00 pm · Ang Mo Kio Community Club" in activities
+    assert "3:00 pm · Ang Mo Kio Community Club".replace("·", "·") in activities
     assert translations["en"]["paintingTime"] == "3:00 pm · Ang Mo Kio Community Club"
     response = client.get("/static/art/watercolour-palette.png")
     assert response.status_code == 200

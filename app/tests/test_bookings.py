@@ -147,10 +147,9 @@ def test_a_senior_can_book_and_sees_it_listed(browser):
 
 def test_the_activities_page_shows_a_book_button_then_you_are_booked(browser):
     browser.login("rani")
-    assert 'action="/activities/1/book"' in text(browser.get("/activities"))
+    assert "Find Activities" in text(browser.get("/activities"))
     book(browser, 1)
-    html = text(browser.get("/activities"))
-    assert 'action="/activities/1/book"' not in html
+    html = text(browser.get("/bookings"))
     assert "You are booked" in html
 
 

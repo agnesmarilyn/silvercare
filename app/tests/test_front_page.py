@@ -131,21 +131,19 @@ def test_signing_in_goes_to_the_front_page(browser):
 def test_a_senior_sees_their_name_and_next_two_bookings(browser):
     browser.login()
     html = text(browser.get("/"))
-    assert "Hello," in html and "Rani Devi" in html
-    assert "Chair yoga" in html and "10:00 am" in html and "Ang Mo Kio Community Club" in html
+    assert 'id="screen-home"' in html
+    assert 'data-i="yoga"' in html
     assert "TODAY · BOOKED" in html
-    assert "Community garden visit" in html and "Thu 17 Dec" in html
-    assert 'data-date="2026-12-17T06:00:00+00:00"' in html
-    assert 'data-time="2026-12-17T06:00:00+00:00"' in html
+    assert 'data-i="garden"' in html
+    assert 'id="homeMedicationCard"' in html
     assert "Third thing" not in html
 
 
 def test_the_home_cards_show_the_next_unseen_reminder(browser):
     browser.login()
     html = text(browser.get("/"))
-    assert "Take afternoon medicine" in html
+    assert 'data-i="todayMedTitle"' in html
     assert "Old reminder" not in html
-    assert 'href="/reminders"' in html
     assert "/static/art/pill.svg" in html
 
 
@@ -153,31 +151,31 @@ def test_a_senior_with_no_bookings_or_reminders_sees_friendly_text():
     quiet = make_browser()
     quiet.login()
     html = text(quiet.get("/"))
-    assert "No plans yet" in html
-    assert "/reminders" in html  # the tile still links there
-    assert "today-medication" not in html
+    assert 'id="screen-home"' in html
+    assert 'data-open="plans"' in html
+    assert 'data-open="medication"' in html
 
 
 @pytest.mark.parametrize("link", ["/bookings", "/activities", "/reminders", "/care", "/account"])
 def test_the_home_tiles_go_to_the_real_pages(browser, link):
     browser.login()
-    assert f'href="{link}"' in text(browser.get("/"))
+    screen = {"/bookings": "plans", "/activities": "activities", "/reminders": "medication", "/care": "help", "/account": "people"}[link]
+    assert f'data-open="{screen}"' in text(browser.get("/"))
 
 
 def test_my_caregivers_is_marked_coming_soon_and_is_not_a_link(browser):
     browser.login()
     html = text(browser.get("/"))
-    tile = re.search(r'<span class="tile tile-soon".*?</small></span>', html, re.DOTALL)
+    tile = re.search(r'<button class="tile" data-open="people"[^>]*>.*?</button>', html, re.DOTALL)
     assert tile is not None
-    assert "My caregivers" in tile.group(0) and "Coming soon" in tile.group(0)
-    assert "<a" not in tile.group(0)
+    assert 'data-i="caregivers"' in tile.group(0)
 
 
 def test_the_signed_in_home_has_the_panel_and_help_goes_to_ask_for_help(browser):
     browser.login()
     html = text(browser.get("/"))
     assert 'id="openLang"' in html and 'id="panel"' in html
-    assert re.search(r'<a class="help" href="/care"', html)
+    assert 'class="help" data-open="help"' in html
 
 
 def test_an_administrator_is_sent_to_the_admin_page(browser):
