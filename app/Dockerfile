@@ -30,4 +30,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
 
-CMD ["gunicorn", "--bind=0.0.0.0:8000", "silvercare:create_app()"]
+# Two workers with four threads each, so one request waiting for a paused database
+# does not stop /health or other visitors. The 30 second timeout is written out
+# because the web code's waits (at most 19 seconds) are sized to fit under it.
+CMD ["gunicorn", "--bind=0.0.0.0:8000", "--workers=2", "--threads=4", "--timeout=30", "silvercare:create_app()"]
