@@ -21,6 +21,10 @@ Newest date first.
 
 ### Changed
 
+- The draft container plan now records the decision (card 57): the website pulls
+  its image from the registry with a role assignment (`AcrPull`) and the pipeline
+  pushes with another (`AcrPush`), both made once by the owner. No registry
+  password is used.
 - The sign-in page now stays put while a paused database wakes (card 51).
   Pressing Sign in first checks `/health/database`. If the database is asleep,
   the page shows "The system is waking up" (in all four languages), checks every

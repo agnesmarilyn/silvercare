@@ -35,20 +35,22 @@ are only visible in the portal (Cost Management + Billing > Credits): confirm th
 credit lasts past 28 February 2027 before starting. Set a budget alert at $60.
 Delete the registry on 1 March 2027 (it bills continuously).
 
-## To confirm before any code
+## Decisions and checks before any code
 
-1. **The pipeline cannot create role assignments** (see the comment at the top of
-   `infra/keyvault.tf`). So Terraform cannot grant the website `AcrPull` or the
-   pipeline `AcrPush`. Options:
-   - **A (recommended):** the owner makes two role assignments by hand, once,
-     documented like the existing manual steps in `docs/setup-azure-devops.md`:
-     `AcrPull` for the website's identity, `AcrPush` for the pipeline's service
-     principal. No passwords anywhere.
-   - B: `az acr build` from the pipeline. Needs only Contributor, but ACR Tasks
-     may be blocked on a student subscription. Test before relying on it.
-   - C: a public image on another registry. Avoids the registry cost and role
-     assignments, but adds an outside account and a new service connection.
-   Never enable the registry admin user (shared password).
+1. **Registry access: decided 2026-12-17, option A (role assignments).** The
+   pipeline cannot create role assignments (see the comment at the top of
+   `infra/keyvault.tf`), so Terraform cannot grant them. The owner makes two
+   role assignments by hand, once, documented like the existing manual steps in
+   `docs/setup-azure-devops.md`:
+   - `AcrPull` on the registry for the website's managed identity;
+   - `AcrPush` on the registry for the pipeline's service principal.
+
+   Chosen because it needs no passwords or tokens, each identity can do one thing
+   on one registry, and it matches how the site already reaches SQL and Key Vault.
+   Never enable the registry admin user (shared password). Options not chosen:
+   `az acr build` from the pipeline (ACR Tasks may be blocked on a student
+   subscription) and a public image on another registry (exposes the source code
+   and adds an outside account and a stored token).
 2. **The real app on F1:** the test used a tiny public image. Confirm the SilverCare
    image starts within F1's limits (memory, startup time) before cut-over.
 
