@@ -3,6 +3,10 @@
 {% block body %}
 <section class="today">
   <h1 data-i="navReminders">{{ translations.en.navReminders }}</h1>
+  <div class="phrasegrid medical-links">
+    <a class="phrase" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer" data-i="medicationRefill">{{ translations.en.medicationRefill }}</a>
+    <a class="phrase" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer" data-i="bookMedicalAppointments">{{ translations.en.bookMedicalAppointments }}</a>
+  </div>
   {% if reminders %}
   <div class="today-list">
     {% for reminder in reminders %}

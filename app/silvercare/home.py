@@ -6,7 +6,7 @@ from silvercare.activities import SINGAPORE, utc_iso, when
 
 # The picture for an activity, chosen from its title. Others get no picture.
 ICONS = (
-    ("yoga", "chair-yoga-seniors.svg"),
+    ("yoga", "chair-yoga-seniors.png"),
     ("garden", "sunflower.png"),
     ("kampung", "kampung-makan.png"),
     ("makan", "kampung-makan.png"),

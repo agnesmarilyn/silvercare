@@ -12,6 +12,7 @@ const STORAGE = {
 const languagePanel = document.getElementById("panel");
 const contrastButton = document.getElementById("contrast");
 const darkModeButton = document.getElementById("darkMode");
+const lightModeButton = document.getElementById("lightMode");
 
 let textSize = 22;
 
@@ -105,10 +106,16 @@ function toggleContrast() {
   savePreference(STORAGE.contrast, String(isOn));
 }
 
-function toggleDarkMode() {
-  const isOn = document.body.classList.toggle("dark");
+function setDarkMode(isOn) {
+  document.body.classList.toggle("dark", isOn);
+  document.documentElement.classList.toggle("dark", isOn);
   darkModeButton.setAttribute("aria-pressed", String(isOn));
+  lightModeButton.setAttribute("aria-pressed", String(!isOn));
   savePreference(STORAGE.darkMode, String(isOn));
+}
+
+function toggleDarkMode() {
+  setDarkMode(!document.body.classList.contains("dark"));
 }
 
 document.getElementById("openLang").addEventListener("click", () => languagePanel.showModal());
@@ -125,6 +132,7 @@ document.getElementById("larger").addEventListener("click", () => changeTextSize
 document.getElementById("smaller").addEventListener("click", () => changeTextSize(-2));
 contrastButton.addEventListener("click", toggleContrast);
 darkModeButton.addEventListener("click", toggleDarkMode);
+lightModeButton.addEventListener("click", () => setDarkMode(false));
 
 const savedLanguage = loadPreference(STORAGE.language);
 if (savedLanguage && Object.hasOwn(translations, savedLanguage)) {
@@ -147,6 +155,5 @@ if (loadPreference(STORAGE.contrast) === "true") {
 }
 
 if (loadPreference(STORAGE.darkMode) === "true") {
-  document.body.classList.add("dark");
-  darkModeButton.setAttribute("aria-pressed", "true");
+  setDarkMode(true);
 }

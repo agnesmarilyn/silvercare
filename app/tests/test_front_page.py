@@ -131,19 +131,21 @@ def test_signing_in_goes_to_the_front_page(browser):
 def test_a_senior_sees_their_name_and_next_two_bookings(browser):
     browser.login()
     html = text(browser.get("/"))
-    assert 'id="screen-home"' in html
-    assert 'data-i="yoga"' in html
+    assert "Hello," in html and "Rani Devi" in html
+    assert "Chair yoga" in html and "10:00 am" in html and "Ang Mo Kio Community Club" in html
     assert "TODAY · BOOKED" in html
-    assert 'data-i="garden"' in html
-    assert 'id="homeMedicationCard"' in html
+    assert "Community garden visit" in html and "Thu 17 Dec" in html
+    assert 'data-date="2026-12-17T06:00:00+00:00"' in html
+    assert 'data-time="2026-12-17T06:00:00+00:00"' in html
     assert "Third thing" not in html
 
 
 def test_the_home_cards_show_the_next_unseen_reminder(browser):
     browser.login()
     html = text(browser.get("/"))
-    assert 'data-i="todayMedTitle"' in html
+    assert "Take afternoon medicine" in html
     assert "Old reminder" not in html
+    assert 'href="/reminders"' in html
     assert "/static/art/pill.svg" in html
 
 
@@ -151,31 +153,31 @@ def test_a_senior_with_no_bookings_or_reminders_sees_friendly_text():
     quiet = make_browser()
     quiet.login()
     html = text(quiet.get("/"))
-    assert 'id="screen-home"' in html
-    assert 'data-open="plans"' in html
-    assert 'data-open="medication"' in html
+    assert "No plans yet" in html
+    assert "/reminders" in html  # the tile still links there
+    assert "today-medication" not in html
 
 
 @pytest.mark.parametrize("link", ["/bookings", "/activities", "/reminders", "/care", "/account"])
 def test_the_home_tiles_go_to_the_real_pages(browser, link):
     browser.login()
-    screen = {"/bookings": "plans", "/activities": "activities", "/reminders": "medication", "/care": "help", "/account": "people"}[link]
-    assert f'data-open="{screen}"' in text(browser.get("/"))
+    assert f'href="{link}"' in text(browser.get("/"))
 
 
 def test_my_caregivers_is_marked_coming_soon_and_is_not_a_link(browser):
     browser.login()
     html = text(browser.get("/"))
-    tile = re.search(r'<button class="tile" data-open="people"[^>]*>.*?</button>', html, re.DOTALL)
+    tile = re.search(r'<span class="tile tile-soon.*?</small></span></span>', html, re.DOTALL)
     assert tile is not None
-    assert 'data-i="caregivers"' in tile.group(0)
+    assert "My Caregivers" in tile.group(0) and "Coming soon" in tile.group(0)
+    assert "<a" not in tile.group(0)
 
 
 def test_the_signed_in_home_has_the_panel_and_help_goes_to_ask_for_help(browser):
     browser.login()
     html = text(browser.get("/"))
     assert 'id="openLang"' in html and 'id="panel"' in html
-    assert 'class="help" data-open="help"' in html
+    assert re.search(r'<a class="help" href="/care"', html)
 
 
 def test_an_administrator_is_sent_to_the_admin_page(browser):
@@ -246,3 +248,55 @@ def test_the_login_banner_has_square_bottom_corners(browser):
     rule = re.search(r"\.login-card \.art-garden\s*\{([^}]*)\}", css)
     assert rule is not None
     assert "border-radius" not in rule.group(1)
+
+
+def test_each_home_tile_has_its_icon(browser):
+    browser.login()
+    html = text(browser.get("/"))
+    for icon in ("My%20Plan.png", "Glass.png", "Caregivers.png", "Medical%20Plan.png", "Float.png"):
+        assert f"/static/{icon}" in html
+
+
+def test_the_display_panel_has_light_and_dark_mode_buttons(browser):
+    browser.login()
+    html = text(browser.get("/"))
+    assert 'id="lightMode"' in html and 'id="darkMode"' in html
+
+
+def test_the_reminders_page_links_to_refills_and_appointments(browser):
+    browser.login()
+    html = text(browser.get("/reminders"))
+    assert "Medication refill" in html and "Book medical appointments" in html.replace("Book Medical", "Book medical")
+
+
+@pytest.mark.parametrize("path, names", [
+    ("/internet-banking", ("DBS", "UOB", "OCBC")),
+    ("/grocery-shopping", ("FairPrice", "Cold Storage", "Sheng Siong")),
+])
+def test_the_self_help_pages_list_their_links_for_signed_in_seniors(browser, path, names):
+    browser.login()
+    html = text(browser.get(path))
+    for name in names:
+        assert name in html
+    assert "style=" not in html and "<script>" not in html  # the site's security policy blocks both
+
+
+@pytest.mark.parametrize("path", ["/internet-banking", "/grocery-shopping"])
+def test_the_self_help_pages_need_a_sign_in(browser, path):
+    response = browser.get(path)
+    assert response.status_code == 302 and "/login" in response.headers["Location"]
+
+
+def test_the_old_get_help_mockup_is_gone(browser):
+    browser.login()
+    assert browser.get("/get-help").status_code == 404
+
+
+def test_every_activity_picture_exists_in_the_static_folder():
+    from pathlib import Path
+
+    from silvercare import home
+
+    art = Path(__file__).resolve().parent.parent / "silvercare" / "static" / "art"
+    for _word, file in home.ICONS:
+        assert (art / file).is_file(), file
