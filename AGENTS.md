@@ -16,6 +16,7 @@ Read these first — they are not restated below.
 | [`docs/agent-rules/repository-rules.md`](docs/agent-rules/repository-rules.md) | Git workflow, PR process, commit authorship, CI/CD change approval |
 | [`docs/agent-rules/azure-terraform-rules.md`](docs/agent-rules/azure-terraform-rules.md) | Terraform/Azure operating mode, restrictions, region/tags, cost controls, PR requirements for infra changes |
 | [`docs/agent-rules/project-knowledge.md`](docs/agent-rules/project-knowledge.md) | Preserve project knowledge and reduce regressions when making changes. |
+| [`docs/agent-rules/board-rules.md`](docs/agent-rules/board-rules.md) | Board epics (every card gets one) and the read-only pull request reconciliation; agents change only the signed-in member's own cards |
 
 ## Purpose
 
@@ -56,12 +57,17 @@ every task's definition of done, and it happens automatically in every session.
   and confirm `az account show --query user.name -o tsv` is the person you are
   working for.
 
+Epics and the pull request reconciliation are covered in
+[`docs/agent-rules/board-rules.md`](docs/agent-rules/board-rules.md); read it
+before changing the board.
+
 Workflow, in order:
 
 1. Before starting a new task, check the board for an existing relevant card
    (`scripts\azdo-tasks.ps1 list`). Reuse a matching card; never duplicate it.
 2. If no card exists, create one assigned to the signed-in person, starting in `To Do`:
    `scripts\azdo-tasks.ps1 new "<title>" -Description "<concise>" -AcceptanceCriteria "<measurable>"`.
+   Then group it under an epic: `scripts\azdo-tasks.ps1 set-parent <id> <epicId>`.
 3. When implementation begins, move it to `Doing`:
    `scripts\azdo-tasks.ps1 set-state <id> Doing`.
 4. Link the evidence to the card as it is produced:

@@ -6,6 +6,15 @@ Newest date first.
 
 ### Added
 
+- Board epics and reconciliation (card 71). `scripts/azdo-tasks.ps1` gains
+  `new-epic`, `set-parent` (refuses a card that is not assigned to the signed-in
+  person) and `reconcile` (read-only: completed pull requests with no card, Done
+  cards with no pull request, cards in Doing, your cards with no epic). The new
+  `docs/agent-rules/board-rules.md`, linked from `AGENTS.md`, tells every member's
+  agent to give each card an epic and to run the reconciliation on its own cards
+  only. The first report is `docs/reviews/2026-12-17-board-reconciliation.md`.
+  Seven epics (cards 64 to 70) group ZulhardyR's cards; the proposed epics for
+  AndrewL's and AgnesT's cards are in the report for each of them to apply.
 - Setup guide section 10 (card 60): the owner's one-off steps for the container
   registry (register `Microsoft.ContainerRegistry`, then the `AcrPull` and
   `AcrPush` role assignments), plus a troubleshooting note for the 409
