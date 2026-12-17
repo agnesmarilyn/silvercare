@@ -1,5 +1,19 @@
 # Bug fixes
 
+## 2026-12-18: buttons stayed white in dark mode
+
+- **Problem:** with Dark mode on, buttons such as Sign out stayed white, with pale
+  text that was hard to read.
+- **Cause:** `page.css` and `not_found.css` set `background: white` on buttons
+  instead of the theme colour `var(--surface)`, so dark mode could not change it.
+  A few cards and messages also had fixed light colours.
+- **Fix:** those backgrounds use `var(--surface)`, the badge text uses the theme,
+  and dark colours were added for the remaining fixed ones. A test now fails if
+  either stylesheet sets a fixed white background.
+- **Regression risk:** new styles must use the theme variables (`--surface`,
+  `--ink`, `--green`), not fixed colours. The bank logo cards stay white on purpose,
+  because the logos need a white background.
+
 ## 2026-12-17: PR 78 replaced working pages with a fixed demo
 
 - **Problem:** after PR 78 the signed-in home page showed a fixed demo (no name, no

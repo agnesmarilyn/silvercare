@@ -78,7 +78,7 @@ p {
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   font: inherit;
   font-weight: 800;
