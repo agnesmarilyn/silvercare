@@ -1,74 +1,107 @@
 # SilverCare SG — demo script
 
-Use the live site at <https://app-silvercare-6u6bnx.azurewebsites.net>. The
-demo accounts come from `app/silvercare/demo_data.py`; the owner set their
-passwords when running `seed_demo.py`, so ask the owner for them — they are not
-stored in this repository.
+Aligned to `SilverCare_SG_Capstone_10_Slides.pptx`, slide 10 ("Live
+demonstration script"). Run the demo on the live site at
+<https://app-silvercare-6u6bnx.azurewebsites.net>. The accounts come from
+`app/silvercare/demo_data.py`; the owner set their passwords when running
+`seed_demo.py`, so ask the owner for them. They are not stored here.
 
-- Administrator: `admin`
-- Senior (used below): `mei.lim` (Mei Ling Lim)
+- Coordinator / administrator: `admin`
+- Senior: `mei.lim` (Mei Ling Lim)
 
 Everything on screen is fictional. Do not type real names, phone numbers or
 medical details.
 
 ## Before the demo
 
-1. Open the site once and sign in, so the App Service is awake.
-2. If the database has paused, the sign-in page will wake it; wait about a
-   minute before the timed steps.
-3. Keep the site open in one browser window; use a private window for the second
-   sign-in so the two sessions do not share cookies.
+1. Open the site and sign in once, so the App Service is awake.
+2. If the database has paused, the sign-in page wakes it; wait about a minute.
+3. Use a normal browser window for `admin` and a private window for `mei.lim`,
+   so the two sessions do not share the same cookie.
 
-## 1. The visitor experience (30 seconds)
+## The six slide steps
 
-1. Open the home address. Point out the login page: large fields, "Log in with
-   Singpass (mockup)" and a clear "Sign in" button.
-2. Open the language panel. Switch to Chinese, then back. Say the whole site
-   follows the visitor's chosen language and remembers it on their device.
-3. Show the text-size, high-contrast and dark-mode controls.
+### 1. Senior signs in and views the service tiles
 
-## 2. The administrator manages activities (90 seconds)
+1. Open the home address. The login page shows large fields and "Log in with
+   Singpass (mockup)".
+2. Sign in as `mei.lim`.
+3. Show the home page: her own next bookings and next reminder, and the tiles
+   below them. Present the tiles as the service choices.
 
-1. Sign in as `admin`.
-2. Open **Admin → Manage activities**. Show the list of activities with how many
-   places are booked.
-3. Drag one activity card above another and save. Say the order is what seniors
-   see on the activities page.
-4. Open **Care requests**. Show a request move from Submitted to In progress to
-   Completed. Say the senior sees the new status on their own page.
+Slide note: the deck shows six tiles (Activities, Home Care, Medication,
+Transport, Stay Active, Get Help). The built home has five tiles — My plans,
+Find activities, My caregivers (marked "Coming soon"), Medication plan and Get
+help. Transport and Stay Active are not built. Show the built tiles and use the
+slide only for the full six-service vision.
 
-## 3. The senior's day (2 minutes)
+### 2. Senior books a community activity
 
-1. In a private window, sign in as `mei.lim`. The home page shows her own next
-   bookings and next reminder.
-2. Open **Find activities**. Point out the place counts and the full activity.
-3. Book an activity. It appears under **My bookings**. Cancel it, then book it
-   again to show the place is freed and reused.
-4. Open **Ask for help**. Choose a type, write a short message and send it.
-   Show it listed as Submitted. (If following the admin demo, cancel and resend
-   so there is something fresh for the admin to update.)
-5. Open **Reminders** and mark one as seen.
+1. Open **Find activities**. Point out the place counts and the full activity.
+2. Book an activity. It then appears under **My bookings**.
 
-## 4. The two roles together (60 seconds)
+### 3. Senior submits a home-care request
 
-1. Back in the `admin` window, open **Care requests** and move Mei Ling's new
-   request to In progress, then Completed.
-2. In Mei Ling's window, reload **Ask for help** and show the status changed.
-3. Say the change and who made it are written to the audit trail.
+1. Open **Get help** (the built name for the slide's "Home Care").
+2. Choose a type, write a short message and send it. It is listed as Submitted.
 
-## 5. Closing points (30 seconds)
+### 4. Coordinator signs in and updates its status
 
-- Terraform created the hosting, and Azure DevOps tests, plans and deploys every
-  change only after a group member approves it.
-- The database stores the data; passwords are hashed and the session key lives
-  in Key Vault, not in the code.
+1. In the `admin` window, sign in as `admin`.
+2. Open **Care requests** and move Mei Ling's request from Submitted to In
+   progress, then to Completed.
+
+### 5. Senior sees the updated booking / request
+
+1. In Mei Ling's window, reload **Ask for help** and show the status is now
+   Completed.
+2. Open **My bookings** and show the booked activity is still listed — the
+   persistent record.
+
+### 6. Show database persistence and CI/CD evidence
+
+Persistence:
+
+1. Sign out and sign back in as `mei.lim`; the booking and the request are
+   still there.
+2. Optionally open the Azure SQL query editor and run a read-only query over
+   the `activities` or `bookings` table to show the rows.
+
+CI/CD:
+
+1. Open Azure DevOps Repos and show the pull requests (for example #71 and #72)
+   with their checks.
+2. Open Pipelines and show a completed run: checks, Terraform plan, approval,
+   deploy and health check.
+3. Say the pipeline signs in with workload identity federation, so no secret is
+   stored.
+
+## Slide vs live reconciliation (say this if asked)
+
+- Slide 5 shows Azure Database for PostgreSQL; the build uses the Azure SQL
+  Database free serverless offer. Same persistence story, different managed
+  database.
+- Slide 8 shows GitHub Actions, Docker and a staging slot; the build uses Azure
+  DevOps Repos and Pipelines with Terraform, pull-request checks, a plan that a
+  group member approves, and no Docker image or staging slot.
+- Slide 4 mentions a caregiver role and transport; the MVP has Senior and
+  Administrator only, and no transport flow yet.
+- Slide 10 says "views six service tiles"; the built home has five tiles (see
+  step 1).
+
+## Closing points
+
+- Terraform created the hosting; Azure DevOps tests, plans and deploys only
+  after a group member approves.
+- Passwords are hashed, the session key is in Key Vault, and the website's
+  database role is limited by `grants.sql`.
 - Costs are about USD 0 a month on the free tiers; the trade-offs are a slow
   first page after sleep and a database that wakes in about a minute.
 
 ## Notes
 
 - The language panel on the signed-in pages depends on pull request #71. If it
-  has not been merged by the demo day, show the language switch on the login and
-  home pages only.
+  is not merged by demo day, show the language switch on the login and home
+  pages only.
 - The audit trail has no screen yet; it is read with the database query editor,
   not shown in this demo.
