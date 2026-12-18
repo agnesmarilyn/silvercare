@@ -206,6 +206,13 @@ def test_register_makes_a_senior_with_a_hashed_password(browser, store):
     assert check_password_hash(user["password_hash"], "a long enough phrase")
 
 
+@pytest.mark.real_password_hashes
+def test_the_site_stores_slow_scrypt_hashes(browser, store):
+    # The other tests use a fast hash (see conftest.py); the website must not.
+    register_form(browser)
+    assert store.get_by_username("newperson")["password_hash"].startswith("scrypt:")
+
+
 def test_register_signs_the_new_person_in(browser):
     register_form(browser)
     page = browser.get("/account")
