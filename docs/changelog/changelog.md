@@ -10,6 +10,13 @@ Newest date first.
   links, and the language buttons on the not-found page) now follow the theme.
   Full activity cards, error messages and the cancel confirmation also have dark
   mode colours (card 76).
+- Corrected translated wording in `app/silvercare/translations.json` for the
+  signed-in page review (card 52). Malay "tempat tinggal" (residence) now reads
+  "tempat berbaki" for places left, "Anda telah ditempah" now reads "Anda telah
+  menempah tempat", and "untuk disertai" now reads "untuk menyertai". Chinese
+  place names use the standard Mandarin forms (碧山 for Bishan, 宏茂桥 for Ang
+  Mo Kio), the medication prompt reads more naturally, and the empty-plans label
+  matches the navigation. All 354 tests and ruff pass.
 
 ### Added
 
