@@ -2,11 +2,18 @@
 # approved, deploys. See docs/setup-azure-devops.md.
 # Serialize main runs: while one plan is waiting for human approval, later
 # merges wait too, so an overlapping apply can never make a saved plan stale.
+# A commit that only changes documentation starts no run. (Pull requests are
+# started by the branch policy, so its own path filter covers those.)
 trigger:
   batch: true
   branches:
     include:
       - main
+  paths:
+    exclude:
+      - docs
+      - "*.md"
+      - "**/*.md"
 
 pool:
   vmImage: ubuntu-latest
@@ -51,6 +58,21 @@ stages:
               python -m pip install --quiet checkov==3.4.14
               checkov -d infra --compact --quiet
             displayName: Security check
+          # On main only, and only after every check passed: push the image that
+          # was just built and checked, so the image deployed is the one tested
+          # and Plan does not build it again. The step is left out of pull
+          # request runs entirely (a compile-time "if", not a runtime condition),
+          # so they never touch the service connection and its main-only branch
+          # control check.
+          - ${{ if and(eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest')) }}:
+              - task: AzureCLI@2
+                displayName: Push the checked website image
+                inputs:
+                  azureSubscription: sc-azure-gen-capstone
+                  scriptType: bash
+                  scriptLocation: scriptPath
+                  scriptPath: scripts/push-image.sh
+                  arguments: silvercare:check
 
   - stage: Plan
     displayName: Show planned changes
@@ -61,13 +83,6 @@ stages:
         steps:
           - script: bash scripts/install-tools.sh terraform
             displayName: Install Terraform
-          - task: AzureCLI@2
-            displayName: Build and push the website image
-            inputs:
-              azureSubscription: sc-azure-gen-capstone
-              scriptType: bash
-              scriptLocation: scriptPath
-              scriptPath: scripts/push-image.sh
           - task: AzureCLI@2
             displayName: Plan
             inputs:

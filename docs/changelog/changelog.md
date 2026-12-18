@@ -25,6 +25,17 @@ Newest date first.
 
 ### Changed
 
+- Faster pipeline (card 92). The tests now use a one-round password hash
+  (`app/tests/conftest.py`) instead of scrypt for their fake users. That was
+  about 70 s of every run, and the suite now takes about 5 s locally instead of
+  about 50 s. The website still stores scrypt hashes, and a new test,
+  `test_the_site_stores_slow_scrypt_hashes`, guards that. On `main` the Checks
+  job now pushes the image it just built and checked (`push-image.sh
+  silvercare:check`, after every check has passed), and Plan no longer builds it
+  again. The image deployed is the one tested. Pull request runs leave that step
+  out at compile time, so they never use the service connection. Commits that
+  only change `docs/` or Markdown files no longer start a run on `main`.
+
 - The ten demo activities in `app/silvercare/demo_data.py` now have fixed dates in
   the 3rd and 4th weeks of February 2027 (15 to 27 Feb) instead of dates counted
   from the day the seed runs. Re-run `seed_demo.py` to update the live database.
