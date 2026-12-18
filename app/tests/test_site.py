@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from silvercare import create_app
+from silvercare.demo_data import ACTIVITIES
 
 
 @pytest.fixture
@@ -106,6 +107,13 @@ def test_languages_have_the_same_words(translations):
         == translations["ms"].keys()
         == translations["ta"].keys()
     )
+
+
+def test_every_demo_activity_and_place_translates(translations):
+    for title, place, *_ in ACTIVITIES:
+        for lang in ("en", "zh", "ms", "ta"):
+            assert f"act:{title}" in translations[lang], f"{lang}: missing act:{title}"
+            assert f"plc:{place}" in translations[lang], f"{lang}: missing plc:{place}"
 
 
 def test_text_size_buttons_resize_all_text(client):
