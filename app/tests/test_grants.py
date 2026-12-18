@@ -127,6 +127,23 @@ def test_every_update_in_the_code_stays_inside_the_granted_columns(sql):
         assert columns <= granted, columns
 
 
+def test_every_update_the_website_runs_is_on_granted_columns(sql):
+    # UPDATE is granted column by column, so a column the code starts to change must
+    # be added to grants.sql in the same change, or the live site gets "permission
+    # denied". PR 87 added category to the activity update but not to the grant.
+    granted = {}
+    for table, columns in re.findall(r"GRANT\s+UPDATE\s+ON\s+dbo\.(\w+)\s*\(([^)]*)\)", sql, re.IGNORECASE):
+        granted.setdefault(table, set()).update(c.strip() for c in columns.split(","))
+    found = 0
+    for path in sorted(PACKAGE.glob("*.py")):
+        code = path.read_text(encoding="utf-8")
+        for table, assignments in re.findall(r"UPDATE (\w+) SET (.*?)\bWHERE\b", code, re.DOTALL):
+            columns = set(re.findall(r"(\w+)\s*=", assignments))
+            assert columns <= granted.get(table, set()), (path.name, table, columns - granted.get(table, set()))
+            found += 1
+    assert found >= 8  # the website's updates: users, activities, bookings, care requests, reminders
+
+
 def test_insert_and_delete_never_have_a_column_list(statements):
     # SQL Server rejects a column list on INSERT or DELETE (only SELECT, UPDATE and
     # REFERENCES take one). Azure SQL refused the first version of this file.
