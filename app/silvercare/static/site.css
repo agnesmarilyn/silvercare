@@ -485,7 +485,7 @@ html[lang^=ta] .today h1 {
   padding: 5px 10px;
   border-radius: 14px;
   background: var(--pale);
-  font-size: .8rem;
+  font-size: 1rem;
   font-weight: 800;
 }
 
