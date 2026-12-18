@@ -17,7 +17,8 @@ delivered through a reviewed, approved pipeline, with no secrets in the code.
 The interface is deliberately simple: large text and buttons, a text-size
 control, high contrast and dark mode, and four languages (English, Chinese,
 Malay, Tamil). All names, places and messages are fictional; it does not give
-medical advice and is not an emergency service.
+medical advice and is not an emergency service. The ten demo activities used in
+the live demonstration are dated 15-27 Feb 2027.
 
 ## What is built
 
