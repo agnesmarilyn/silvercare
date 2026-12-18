@@ -1,5 +1,36 @@
 # Bug fixes
 
+## 2026-12-18: editing an activity could fail with a database permission error
+
+- **Problem:** saving an edited activity on the admin screen runs
+  `UPDATE activities SET title, place, starts_at, capacity, category`, but
+  `grants.sql` let the website role `silvercare_app` update only `title, place,
+  starts_at, capacity, sort_order`. Since 2026-12-16 the website is only in that
+  role, so on the live database the save is expected to be refused.
+- **Cause:** PR 87 (activity categories) added `category` to
+  `SqlAdminStore.update_activity` in `admin.py` without adding it to the grant.
+  The existing test only checked the `users` updates against their grant.
+- **Fix:** `category` is added to the activities UPDATE grant. A new test,
+  `test_every_update_the_website_runs_is_on_granted_columns`, reads every
+  `UPDATE <table> SET` in `silvercare/*.py` and fails if a column is not granted;
+  it failed on `admin.py` / `activities.category` before the fix.
+- **Still to do:** the SQL admin reapplies `grants.sql` to the live database
+  (the pipeline does not), then edits an activity on the live site to confirm.
+- **Regression risk:** low. The grant is widened by one column the admin screen
+  already needed; it gives the website nothing it was not meant to have.
+
+## 2026-12-18: home-page sample dates contradicted the demo window
+
+- **Problem:** after the demo activities moved to 15-27 Feb 2027, the home page
+  sample text in `translations.json` still said "COMING UP · 16 Dec 26" and
+  "16 Dec 26" in English, Chinese, Malay and Tamil.
+- **Cause:** PR 90 changed the activity dates in `demo_data.py` but did not update
+  the static sample-date strings in `translations.json`.
+- **Fix:** those strings now show February 2027 dates (16 Feb 27 and Wednesday
+  17 Feb 27) in all four languages.
+- **Regression risk:** none. These are display strings only; the activity dates
+  themselves come from `demo_data.py`.
+
 ## 2026-12-18: buttons stayed white in dark mode
 
 - **Problem:** with Dark mode on, buttons such as Sign out stayed white, with pale

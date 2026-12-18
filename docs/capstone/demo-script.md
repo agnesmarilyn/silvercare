@@ -18,6 +18,8 @@ medical details.
 2. If the database has paused, the sign-in page wakes it; wait about a minute.
 3. Use a normal browser window for `admin` and a private window for `mei.lim`,
    so the two sessions do not share the same cookie.
+4. The ten demo activities are dated 15-27 Feb 2027, so show those dates when
+   booking an activity.
 
 ## The six slide steps
 
@@ -38,6 +40,8 @@ slide only for the full six-service vision.
 ### 2. Senior books a community activity
 
 1. Open **Find activities**. Point out the place counts and the full activity.
+   Switch the language once and note that the activity titles and places follow
+   the chosen language.
 2. Book an activity. It then appears under **My bookings**.
 
 ### 3. Senior submits a home-care request
@@ -69,7 +73,7 @@ Persistence:
 
 CI/CD:
 
-1. Open Azure DevOps Repos and show the pull requests (for example #71 and #72)
+1. Open Azure DevOps Repos and show the pull requests (for example #89 and #90)
    with their checks.
 2. Open Pipelines and show a completed run: checks and image build, image push,
    Terraform plan, approval, deploy and health check.
@@ -105,8 +109,8 @@ CI/CD:
 
 ## Notes
 
-- The language panel on the signed-in pages depends on pull request #71. If it
-  is not merged by demo day, show the language switch on the login and home
-  pages only.
+- Activity titles and places follow the chosen language on Home, Find
+  Activities and My Plan (pull request #90). The wording is a first draft and
+  is being checked by a native speaker; the review is tracked on the board.
 - The audit trail has no screen yet; it is read with the database query editor,
   not shown in this demo.

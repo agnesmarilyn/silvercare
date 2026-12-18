@@ -23,6 +23,20 @@ Newest date first.
 
 ### Fixed
 
+- `grants.sql` now lets the website update `activities.category` (card 91). The
+  admin's "edit activity" save has written `category` since PR 87, but the
+  column was not granted, so the save could fail on the live database. A new test
+  checks every `UPDATE` in `silvercare/` against the granted columns. The SQL
+  admin must reapply `grants.sql` to the live database after merge.
+
+- Refined the first-draft activity and place translations (card 84): Chinese
+  "园艺早晨" for Gardening morning is now "晨间园艺", "手工时间" for Craft hour is
+  now "手工课", and community club rooms read "2号房" and "1号房" instead of
+  "2号室" and "1号室".
+- The home-page sample dates in `translations.json` ("COMING UP" and the "16 Dec"
+  date) now show February 2027 dates so they match the demo activities moved to
+  15-27 Feb 2027 (card 85).
+
 - Buttons that stayed white in dark mode (Sign out, Book, Cancel, the top-of-page
   links, and the language buttons on the not-found page) now follow the theme.
   Full activity cards, error messages and the cancel confirmation also have dark
