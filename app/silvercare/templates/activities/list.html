@@ -30,15 +30,15 @@
     <article class="today-event{% if activity.full and not activity.booked_by_me %} is-full{% endif %}">
       {% if activity.booked_by_me and can_book and confirm_id == activity.id %}
       <div>
-        <h2>{{ activity.title }}</h2>
-        <p><time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time><br>{{ activity.place }}</p>
+        <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
+        <p><time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time><br><span data-db="plc:{{ activity.place }}">{{ activity.place }}</span></p>
         <p class="confirm-question" role="alert" data-i="cancelThisBooking">{{ translations.en.cancelThisBooking }}</p>
         <div class="confirm-row">
           <form method="post" action="/bookings/{{ activity.id }}/cancel">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="return_to" value="activities">
             <input type="hidden" name="category" value="{{ chosen.key if chosen else '' }}">
-            <button class="page-button page-button--danger" type="submit"><span data-i="yesCancel">{{ translations.en.yesCancel }}</span><span class="visually-hidden"> {{ activity.title }}</span></button>
+            <button class="page-button page-button--danger" type="submit"><span data-i="yesCancel">{{ translations.en.yesCancel }}</span><span class="visually-hidden" data-db="act:{{ activity.title }}"> {{ activity.title }}</span></button>
           </form>
           <a class="page-button" href="/activities?category={{ chosen.key }}" data-i="noKeep">{{ translations.en.noKeep }}</a>
         </div>
@@ -51,21 +51,21 @@
         {% else %}
         <span class="tag" data-i="placesLeft" data-n="{{ activity.places_count }}">{{ activity.places }}</span>
         {% endif %}
-        <h2>{{ activity.title }}</h2>
-        <p><time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time><br>{{ activity.place }}</p>
+        <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
+        <p><time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time><br><span data-db="plc:{{ activity.place }}">{{ activity.place }}</span></p>
       </div>
       {% if can_book %}
       {% if activity.booked_by_me %}
       <div class="card-actions">
         <span class="tag" data-i="youAreBooked">{{ translations.en.youAreBooked }}</span>
-        <a class="page-button" href="/activities?category={{ chosen.key if chosen else activity.category }}&amp;cancel={{ activity.id }}"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden"> {{ activity.title }}</span></a>
+        <a class="page-button" href="/activities?category={{ chosen.key if chosen else activity.category }}&amp;cancel={{ activity.id }}"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden" data-db="act:{{ activity.title }}"> {{ activity.title }}</span></a>
       </div>
       {% elif not activity.full %}
       <form method="post" action="/activities/{{ activity.id }}/book">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="return_to" value="activities">
         <input type="hidden" name="category" value="{{ chosen.key if chosen else '' }}">
-        <button class="page-button" type="submit"><span data-i="bookButton">{{ translations.en.bookButton }}</span><span class="visually-hidden"> {{ activity.title }}</span></button>
+        <button class="page-button" type="submit"><span data-i="bookButton">{{ translations.en.bookButton }}</span><span class="visually-hidden" data-db="act:{{ activity.title }}"> {{ activity.title }}</span></button>
       </form>
       {% endif %}
       {% endif %}

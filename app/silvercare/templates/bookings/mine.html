@@ -8,12 +8,12 @@
     {% for booking in bookings %}
     <article class="today-event">
       <div>
-        <h2>{{ booking.title }}</h2>
-        <p><time data-datetime="{{ booking.starts_at_iso }}">{{ booking.when }}</time><br>{{ booking.place }}</p>
+        <h2 data-db="act:{{ booking.title }}">{{ booking.title }}</h2>
+        <p><time data-datetime="{{ booking.starts_at_iso }}">{{ booking.when }}</time><br><span data-db="plc:{{ booking.place }}">{{ booking.place }}</span></p>
       </div>
       <form method="post" action="/bookings/{{ booking.id }}/cancel">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="page-button" type="submit"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden"> {{ booking.title }}</span></button>
+        <button class="page-button" type="submit"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden" data-db="act:{{ booking.title }}"> {{ booking.title }}</span></button>
       </form>
     </article>
     {% endfor %}
