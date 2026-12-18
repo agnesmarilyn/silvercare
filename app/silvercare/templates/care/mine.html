@@ -3,6 +3,10 @@
 {% block body %}
 <section class="today">
   <h1 data-i="navCare">{{ translations.en.navCare }}</h1>
+  <details class="emergency">
+    <summary data-i="emergency">{{ translations.en.emergency }}</summary>
+    <a class="page-button page-button--danger" href="tel:995" data-i="emergencyCall">{{ translations.en.emergencyCall }}</a>
+  </details>
   {% if problems %}
   <div class="page-message" role="alert">
     {% for problem in problems %}<p>{{ problem }}</p>{% endfor %}
