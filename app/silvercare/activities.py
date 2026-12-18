@@ -14,7 +14,7 @@ from silvercare import auth
 from silvercare.auth import current_user, login_required
 
 SINGAPORE = timezone(timedelta(hours=8))
-KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category")
+KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category", "getting_there", "step_free")
 
 # key, English name, picture. The key is what the database stores.
 CATEGORIES = (
@@ -43,7 +43,8 @@ class SqlActivityStore:
             cursor.execute(
                 "SELECT a.id, a.title, a.place, a.starts_at, a.capacity, "
                 "(SELECT COUNT(*) FROM bookings b "
-                "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked, a.category "
+                "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked, a.category, "
+                "a.getting_there, a.step_free "
                 "FROM activities a WHERE a.starts_at >= ? ORDER BY a.sort_order, a.starts_at, a.id",
                 (now,),
             )
@@ -115,6 +116,8 @@ def list_activities():
             "places_count": max(row["capacity"] - row["booked"], 0),
             "full": row["booked"] >= row["capacity"],
             "category": row.get("category") or DEFAULT_CATEGORY,
+            "getting_there": row.get("getting_there") or "",
+            "step_free": bool(row.get("step_free")),
         }
         for row in rows
     ]

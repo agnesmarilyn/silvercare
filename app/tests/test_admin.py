@@ -41,7 +41,8 @@ class FakeAdminStore:
     def bookings(self):
         return [dict(b) for b in self.booking_rows]
 
-    def create_activity(self, title, place, starts_at, capacity, category="social"):
+    def create_activity(self, title, place, starts_at, capacity, category="social",
+                        getting_there="", step_free=False):
         activity = {
             "id": self.next_id,
             "title": title,
@@ -50,15 +51,19 @@ class FakeAdminStore:
             "capacity": capacity,
             "booked": 0,
             "category": category,
+            "getting_there": getting_there,
+            "step_free": step_free,
         }
         self.next_id += 1
         self.activity_rows.append(activity)
         return activity["id"]
 
-    def update_activity(self, activity_id, title, place, starts_at, capacity, category="social"):
+    def update_activity(self, activity_id, title, place, starts_at, capacity, category="social",
+                        getting_there="", step_free=False):
         for activity in self.activity_rows:
             if activity["id"] == activity_id:
-                activity.update(title=title, place=place, starts_at=starts_at, capacity=capacity, category=category)
+                activity.update(title=title, place=place, starts_at=starts_at, capacity=capacity,
+                                category=category, getting_there=getting_there, step_free=step_free)
                 return True
         return False
 
@@ -292,7 +297,7 @@ def test_sql_store_create_sends_values_as_parameters():
     store, connection = sql_store(cursor)
     assert store.create_activity("Karaoke", "Hall", starts, 10, "arts") == 3
     sql, params = cursor.calls[0]
-    assert params == ("Karaoke", "Hall", starts, 10, "arts")
+    assert params == ("Karaoke", "Hall", starts, 10, "arts", "", 0)
     assert "INSERT INTO activities" in sql
     assert connection.commits == 1
 
@@ -303,7 +308,7 @@ def test_sql_store_update_sends_values_as_parameters():
     store, _connection = sql_store(cursor)
     assert store.update_activity(7, "Karaoke", "Hall", starts, 10, "arts") is True
     sql, params = cursor.calls[0]
-    assert params == ("Karaoke", "Hall", starts, 10, "arts", 7)
+    assert params == ("Karaoke", "Hall", starts, 10, "arts", "", 0, 7)
     assert "UPDATE activities SET" in sql
 
 

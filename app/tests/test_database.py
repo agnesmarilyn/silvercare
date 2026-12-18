@@ -207,7 +207,8 @@ CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT UNIQUE, display_name T
     password_hash TEXT, role TEXT, failed_attempts INT DEFAULT 0, locked_until TEXT,
     is_demo INT DEFAULT 0);
 CREATE TABLE activities (id INTEGER PRIMARY KEY, title TEXT, place TEXT, starts_at TEXT,
-    capacity INT, category TEXT DEFAULT 'social', is_demo INT DEFAULT 0);
+    capacity INT, category TEXT DEFAULT 'social', getting_there TEXT DEFAULT '',
+    step_free INT DEFAULT 0, is_demo INT DEFAULT 0);
 CREATE TABLE bookings (id INTEGER PRIMARY KEY, senior_id INT, activity_id INT, status TEXT,
     UNIQUE (activity_id, senior_id));
 CREATE TABLE care_requests (id INTEGER PRIMARY KEY, senior_id INT, type TEXT, message TEXT,

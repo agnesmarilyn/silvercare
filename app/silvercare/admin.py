@@ -22,7 +22,7 @@ from silvercare.activities import CATEGORIES, CATEGORY_KEYS, DEFAULT_CATEGORY, w
 from silvercare.auth import admin_required, current_user
 
 SINGAPORE = timezone(timedelta(hours=8))
-ACTIVITY_KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category")
+ACTIVITY_KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category", "getting_there", "step_free")
 BOOKING_KEYS = ("id", "senior", "title", "status", "starts_at")
 
 bp = Blueprint("admin_console", __name__, url_prefix="/admin")
@@ -51,7 +51,8 @@ class SqlAdminStore:
             cursor.execute(
                 "SELECT a.id, a.title, a.place, a.starts_at, a.capacity, "
                 "(SELECT COUNT(*) FROM bookings b "
-                "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked, a.category "
+                "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked, a.category, "
+                "a.getting_there, a.step_free "
                 "FROM activities a ORDER BY a.sort_order, a.starts_at, a.id"
             )
             return [dict(zip(ACTIVITY_KEYS, row, strict=True)) for row in cursor.fetchall()]
@@ -73,16 +74,17 @@ class SqlAdminStore:
         finally:
             connection.close()
 
-    def create_activity(self, title, place, starts_at, capacity, category=DEFAULT_CATEGORY):
+    def create_activity(self, title, place, starts_at, capacity, category=DEFAULT_CATEGORY,
+                        getting_there="", step_free=False):
         """Add an activity and return its id."""
         connection = self._connect()
         try:
             cursor = connection.cursor()
             cursor.execute(
-                "INSERT INTO activities (title, place, starts_at, capacity, category, sort_order) "
+                "INSERT INTO activities (title, place, starts_at, capacity, category, sort_order, getting_there, step_free) "
                 "OUTPUT INSERTED.id "
-                "VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM activities))",
-                (title, place, starts_at, capacity, category),
+                "VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM activities), ?, ?)",
+                (title, place, starts_at, capacity, category, getting_there, 1 if step_free else 0),
             )
             activity_id = cursor.fetchone()[0]
             connection.commit()
@@ -90,15 +92,17 @@ class SqlAdminStore:
         finally:
             connection.close()
 
-    def update_activity(self, activity_id, title, place, starts_at, capacity, category=DEFAULT_CATEGORY):
+    def update_activity(self, activity_id, title, place, starts_at, capacity, category=DEFAULT_CATEGORY,
+                        getting_there="", step_free=False):
         """Change an activity. False when the id does not exist."""
         connection = self._connect()
         try:
             cursor = connection.cursor()
             cursor.execute(
-                "UPDATE activities SET title = ?, place = ?, starts_at = ?, capacity = ?, category = ? "
+                "UPDATE activities SET title = ?, place = ?, starts_at = ?, capacity = ?, category = ?, "
+                "getting_there = ?, step_free = ? "
                 "WHERE id = ?",
-                (title, place, starts_at, capacity, category, activity_id),
+                (title, place, starts_at, capacity, category, getting_there, 1 if step_free else 0, activity_id),
             )
             changed = cursor.rowcount > 0
             connection.commit()
@@ -152,7 +156,7 @@ def _audit(user, action, activity_id):
     current_app.config["STORE"].add_audit_event(user["id"], action, f"activities/{activity_id}")
 
 
-def check_activity(title, place, starts_at, capacity, category=DEFAULT_CATEGORY):
+def check_activity(title, place, starts_at, capacity, category=DEFAULT_CATEGORY, getting_there="", step_free=False):
     problems = []
     if not title or len(title) > 100:
         problems.append("Title is required (up to 100 characters).")
@@ -164,6 +168,8 @@ def check_activity(title, place, starts_at, capacity, category=DEFAULT_CATEGORY)
         problems.append("Places must be a whole number of at least 1.")
     if category not in CATEGORY_KEYS:
         problems.append("Choose a category.")
+    if len(getting_there) > 200:
+        problems.append("Getting there must be 200 characters or fewer.")
     return problems
 
 
@@ -244,6 +250,8 @@ def edit_activity(activity_id):
         "starts_at": local.strftime("%Y-%m-%d %H:%M"),
         "capacity": activity["capacity"],
         "category": activity.get("category") or DEFAULT_CATEGORY,
+        "getting_there": activity.get("getting_there") or "",
+        "step_free": bool(activity.get("step_free")),
     }
     return _form("Edit activity", form, activity_id=activity_id)
 
@@ -286,7 +294,7 @@ def bookings_page():
 
 
 def _form(title, form, activity_id=None):
-    form = {"category": DEFAULT_CATEGORY, **form}
+    form = {"category": DEFAULT_CATEGORY, "getting_there": "", "step_free": False, **form}
     return render_template(
         "admin/activity_form.html",
         title=title,
@@ -305,11 +313,13 @@ def _save(activity_id=None):
     starts_at = parse_starts_at(request.form.get("starts_at", ""))
     capacity_text = request.form.get("capacity", "").strip()
     category = request.form.get("category", "")
+    getting_there = request.form.get("getting_there", "").strip()
+    step_free = request.form.get("step_free") == "1"
     try:
         capacity = int(capacity_text)
     except ValueError:
         capacity = 0
-    problems = check_activity(title, place, starts_at, capacity, category)
+    problems = check_activity(title, place, starts_at, capacity, category, getting_there, step_free)
     if problems:
         return (
             render_template(
@@ -321,6 +331,8 @@ def _save(activity_id=None):
                     "starts_at": request.form.get("starts_at", ""),
                     "capacity": capacity_text,
                     "category": category,
+                    "getting_there": getting_there,
+                    "step_free": step_free,
                 },
                 problems=problems,
                 categories=CATEGORIES,
@@ -331,11 +343,11 @@ def _save(activity_id=None):
             400,
         )
     if activity_id is None:
-        new_id = _store().create_activity(title, place, starts_at, capacity, category)
+        new_id = _store().create_activity(title, place, starts_at, capacity, category, getting_there, step_free)
         _audit(current_user(), "activity.create", new_id)
         flash("Activity created.")
     else:
-        if not _store().update_activity(activity_id, title, place, starts_at, capacity, category):
+        if not _store().update_activity(activity_id, title, place, starts_at, capacity, category, getting_there, step_free):
             abort(404)
         _audit(current_user(), "activity.update", activity_id)
         flash("Activity updated.")
