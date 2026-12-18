@@ -87,7 +87,7 @@ def seed(cursor, data: dict, password_hashes: dict) -> None:
                   activity.get("getting_there", ""), 1 if activity.get("step_free") else 0)
         if found is None:
             cursor.execute(
-                "INSERT INTO activities (place, starts_at, capacity, category, title, getting_there, step_free, is_demo) "
+                "INSERT INTO activities (place, starts_at, capacity, category, getting_there, step_free, title, is_demo) "
                 "VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
                 (*values, activity["title"]),
             )

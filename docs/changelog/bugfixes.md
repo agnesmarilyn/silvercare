@@ -1,5 +1,20 @@
 # Bug fixes
 
+## 2026-12-18: seeding would have put bus directions in activity titles (PR 97, not released)
+
+- **Problem:** PR 97's CI failed 6 tests. Four were `KeyError: 'Craft hour'` in the
+  seed tests: after seeding, no activity had that title.
+- **Cause:** the new `INSERT INTO activities` in `seed_demo.py` listed `title`
+  before `getting_there, step_free`, but passed the title value last. Each new
+  demo activity would have stored its bus directions as its title. The other two
+  failures were tests not yet updated for the two new columns.
+- **Fix:** the INSERT columns now follow the value order. A new test,
+  `test_seed_puts_each_activity_value_in_its_own_column`, checks title, place,
+  getting there and step-free after seeding; it fails with the old order. The
+  activity-row and schema-count tests now include the new columns.
+- **Regression risk:** low. Caught before merge; the live database was never
+  seeded with the wrong order.
+
 ## 2026-12-18: editing an activity could fail with a database permission error
 
 - **Problem:** saving an edited activity on the admin screen runs
@@ -14,8 +29,9 @@
   `test_every_update_the_website_runs_is_on_granted_columns`, reads every
   `UPDATE <table> SET` in `silvercare/*.py` and fails if a column is not granted;
   it failed on `admin.py` / `activities.category` before the fix.
-- **Still to do:** the SQL admin reapplies `grants.sql` to the live database
-  (the pipeline does not), then edits an activity on the live site to confirm.
+- **Verified live:** `grants.sql` was reapplied to the live database on
+  2026-12-18 (22 statements; `silvercare_app` may now update `category`), and an
+  administrator edited and saved an activity on the live site.
 - **Regression risk:** low. The grant is widened by one column the admin screen
   already needed; it gives the website nothing it was not meant to have.
 

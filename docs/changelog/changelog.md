@@ -6,6 +6,15 @@ Newest date first.
 
 ### Added
 
+- Activities show how to get there (bus or MRT) and whether the entrance is
+  step-free, on Find Activities (card 88, PR 97). Two new columns on
+  `activities`, `getting_there` (up to 200 characters) and `step_free`, are
+  added by `schema.sql` and granted for update in `grants.sql`; administrators
+  can edit both on the activity form, and the ten demo activities have travel
+  notes. Before this deploys, run `seed_demo.py` (adds the columns and fills the
+  demo notes) and reapply `grants.sql` on the live database. The travel text is
+  English only for now.
+
 - Activity titles and places now translate in the browser. The database still
   stores English; the pages tag each title and place (`data-db`), and `page.js`
   looks them up in `translations.json` (keys `act:<title>` and `plc:<place>`,

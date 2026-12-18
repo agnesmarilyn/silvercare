@@ -274,6 +274,7 @@ def test_sql_store_counts_only_active_bookings_and_sorts_by_time():
 
 
 def test_sql_store_maps_rows_to_activities():
-    row = (1, "Craft hour", "Community Club, Room 2", datetime(2026, 12, 17, 6, 0), 5, 2, "social")
+    row = (1, "Craft hour", "Community Club, Room 2", datetime(2026, 12, 17, 6, 0), 5, 2, "social",
+           "Bus 71 to Ang Mo Kio", True)
     store, _, _ = sql_store([row])
-    assert store.upcoming(START) == [CRAFT]
+    assert store.upcoming(START) == [{**CRAFT, "getting_there": "Bus 71 to Ang Mo Kio", "step_free": True}]
