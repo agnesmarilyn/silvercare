@@ -66,6 +66,18 @@ function setLanguage(newLanguage) {
     }
     element.textContent = fillTemplate(value, element);
   });
+  // Titles and places come from the database in English. Look each one up in the
+  // language file; if there is no entry (for example a new activity), keep the
+  // text the server sent.
+  document.querySelectorAll("[data-db]").forEach((element) => {
+    if (element.dataset.original === undefined) {
+      element.dataset.original = element.textContent;
+    }
+    const original = element.dataset.original;
+    const value = translations[newLanguage][element.dataset.db];
+    const leadingSpace = original.match(/^\s*/)[0];
+    element.textContent = value === undefined ? original : leadingSpace + value;
+  });
   document.querySelectorAll("[data-datetime]").forEach((element) => {
     element.textContent = formatDateTime(element.dataset.datetime, {
       weekday: "short",

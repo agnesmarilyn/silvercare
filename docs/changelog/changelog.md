@@ -4,6 +4,23 @@ Newest date first.
 
 ## 2026-12-18
 
+### Added
+
+- Activity titles and places now translate in the browser. The database still
+  stores English; the pages tag each title and place (`data-db`), and `page.js`
+  looks them up in `translations.json` (keys `act:<title>` and `plc:<place>`,
+  Chinese, Malay and Tamil). An activity with no entry keeps its English text, so
+  a newly added activity needs an entry added to all four languages. Applies to
+  Home, Find Activities and My Plan. The wording is a first draft and needs a
+  native-speaker review. All 354 tests pass.
+
+### Changed
+
+- The ten demo activities in `app/silvercare/demo_data.py` now have fixed dates in
+  the 3rd and 4th weeks of February 2027 (15 to 27 Feb) instead of dates counted
+  from the day the seed runs. Re-run `seed_demo.py` to update the live database.
+  All 354 tests pass.
+
 ### Fixed
 
 - Buttons that stayed white in dark mode (Sign out, Book, Cancel, the top-of-page

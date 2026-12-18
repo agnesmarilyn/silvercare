@@ -16,10 +16,10 @@
           <span class="tag"><span data-i="comingUpLabel">{{ translations.en.comingUpLabel }}</span> · <time data-date="{{ item.starts_at_iso }}">{{ item.date }}</time></span>
           {% endif %}
           <div class="activity-title">
-            <h2>{{ item.title }}</h2>
+            <h2 data-db="act:{{ item.title }}">{{ item.title }}</h2>
             {% if item.icon %}<img class="activity-icon" alt="" src="{{ url_for('static', filename='art/' + item.icon) }}">{% endif %}
           </div>
-          <p><time data-time="{{ item.starts_at_iso }}">{{ item.time }}</time> · {{ item.place }}</p>
+          <p><time data-time="{{ item.starts_at_iso }}">{{ item.time }}</time> · <span data-db="plc:{{ item.place }}">{{ item.place }}</span></p>
         </div>
       </article>
       {% else %}

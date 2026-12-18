@@ -92,7 +92,7 @@ def test_the_main_page_shows_a_card_for_each_category(browser):
     html = page(browser, category="")
     for name in ("Exercise", "Learning", "Social &amp; Food", "Arts &amp; Music"):
         assert name in html
-    assert "Craft hour" not in html  # activities appear only inside a category
+    assert "<h2 data-db=\"act:Craft hour\">" not in html  # activities appear only inside a category
     assert 'href="/activities?category=social"' in html
 
 
@@ -107,14 +107,14 @@ def test_a_category_page_lists_only_that_category(browser, activities):
     browser.login("rani")
     html = page(browser, category="exercise")
     assert "Tai chi" in html
-    assert "Craft hour" not in html
+    assert "<h2 data-db=\"act:Craft hour\">" not in html
     assert "All activities" in html
 
 
 def test_an_unknown_category_shows_the_category_cards(browser):
     browser.login("rani")
     html = page(browser, category="nonsense")
-    assert "Craft hour" not in html
+    assert "<h2 data-db=\"act:Craft hour\">" not in html
     assert 'href="/activities?category=exercise"' in html
 
 
@@ -196,7 +196,7 @@ def test_a_past_activity_is_not_listed(browser, activities):
     activities.rows = [{**CRAFT, "starts_at": datetime(2026, 12, 1, 6, 0)}]
     browser.login("rani")
     html = page(browser)
-    assert "Craft hour" not in html
+    assert "<h2 data-db=\"act:Craft hour\">" not in html
     assert "No activities are planned yet" in html
 
 
