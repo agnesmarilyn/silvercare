@@ -46,6 +46,23 @@ CATEGORY_OF = {"Craft hour": "arts", "Tai chi in the park": "exercise", "Tea and
 FULL_ACTIVITY = "Craft hour"
 ALMOST_FULL_ACTIVITY = "Phone skills class"
 
+GETTING_THERE = {
+    "Craft hour": "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT",
+    "Tai chi in the park": "Bishan MRT exit B; cross to the park entrance",
+    "Tea and chat": "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT",
+    "Phone skills class": "Bus 130 to the library; 3 minutes from the stop",
+    "Karaoke afternoon": "Ang Mo Kio MRT; 4-minute walk",
+    "Walking club": "Bus 52 to the riverside; meet at Gate 2",
+    "Chair yoga": "Ang Mo Kio MRT; 2-minute walk",
+    "Board games": "Bus 71 to Ang Mo Kio; lift to Room 1",
+    "Gardening morning": "Ang Mo Kio MRT; lift to the rooftop",
+    "Movie matinee": "Bus 71 to Ang Mo Kio; Hall B is on level 1",
+}
+STEP_FREE = {
+    "Craft hour", "Tea and chat", "Phone skills class", "Karaoke afternoon",
+    "Board games", "Chair yoga", "Gardening morning", "Movie matinee",
+}
+
 # senior index, type, message, status
 CARE_REQUESTS = [
     (0, "Call me", "Please call me about the class time.", "Submitted"),
@@ -110,6 +127,8 @@ def build_demo_data(today: date, seed: int = SEED) -> dict:
             "starts_at": _utc(day, hour),
             "capacity": capacity,
             "category": CATEGORY_OF[title],
+            "getting_there": GETTING_THERE[title],
+            "step_free": title in STEP_FREE,
         }
         for title, place, day, hour, capacity in ACTIVITIES
     ]

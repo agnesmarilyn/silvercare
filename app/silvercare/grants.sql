@@ -69,7 +69,7 @@ GO
 -- Admin screens: create, change and delete activities, and read the booking list.
 GRANT INSERT ON dbo.activities TO silvercare_app;
 GO
-GRANT UPDATE ON dbo.activities (title, place, starts_at, capacity, sort_order, category) TO silvercare_app;
+GRANT UPDATE ON dbo.activities (title, place, starts_at, capacity, sort_order, category, getting_there, step_free) TO silvercare_app;
 GO
 GRANT DELETE ON dbo.activities TO silvercare_app;
 GO

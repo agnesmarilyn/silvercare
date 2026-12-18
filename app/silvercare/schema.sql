@@ -27,6 +27,8 @@ CREATE TABLE dbo.activities (
         CONSTRAINT ck_activities_capacity CHECK (capacity > 0),
     sort_order INT           NOT NULL DEFAULT 0,
     category   NVARCHAR(20)  NOT NULL DEFAULT 'social',
+    getting_there NVARCHAR(200) NOT NULL DEFAULT '',
+    step_free     BIT            NOT NULL DEFAULT 0,
     is_demo    BIT           NOT NULL DEFAULT 0,
     created_at DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
 );
@@ -40,6 +42,15 @@ GO
 -- Add the category column to databases created before the activity categories.
 IF COL_LENGTH('dbo.activities', 'category') IS NULL
 ALTER TABLE dbo.activities ADD category NVARCHAR(20) NOT NULL DEFAULT 'social';
+GO
+
+-- Add the getting there and step-free columns to existing databases.
+IF COL_LENGTH('dbo.activities', 'getting_there') IS NULL
+ALTER TABLE dbo.activities ADD getting_there NVARCHAR(200) NOT NULL DEFAULT '';
+GO
+
+IF COL_LENGTH('dbo.activities', 'step_free') IS NULL
+ALTER TABLE dbo.activities ADD step_free BIT NOT NULL DEFAULT 0;
 GO
 
 -- The unique key stops a senior booking the same activity twice.

@@ -32,6 +32,8 @@
       <div>
         <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
         <p><time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time><br><span data-db="plc:{{ activity.place }}">{{ activity.place }}</span></p>
+        {% if activity.step_free %}<p class="step-free" data-i="access">{{ translations.en.access }}</p>{% endif %}
+        {% if activity.getting_there %}<p class="getting-there"><span data-i="gettingThere">{{ translations.en.gettingThere }}</span>: {{ activity.getting_there }}</p>{% endif %}
         <p class="confirm-question" role="alert" data-i="cancelThisBooking">{{ translations.en.cancelThisBooking }}</p>
         <div class="confirm-row">
           <form method="post" action="/bookings/{{ activity.id }}/cancel">
@@ -53,6 +55,8 @@
         {% endif %}
         <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
         <p><time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time><br><span data-db="plc:{{ activity.place }}">{{ activity.place }}</span></p>
+        {% if activity.step_free %}<p class="step-free" data-i="access">{{ translations.en.access }}</p>{% endif %}
+        {% if activity.getting_there %}<p class="getting-there"><span data-i="gettingThere">{{ translations.en.gettingThere }}</span>: {{ activity.getting_there }}</p>{% endif %}
       </div>
       {% if can_book %}
       {% if activity.booked_by_me %}

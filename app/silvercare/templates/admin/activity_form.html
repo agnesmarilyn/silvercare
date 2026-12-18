@@ -22,6 +22,9 @@
     </select>
     <label for="capacity">Places</label>
     <input id="capacity" name="capacity" type="number" min="1" value="{{ form.capacity }}" required>
+    <label for="getting_there">Getting there (bus or MRT)</label>
+    <input id="getting_there" name="getting_there" value="{{ form.getting_there }}" maxlength="200">
+    <label><input type="checkbox" name="step_free" value="1"{% if form.step_free %} checked{% endif %}> Step-free entrance</label>
     <button class="page-button" type="submit">Save</button>
   </form>
 </section>

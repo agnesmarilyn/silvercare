@@ -142,12 +142,14 @@ def test_connect_does_not_retry_other_errors():
 
 def test_schema_has_the_six_tables_and_runs_again_safely():
     statements = db.schema_statements()
-    assert len(statements) == 8
+    assert len(statements) == 10
     for table in ("users", "activities", "bookings", "care_requests", "reminders", "audit_events"):
         assert any(f"dbo.{table} (" in s and "IF OBJECT_ID" in s for s in statements), table
     assert "uq_bookings_activity_senior" in "\n".join(statements)
     assert any("sort_order" in s for s in statements)
     assert any("COL_LENGTH('dbo.activities', 'category')" in s for s in statements)
+    assert any("COL_LENGTH('dbo.activities', 'getting_there')" in s for s in statements)
+    assert any("COL_LENGTH('dbo.activities', 'step_free')" in s for s in statements)
 
 
 # --- the demo data ----------------------------------------------------------
@@ -207,7 +209,8 @@ CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT UNIQUE, display_name T
     password_hash TEXT, role TEXT, failed_attempts INT DEFAULT 0, locked_until TEXT,
     is_demo INT DEFAULT 0);
 CREATE TABLE activities (id INTEGER PRIMARY KEY, title TEXT, place TEXT, starts_at TEXT,
-    capacity INT, category TEXT DEFAULT 'social', is_demo INT DEFAULT 0);
+    capacity INT, category TEXT DEFAULT 'social', getting_there TEXT DEFAULT '',
+    step_free INT DEFAULT 0, is_demo INT DEFAULT 0);
 CREATE TABLE bookings (id INTEGER PRIMARY KEY, senior_id INT, activity_id INT, status TEXT,
     UNIQUE (activity_id, senior_id));
 CREATE TABLE care_requests (id INTEGER PRIMARY KEY, senior_id INT, type TEXT, message TEXT,
@@ -250,6 +253,19 @@ def test_seed_fills_every_table(cursor, data):
     assert found["care_requests"] == 10
     assert found["reminders"] == len(data["reminders"])
     assert found["audit_events"] == 15
+
+
+def test_seed_puts_each_activity_value_in_its_own_column(cursor, data):
+    # The INSERT once listed title before getting_there but passed it last, so every
+    # demo activity got its bus directions as its title.
+    seed_demo.seed(cursor, data, hashes_for(data))
+    cursor.execute("SELECT title, place, getting_there, step_free FROM activities")
+    stored = {row[0]: row[1:] for row in cursor.fetchall()}
+    for activity in data["activities"]:
+        place, getting_there, step_free = stored[activity["title"]]
+        assert place == activity["place"]
+        assert getting_there == activity["getting_there"]
+        assert bool(step_free) == activity["step_free"]
 
 
 def test_seeding_twice_adds_nothing(cursor, data):
