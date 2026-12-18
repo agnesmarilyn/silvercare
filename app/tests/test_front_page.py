@@ -133,7 +133,7 @@ def test_a_senior_sees_their_name_and_next_two_bookings(browser):
     html = text(browser.get("/"))
     assert "Hello," in html and "Rani Devi" in html
     assert "Chair yoga" in html and "10:00 am" in html and "Ang Mo Kio Community Club" in html
-    assert "TODAY · BOOKED" in html
+    assert "Today · Booked" in html
     assert "Community garden visit" in html and "Thu 17 Dec" in html
     assert 'data-date="2026-12-17T06:00:00+00:00"' in html
     assert 'data-time="2026-12-17T06:00:00+00:00"' in html
