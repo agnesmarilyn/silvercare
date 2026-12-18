@@ -1,6 +1,6 @@
 # SilverCare infrastructure brief
 
-Current state on 2026-12-17, `main` at `60a5100`. The resources in the resource
+Current state on 2026-12-18, `main` at `318cbed`. The resources in the resource
 group were rechecked against live Azure on 2026-12-17: the web app and its plan,
 the storage account, the SQL server with the `silvercare` database, the Key Vault
 and the Container Registry.

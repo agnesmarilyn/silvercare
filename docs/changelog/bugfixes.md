@@ -1,5 +1,17 @@
 # Bug fixes
 
+## 2026-12-18: home-page sample dates contradicted the demo window
+
+- **Problem:** after the demo activities moved to 15-27 Feb 2027, the home page
+  sample text in `translations.json` still said "COMING UP · 16 Dec 26" and
+  "16 Dec 26" in English, Chinese, Malay and Tamil.
+- **Cause:** PR 90 changed the activity dates in `demo_data.py` but did not update
+  the static sample-date strings in `translations.json`.
+- **Fix:** those strings now show February 2027 dates (16 Feb 27 and Wednesday
+  17 Feb 27) in all four languages.
+- **Regression risk:** none. These are display strings only; the activity dates
+  themselves come from `demo_data.py`.
+
 ## 2026-12-18: buttons stayed white in dark mode
 
 - **Problem:** with Dark mode on, buttons such as Sign out stayed white, with pale

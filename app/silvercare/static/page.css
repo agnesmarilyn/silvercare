@@ -476,6 +476,25 @@ a.page-button {
   background: #fbeaea;
 }
 
+.emergency {
+  margin-top: 12px;
+}
+
+.emergency summary {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 2px solid #8a1c1c;
+  border-radius: 14px;
+  color: #8a1c1c;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.dark .emergency summary {
+  border-color: #ffb4b4;
+  color: #ffb4b4;
+}
+
 /* Dark mode: the cards, messages and buttons that had fixed light colours. */
 body.dark .today-event.is-full {
   background: #2b2a22;
