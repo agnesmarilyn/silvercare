@@ -165,6 +165,10 @@ a.brand {
   vertical-align: middle;
 }
 
+.care-form input[type="text"],
+.care-form input[type="tel"],
+.care-form input[type="password"],
+.care-form select,
 .care-form textarea {
   box-sizing: border-box;
   width: 100%;
@@ -176,8 +180,43 @@ a.brand {
   font: inherit;
 }
 
+.care-form input[type="text"]:focus-visible,
+.care-form input[type="tel"]:focus-visible,
+.care-form input[type="password"]:focus-visible,
+.care-form select:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
 .care-form .page-button {
   justify-self: start;
+}
+
+.form-hint {
+  margin: -6px 0 0;
+  color: var(--muted);
+}
+
+/* Your account: each fact is a label with its value underneath. */
+.account-facts {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+
+.account-facts dt {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.account-facts dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.account-sign-out {
+  margin-top: 24px;
 }
 
 .care-heading {

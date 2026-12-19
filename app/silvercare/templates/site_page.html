@@ -24,7 +24,11 @@
   </header>
   <main class="page">
     {% for category, message in get_flashed_messages(with_categories=true) %}
+    {% if category == "key" %}
+    <p class="page-message" role="status" data-i="{{ message }}">{{ translations.en[message] }}</p>
+    {% else %}
     <p class="page-message{% if category == 'error' %} page-message--error{% endif %}" {% if category == 'error' %}role="alert"{% else %}role="status"{% endif %}>{{ message }}</p>
+    {% endif %}
     {% endfor %}
     {% block body %}{% endblock %}
     {% if user and user.role == "Senior" %}

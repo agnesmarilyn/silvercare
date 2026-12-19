@@ -1,0 +1,26 @@
+{% extends "site_page.html" %}
+{% block title %}Emergency contact{% endblock %}
+{% block body %}
+<section class="today">
+  <a class="page-button back-button" href="/account" data-i="backToAccount">{{ translations.en.backToAccount }}</a>
+  <h1 data-i="emergencyContact">{{ translations.en.emergencyContact }}</h1>
+  {% include "account/_problems.html" %}
+  <p><span data-i="askContactFirst">{{ translations.en.askContactFirst }}</span> <span data-i="privacyNote">{{ translations.en.privacyNote }}</span> <span data-i="demoDetailsNote">{{ translations.en.demoDetailsNote }}</span></p>
+  <p data-i="contactHint">{{ translations.en.contactHint }}</p>
+  <form class="care-form" method="post" action="/account/contact">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="contact_name" data-i="contactName">{{ translations.en.contactName }}</label>
+    <input id="contact_name" name="contact_name" type="text" value="{{ name }}" autocomplete="off" maxlength="100">
+    <label for="contact_relationship" data-i="contactRelationship">{{ translations.en.contactRelationship }}</label>
+    <select id="contact_relationship" name="contact_relationship" autocomplete="off">
+      <option value="" data-i="chooseOne">{{ translations.en.chooseOne }}</option>
+      {% for value, key in relationship_labels.items() %}
+      <option value="{{ value }}" data-i="{{ key }}"{% if value == relationship %} selected{% endif %}>{{ translations.en[key] }}</option>
+      {% endfor %}
+    </select>
+    <label for="contact_phone" data-i="contactPhone">{{ translations.en.contactPhone }}</label>
+    <input id="contact_phone" name="contact_phone" type="tel" value="{{ phone }}" autocomplete="off" maxlength="30">
+    <button class="page-button" type="submit" data-i="saveButton">{{ translations.en.saveButton }}</button>
+  </form>
+</section>
+{% endblock %}

@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 
 import pytest
-from test_auth import GOOD_PASSWORD, KEY, Browser, Clock, FakeStore
+from test_auth import GOOD_PASSWORD, KEY, Browser, Clock, FakeDetails, FakeStore
 
 from silvercare import create_app
 from silvercare.admin_care import ACTIONS, ALLOWED_FROM, LIMIT, OPEN, SqlAdminCareStore
@@ -54,7 +54,13 @@ def admin_care(rows):
 
 @pytest.fixture
 def browser(store, admin_care):
-    app = create_app(store=store, admin_care_store=admin_care, clock=Clock(), environ={"SILVERCARE_SECRET_KEY": KEY})
+    app = create_app(
+        store=store,
+        details_store=FakeDetails(store),
+        admin_care_store=admin_care,
+        clock=Clock(),
+        environ={"SILVERCARE_SECRET_KEY": KEY},
+    )
     app.testing = True
     return Browser(app)
 

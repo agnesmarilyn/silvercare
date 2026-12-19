@@ -74,6 +74,42 @@ class FakeStore:
         self.events.append((actor_id, action, record))
 
 
+class FakeDetails:
+    """Same behavior as SqlDetailsStore, kept in memory. `store` holds the names."""
+
+    def __init__(self, store):
+        self.store = store
+        self.rows = {}
+
+    def get(self, senior_id):
+        empty = {
+            "phone": None,
+            "needs": set(),
+            "contact_name": None,
+            "contact_relationship": None,
+            "contact_phone": None,
+        }
+        return {**empty, **self.rows.get(senior_id, {})}
+
+    def _save(self, senior_id, **values):
+        user = self.store.users.get(senior_id)
+        if user is None or user["role"] != "Senior":
+            return False
+        self.rows.setdefault(senior_id, {}).update(values)
+        return True
+
+    def save_details(self, senior_id, display_name, phone, needs):
+        saved = self._save(senior_id, phone=phone, needs=set(needs))
+        if saved:
+            self.store.users[senior_id]["display_name"] = display_name
+        return saved
+
+    def save_contact(self, senior_id, name, relationship, phone):
+        return self._save(
+            senior_id, contact_name=name, contact_relationship=relationship, contact_phone=phone
+        )
+
+
 class Clock:
     def __init__(self):
         self.now = START
@@ -97,7 +133,12 @@ def clock():
 
 @pytest.fixture
 def app(store, clock):
-    app = create_app(store=store, clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
+    app = create_app(
+        store=store,
+        details_store=FakeDetails(store),
+        clock=clock,
+        environ={"SILVERCARE_SECRET_KEY": KEY},
+    )
     app.testing = True
     return app
 

@@ -131,6 +131,9 @@ function toggleDarkMode() {
 }
 
 document.getElementById("openLang").addEventListener("click", () => languagePanel.showModal());
+document.querySelectorAll("[data-open-language]").forEach((button) => {
+  button.addEventListener("click", () => languagePanel.showModal());
+});
 document.getElementById("closeLang").addEventListener("click", () => languagePanel.close());
 languagePanel.addEventListener("click", (event) => {
   if (event.target === languagePanel) {

@@ -6,7 +6,7 @@ Like test_auth.py, these tests use an in-memory stand-in for the database.
 from datetime import datetime
 
 import pytest
-from test_auth import GOOD_PASSWORD, KEY, START, Browser, Clock, FakeStore
+from test_auth import GOOD_PASSWORD, KEY, START, Browser, Clock, FakeDetails, FakeStore
 
 from silvercare import create_app
 from silvercare.activities import SqlActivityStore
@@ -56,6 +56,7 @@ def store():
 def browser(store, activities):
     app = create_app(
         store=store,
+        details_store=FakeDetails(store),
         activity_store=activities,
         booking_store=NoBookings(),
         clock=Clock(),

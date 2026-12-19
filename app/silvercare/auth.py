@@ -230,12 +230,6 @@ def logout():
     return redirect(url_for("auth.login"))
 
 
-@bp.get("/account")
-@login_required
-def account():
-    return render_template("auth/account.html", csrf_token=csrf_token(), user=current_user())
-
-
 @bp.get("/admin")
 @admin_required
 def admin():

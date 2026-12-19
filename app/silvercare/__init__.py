@@ -16,6 +16,7 @@ from silvercare import (
     care,
     db,
     home,
+    my_account,
     reminders,
     selfhelp,
 )
@@ -25,6 +26,7 @@ from silvercare.admin import SqlAdminStore
 from silvercare.admin_care import SqlAdminCareStore
 from silvercare.bookings import SqlBookingStore
 from silvercare.care import SqlCareStore
+from silvercare.details import SqlDetailsStore
 from silvercare.reminders import SqlReminderStore
 
 # Windows can report a different type for SVG files, which browsers refuse to show.
@@ -56,7 +58,7 @@ def _web_connect(environ):
     )
 
 
-def create_app(*, store=None, activity_store=None, booking_store=None, care_store=None, admin_care_store=None, reminder_store=None, admin_store=None, clock=None, environ=None) -> Flask:
+def create_app(*, store=None, details_store=None, activity_store=None, booking_store=None, care_store=None, admin_care_store=None, reminder_store=None, admin_store=None, clock=None, environ=None) -> Flask:
     """Build the site. `store` and `clock` are replaced in tests."""
     environ = os.environ if environ is None else environ
     app = Flask(__name__)
@@ -68,6 +70,11 @@ def create_app(*, store=None, activity_store=None, booking_store=None, care_stor
     app.config.update(
         AUTH_ENABLED=auth.usable_key(key),
         STORE=store if store is not None else SqlUserStore(lambda: _web_connect(environ)),
+        DETAILS_STORE=(
+            details_store
+            if details_store is not None
+            else SqlDetailsStore(lambda: _web_connect(environ))
+        ),
         ACTIVITY_STORE=(
             activity_store
             if activity_store is not None
@@ -103,6 +110,7 @@ def create_app(*, store=None, activity_store=None, booking_store=None, care_stor
     if app.config["AUTH_ENABLED"]:
         app.secret_key = key
     app.register_blueprint(auth.bp)
+    app.register_blueprint(my_account.bp)
     app.register_blueprint(activities.bp)
     app.register_blueprint(bookings.bp)
     app.register_blueprint(care.bp)
