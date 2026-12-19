@@ -45,7 +45,7 @@ class SqlActivityStore:
                 "(SELECT COUNT(*) FROM bookings b "
                 "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked, a.category, "
                 "a.getting_there, a.step_free "
-                "FROM activities a WHERE a.starts_at >= ? ORDER BY a.sort_order, a.starts_at, a.id",
+                "FROM activities a WHERE a.starts_at >= ? AND a.cancelled_at IS NULL ORDER BY a.sort_order, a.starts_at, a.id",
                 (now,),
             )
             return [dict(zip(KEYS, row, strict=True)) for row in cursor.fetchall()]

@@ -40,6 +40,7 @@ class FakeStore:
             "reset_code_hash": None,
             "reset_code_expires_at": None,
             "reset_code_tries": 0,
+            "unread_messages": 0,
         }
         self.users[self.next_id] = user
         self.next_id += 1
@@ -533,7 +534,7 @@ def sql_store(cursor):
 
 
 def test_sql_store_sends_the_name_as_a_parameter_never_in_the_text():
-    cursor = FakeCursor(rows=[(1, "x", "X", "hash", "Senior", 0, None, 1, None, None, 0)])
+    cursor = FakeCursor(rows=[(1, "x", "X", "hash", "Senior", 0, None, 1, None, None, 0, 0)])
     store, connection = sql_store(cursor)
     store.get_by_username("x' OR '1'='1")
     sql, params = cursor.calls[0]
@@ -544,7 +545,7 @@ def test_sql_store_sends_the_name_as_a_parameter_never_in_the_text():
 
 def test_sql_store_maps_a_row_to_a_user():
     until = datetime(2026, 12, 15, 9, 15)
-    cursor = FakeCursor(rows=[(7, "rani", "Rani Devi", "hash", "Senior", 2, until, 4, None, None, 0)])
+    cursor = FakeCursor(rows=[(7, "rani", "Rani Devi", "hash", "Senior", 2, until, 4, None, None, 0, 3)])
     store, _ = sql_store(cursor)
     assert store.get_by_username("rani") == {
         "id": 7,
@@ -558,7 +559,17 @@ def test_sql_store_maps_a_row_to_a_user():
         "reset_code_hash": None,
         "reset_code_expires_at": None,
         "reset_code_tries": 0,
+        "unread_messages": 3,
     }
+
+
+def test_the_unread_count_comes_from_the_account_lookup_so_no_extra_connection_is_opened():
+    cursor = FakeCursor(rows=[(7, "rani", "Rani Devi", "hash", "Senior", 0, None, 1, None, None, 0, 2)])
+    store, _connection = sql_store(cursor)
+    assert store.get_by_id(7)["unread_messages"] == 2
+    assert len(cursor.calls) == 1
+    sql = cursor.calls[0][0]
+    assert "FROM messages" in sql and "read_at IS NULL" in sql and "senior_id = users.id" in sql
 
 
 def test_sql_store_returns_none_for_no_row():

@@ -31,7 +31,10 @@ FIRST_SESSION_VERSION = 1
 
 COLUMNS = (
     "id, username, display_name, password_hash, role, failed_attempts, locked_until, "
-    "session_version, reset_code_hash, reset_code_expires_at, reset_code_tries"
+    "session_version, reset_code_hash, reset_code_expires_at, reset_code_tries, "
+    # How many messages the senior has not read: one more column on the lookup every page
+    # already does, so showing it opens no extra connection.
+    "(SELECT COUNT(*) FROM messages m WHERE m.senior_id = users.id AND m.read_at IS NULL)"
 )
 USER_KEYS = (
     "id",
@@ -45,6 +48,7 @@ USER_KEYS = (
     "reset_code_hash",
     "reset_code_expires_at",
     "reset_code_tries",
+    "unread_messages",
 )
 # Tries allowed for one one-time code; the sixth is refused whatever it is.
 MAX_CODE_TRIES = 5

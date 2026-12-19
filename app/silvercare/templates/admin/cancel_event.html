@@ -1,0 +1,28 @@
+{% extends "site_page.html" %}
+{% block title %}Cancel event{% endblock %}
+{% block body %}
+<section class="today">
+  <h1>Cancel {{ activity.title }}?</h1>
+  <article class="today-event">
+    <div>
+      <h2>{{ activity.title }}</h2>
+      <p>{{ activity.when }}<br>{{ activity.place }}</p>
+      <p>{{ told_text }}. Each person gets a message in the app, and their booking is cancelled.</p>
+      <p class="confirm-question" role="alert">Are you sure? This cannot be undone. To run it again, create a new event.</p>
+      <form class="care-form" method="post" action="/admin/activities/{{ activity.id }}/cancel">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <fieldset class="reason-list">
+          <legend>Why is it cancelled?</legend>
+          {% for key, words in reasons %}
+          <label><input type="radio" name="reason" value="{{ key }}" required{% if loop.first %} checked{% endif %}> {{ words }}</label>
+          {% endfor %}
+        </fieldset>
+        <div class="confirm-row">
+          <button class="page-button page-button--danger" type="submit">Yes, cancel this event</button>
+          <a class="page-button" href="/admin/activities">No, keep it</a>
+        </div>
+      </form>
+    </div>
+  </article>
+</section>
+{% endblock %}

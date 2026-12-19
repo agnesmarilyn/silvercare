@@ -386,7 +386,7 @@ FUTURE = datetime(2026, 12, 17, 6, 0)
 
 
 def test_booking_locks_the_activity_before_counting_places():
-    store, cursor, _ = sql_store([(5, FUTURE), None, (2,)])
+    store, cursor, _ = sql_store([(5, FUTURE, None), None, (2,)])
     assert store.book(7, 1, START) == BOOKED
     first, _second, third, fourth = (c[0] for c in cursor.calls)
     assert "UPDLOCK" in first and "HOLDLOCK" in first and "FROM activities" in first
@@ -395,13 +395,13 @@ def test_booking_locks_the_activity_before_counting_places():
 
 
 def test_a_successful_booking_commits_once_and_closes():
-    store, _cursor, connection = sql_store([(5, FUTURE), None, (2,)])
+    store, _cursor, connection = sql_store([(5, FUTURE, None), None, (2,)])
     store.book(7, 1, START)
     assert connection.events == ["commit", "close"]
 
 
 def test_booking_sends_every_value_as_a_parameter():
-    store, cursor, _ = sql_store([(5, FUTURE), None, (2,)])
+    store, cursor, _ = sql_store([(5, FUTURE, None), None, (2,)])
     store.book(7, 1, START)
     assert cursor.calls[0][1] == (1,)
     assert cursor.calls[1][1] == (1, 7)
@@ -411,14 +411,14 @@ def test_booking_sends_every_value_as_a_parameter():
 
 
 def test_a_full_activity_is_refused_and_nothing_is_written():
-    store, cursor, connection = sql_store([(5, FUTURE), None, (5,)])
+    store, cursor, connection = sql_store([(5, FUTURE, None), None, (5,)])
     assert store.book(7, 1, START) == FULL
     assert len(cursor.calls) == 3
     assert connection.events == ["rollback", "close"]
 
 
 def test_an_existing_booking_is_refused_before_counting():
-    store, cursor, connection = sql_store([(5, FUTURE), ("Booked",)])
+    store, cursor, connection = sql_store([(5, FUTURE, None), ("Booked",)])
     assert store.book(7, 1, START) == ALREADY
     assert len(cursor.calls) == 2
     assert connection.events == ["rollback", "close"]
@@ -426,11 +426,11 @@ def test_an_existing_booking_is_refused_before_counting():
 
 def test_a_missing_or_started_activity_is_closed():
     assert sql_store([None])[0].book(7, 1, START) == CLOSED
-    assert sql_store([(5, datetime(2026, 1, 1))])[0].book(7, 1, START) == CLOSED
+    assert sql_store([(5, datetime(2026, 1, 1), None)])[0].book(7, 1, START) == CLOSED
 
 
 def test_a_cancelled_booking_is_switched_back_on_not_inserted_again():
-    store, cursor, _ = sql_store([(5, FUTURE), ("Cancelled",), (2,)])
+    store, cursor, _ = sql_store([(5, FUTURE, None), ("Cancelled",), (2,)])
     assert store.book(7, 1, START) == BOOKED
     last = cursor.calls[-1][0]
     assert last.startswith("UPDATE bookings SET status = 'Booked'")

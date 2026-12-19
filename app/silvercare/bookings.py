@@ -35,17 +35,17 @@ class SqlBookingStore:
         self._connect = connect
 
     def book(self, senior_id, activity_id, now):
-        """Book one place. Returns BOOKED, ALREADY, FULL or CLOSED (missing or already started)."""
+        """Book one place. Returns BOOKED, ALREADY, FULL or CLOSED (missing, started or cancelled)."""
         connection = self._connect()
         try:
             cursor = connection.cursor()
             # The lock hint makes other bookings for this activity wait here until we commit.
             cursor.execute(
-                "SELECT capacity, starts_at FROM activities WITH (UPDLOCK, HOLDLOCK) WHERE id = ?",
+                "SELECT capacity, starts_at, cancelled_at FROM activities WITH (UPDLOCK, HOLDLOCK) WHERE id = ?",
                 (activity_id,),
             )
             activity = cursor.fetchone()
-            if activity is None or activity[1] < now:
+            if activity is None or activity[1] < now or activity[2] is not None:
                 connection.rollback()
                 return CLOSED
             capacity = activity[0]

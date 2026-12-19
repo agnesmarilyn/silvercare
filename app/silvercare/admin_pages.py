@@ -47,6 +47,7 @@ PLAIN_ACTIONS = {
     "activity.create": "created an activity",
     "activity.update": "changed an activity",
     "activity.delete": "deleted an activity",
+    "activity.cancel": "cancelled an event",
     "activities.reorder": "changed the order of the activities",
     "booking.create": "booked an activity",
     "booking.cancel": "cancelled a booking",
@@ -216,7 +217,10 @@ def _card(activity):
 def overview():
     now = _now()
     today = _day(now)
-    activities = sorted(current_app.config["ADMIN_STORE"].activities(), key=lambda a: (a["starts_at"], a["id"]))
+    activities = sorted(
+        (a for a in current_app.config["ADMIN_STORE"].activities() if a.get("cancelled_at") is None),
+        key=lambda a: (a["starts_at"], a["id"]),
+    )
     todays = [_card(a) for a in activities if _day(a["starts_at"]) == today]
     upcoming = [a for a in activities if a["starts_at"] >= now]
     nearly_full = [_card(a) for a in upcoming if 0 <= a["capacity"] - a["booked"] <= NEARLY_FULL_PLACES]

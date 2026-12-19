@@ -16,7 +16,7 @@ PACKAGE = Path(__file__).parents[1] / "silvercare"
 ROLE = "silvercare_app"
 # Tables the website's code touches today. A new feature adds its own table here
 # and in grants.sql in the same change.
-TABLES_IN_USE = {"users", "audit_events", "activities", "bookings", "care_requests", "reminders", "senior_details"}
+TABLES_IN_USE = {"users", "audit_events", "activities", "bookings", "care_requests", "reminders", "senior_details", "messages"}
 
 
 @pytest.fixture(scope="module")
@@ -296,3 +296,20 @@ def test_name_password_and_session_number_change_only_for_a_senior():
                 found.append(path.name)
     # A new statement, or one this search no longer sees, must be looked at by hand.
     assert found == ["accounts.py", "accounts.py", "details.py"]  # change_password, use_reset_code
+
+
+# --- cancelling an event and messages --------------------------------------------------------------
+
+
+def test_activities_can_also_have_the_two_cancel_columns_updated(sql):
+    updates = re.findall(r"GRANT\s+UPDATE\s+ON\s+dbo\.activities\s*\(([^)]*)\)", sql, re.IGNORECASE)
+    assert len(updates) == 1
+    assert {"cancelled_at", "cancel_reason"} <= {c.strip() for c in updates[0].split(",")}
+
+
+def test_messages_can_be_read_and_added_and_only_the_read_time_changed_never_deleted(sql):
+    for verb in ("SELECT", "INSERT"):
+        assert re.search(rf"GRANT\s+{verb}\s+ON\s+dbo\.messages\s+TO\s+{ROLE}", sql, re.IGNORECASE)
+    updates = re.findall(r"GRANT\s+UPDATE\s+ON\s+dbo\.messages\s*\(([^)]*)\)", sql, re.IGNORECASE)
+    assert [{c.strip() for c in u.split(",")} for u in updates] == [{"read_at"}]
+    assert re.search(rf"DENY\s+DELETE\s+ON\s+dbo\.messages\s+TO\s+{ROLE}", sql, re.IGNORECASE)
