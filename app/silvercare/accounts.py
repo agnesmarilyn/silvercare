@@ -12,6 +12,17 @@ MIN_PASSWORD_LENGTH = 12
 MAX_PASSWORD_LENGTH = 128
 MAX_DISPLAY_NAME_LENGTH = 100
 
+# The English for each problem. The keys are also in translations.json, so the account
+# page can show them in every language.
+MESSAGES = {
+    "nameNeeded": f"Enter your name, up to {MAX_DISPLAY_NAME_LENGTH} characters.",
+    "nameNotAllowed": "Your name has characters that are not allowed.",
+    "passwordLength": (
+        f"The password must be {MIN_PASSWORD_LENGTH} to {MAX_PASSWORD_LENGTH} characters."
+    ),
+    "passwordSame": "The password must not be the same as the username.",
+}
+
 # What the database gives a new account (see schema.sql).
 FIRST_SESSION_VERSION = 1
 
@@ -37,6 +48,24 @@ class DuplicateUsername(Exception):
     """The username is already taken."""
 
 
+def name_problem(display_name: str) -> str | None:
+    """What is wrong with a name, as a key of MESSAGES, or None."""
+    if not 1 <= len(display_name) <= MAX_DISPLAY_NAME_LENGTH:
+        return "nameNeeded"
+    if not display_name.isprintable():
+        return "nameNotAllowed"
+    return None
+
+
+def password_problem(password: str, username: str) -> str | None:
+    """What is wrong with a new password, as a key of MESSAGES, or None."""
+    if not MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
+        return "passwordLength"
+    if password.casefold() == username.casefold():
+        return "passwordSame"
+    return None
+
+
 def check_new_account(username: str, display_name: str, password: str) -> list[str]:
     """Return what is wrong with a new account's details, in plain words."""
     problems = []
@@ -44,17 +73,8 @@ def check_new_account(username: str, display_name: str, password: str) -> list[s
         problems.append(
             "The username must be 3 to 50 letters, numbers, dots, dashes or underscores."
         )
-    if not 1 <= len(display_name) <= MAX_DISPLAY_NAME_LENGTH:
-        problems.append("Enter your name, up to 100 characters.")
-    elif not display_name.isprintable():
-        problems.append("Your name has characters that are not allowed.")
-    if not MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
-        problems.append(
-            f"The password must be {MIN_PASSWORD_LENGTH} to {MAX_PASSWORD_LENGTH} characters."
-        )
-    elif password.casefold() == username.casefold():
-        problems.append("The password must not be the same as the username.")
-    return problems
+    keys = (name_problem(display_name), password_problem(password, username))
+    return problems + [MESSAGES[key] for key in keys if key]
 
 
 def _user(row):

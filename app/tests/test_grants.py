@@ -274,3 +274,21 @@ def test_the_code_only_ever_inserts_a_submitted_care_request():
     columns = [c.strip() for c in insert.group(1).split(",")]
     values = [v.replace('"', "").strip() for v in insert.group(2).split(",")]
     assert dict(zip(columns, values, strict=True))["status"] == "'Submitted'"
+
+
+def test_the_details_code_stays_inside_what_is_granted():
+    code = (PACKAGE / "details.py").read_text(encoding="utf-8")
+    assert set(re.findall(r"(?:FROM|INTO|UPDATE)\s+(\w+)", code)) == {"users", "senior_details"}
+    assert not re.search(r"DELETE\s+FROM", code)
+
+
+def test_name_password_and_session_number_change_only_for_a_senior():
+    # The database cannot limit these columns to some rows, so every statement must.
+    found = 0
+    for path in PACKAGE.glob("*.py"):
+        code = path.read_text(encoding="utf-8")
+        for statement in re.findall(r"UPDATE users SET .*?\bWHERE\b[^)]*", code, re.DOTALL):
+            if re.search(r"(display_name|password_hash|session_version)\s*=", statement):
+                assert "role = 'Senior'" in statement, (path.name, statement)
+                found += 1
+    assert found >= 1
