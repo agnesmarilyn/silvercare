@@ -140,16 +140,25 @@ def test_connect_does_not_retry_other_errors():
     assert len(calls) == 1
 
 
-def test_schema_has_the_six_tables_and_runs_again_safely():
+def test_schema_has_the_seven_tables_and_runs_again_safely():
     statements = db.schema_statements()
-    assert len(statements) == 10
-    for table in ("users", "activities", "bookings", "care_requests", "reminders", "audit_events"):
+    assert len(statements) == 12
+    for table in (
+        "users",
+        "senior_details",
+        "activities",
+        "bookings",
+        "care_requests",
+        "reminders",
+        "audit_events",
+    ):
         assert any(f"dbo.{table} (" in s and "IF OBJECT_ID" in s for s in statements), table
     assert "uq_bookings_activity_senior" in "\n".join(statements)
     assert any("sort_order" in s for s in statements)
     assert any("COL_LENGTH('dbo.activities', 'category')" in s for s in statements)
     assert any("COL_LENGTH('dbo.activities', 'getting_there')" in s for s in statements)
     assert any("COL_LENGTH('dbo.activities', 'step_free')" in s for s in statements)
+    assert any("COL_LENGTH('dbo.users', 'session_version')" in s and "DEFAULT 1" in s for s in statements)
 
 
 # --- the demo data ----------------------------------------------------------

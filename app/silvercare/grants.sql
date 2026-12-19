@@ -8,8 +8,11 @@ IF DATABASE_PRINCIPAL_ID('silvercare_app') IS NULL
 CREATE ROLE silvercare_app;
 GO
 
--- Accounts: read them, add a row, and update only the lockout counters.
--- No delete, and no way to change a password, a role or the demo flag.
+-- Accounts: read them, add a row, and update the lockout counters, the name, the
+-- password and the session number. No delete, and no way to change a username, a role
+-- or the demo flag. The database cannot limit a column to some rows, so the code
+-- does: names, passwords and session numbers change only where the role is Senior,
+-- and a test checks it.
 -- SQL Server cannot limit INSERT to some columns (only SELECT and UPDATE take a
 -- column list), so INSERT is table-wide. The code adds only Seniors: the role is
 -- fixed to 'Senior' in accounts.py and a test checks it.
@@ -17,9 +20,20 @@ GRANT SELECT ON dbo.users TO silvercare_app;
 GO
 GRANT INSERT ON dbo.users TO silvercare_app;
 GO
-GRANT UPDATE ON dbo.users (failed_attempts, locked_until) TO silvercare_app;
+GRANT UPDATE ON dbo.users (failed_attempts, locked_until, display_name, password_hash, session_version) TO silvercare_app;
 GO
 DENY DELETE ON dbo.users TO silvercare_app;
+GO
+
+-- A senior's own contact details: read, add and change. No delete: clearing a field
+-- empties it.
+GRANT SELECT ON dbo.senior_details TO silvercare_app;
+GO
+GRANT INSERT ON dbo.senior_details TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.senior_details (phone, needs_wheelchair, needs_walking, needs_hearing, needs_large_print, contact_name, contact_relationship, contact_phone) TO silvercare_app;
+GO
+DENY DELETE ON dbo.senior_details TO silvercare_app;
 GO
 
 -- Audit trail: read it and add to it, never change or remove a row. The DENY
