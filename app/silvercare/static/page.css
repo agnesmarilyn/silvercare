@@ -197,7 +197,16 @@ a.brand {
   color: var(--muted);
 }
 
-/* Your account: each fact is a label with its value underneath. */
+/* Your account: the Change button drops below the text when there is no room beside it. */
+.account-card {
+  flex-wrap: wrap;
+}
+
+.account-card > div:first-child {
+  flex: 1 1 16rem;
+}
+
+/* Each fact is a label with its value underneath. */
 .account-facts {
   display: grid;
   gap: 10px;
