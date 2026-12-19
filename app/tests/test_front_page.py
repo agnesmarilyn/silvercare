@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 
 import pytest
-from test_auth import GOOD_PASSWORD, KEY, Browser, Clock, FakeStore
+from test_auth import GOOD_PASSWORD, KEY, Browser, Clock, FakeDetails, FakeStore
 
 from silvercare import create_app
 
@@ -219,6 +219,7 @@ def test_every_label_on_each_signed_in_page_can_be_translated():
     store.add("rani", GOOD_PASSWORD, display_name="Rani Devi")
     app = create_app(
         store=store,
+        details_store=FakeDetails(store),
         activity_store=FakeActivities([dict(CRAFT)]),
         booking_store=FakeBookings([]),
         care_store=FakeCare(),
@@ -238,6 +239,9 @@ def test_every_label_on_each_signed_in_page_can_be_translated():
         "/care",
         "/reminders",
         "/account",
+        "/account/details",
+        "/account/contact",
+        "/account/password",
     ):
         labels |= set(re.findall(r'data-i="(\w+)"', text(browser.get(path))))
     assert labels
@@ -319,6 +323,7 @@ def test_every_page_has_a_home_button_and_the_home_tiles_at_the_bottom(path):
     store.add("rani", GOOD_PASSWORD, display_name="Rani Devi")
     app = create_app(
         store=store,
+        details_store=FakeDetails(store),
         activity_store=FakeActivities([dict(CRAFT)]),
         booking_store=FakeBookings([]),
         care_store=FakeCare(),

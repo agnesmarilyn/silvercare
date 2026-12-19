@@ -1,0 +1,65 @@
+{% extends "site_page.html" %}
+{% block title %}Your account{% endblock %}
+{% macro given(value) %}{% if value %}{{ value }}{% else %}<span data-i="notGiven">{{ translations.en.notGiven }}</span>{% endif %}{% endmacro %}
+{% macro change(page, what) %}<a class="page-button" href="{{ page }}"><span data-i="changeButton">{{ translations.en.changeButton }}</span><span class="visually-hidden">: <span data-i="{{ what }}">{{ translations.en[what] }}</span></span></a>{% endmacro %}
+{% block body %}
+<section class="today">
+  <h1><span data-i="hello">{{ translations.en.hello }}</span> {{ user.display_name }}</h1>
+  <p data-i="signedInAs" data-username="{{ user.username }}">You are signed in as {{ user.username }}.</p>
+  <p><span data-i="privacyNote">{{ translations.en.privacyNote }}</span> <span data-i="demoDetailsNote">{{ translations.en.demoDetailsNote }}</span></p>
+  <div class="today-list">
+    <article class="today-event account-card">
+      <div>
+        <h2 data-i="yourDetails">{{ translations.en.yourDetails }}</h2>
+        <dl class="account-facts">
+          <div><dt data-i="yourName">{{ translations.en.yourName }}</dt><dd>{{ user.display_name }}</dd></div>
+          <div><dt data-i="phoneNumber">{{ translations.en.phoneNumber }}</dt><dd>{{ given(details.phone and show_phone(details.phone)) }}</dd></div>
+          <div>
+            <dt data-i="whatHelpsYou">{{ translations.en.whatHelpsYou }}</dt>
+            {% for need, key in need_labels.items() if need in details.needs %}
+            <dd data-i="{{ key }}">{{ translations.en[key] }}</dd>
+            {% else %}
+            <dd>{{ given(none) }}</dd>
+            {% endfor %}
+          </div>
+        </dl>
+      </div>
+      {{ change("/account/details", "yourDetails") }}
+    </article>
+    <article class="today-event account-card">
+      <div>
+        <h2 data-i="emergencyContact">{{ translations.en.emergencyContact }}</h2>
+        {% if details.contact_name %}
+        {% set key = relationship_labels[details.contact_relationship] %}
+        <dl class="account-facts">
+          <div><dt data-i="contactName">{{ translations.en.contactName }}</dt><dd>{{ details.contact_name }}</dd></div>
+          <div><dt data-i="contactRelationship">{{ translations.en.contactRelationship }}</dt><dd data-i="{{ key }}">{{ translations.en[key] }}</dd></div>
+          <div><dt data-i="contactPhone">{{ translations.en.contactPhone }}</dt><dd>{{ show_phone(details.contact_phone) }}</dd></div>
+        </dl>
+        {% else %}
+        <p>{{ given(none) }}</p>
+        {% endif %}
+      </div>
+      {{ change("/account/contact", "emergencyContact") }}
+    </article>
+    <article class="today-event account-card">
+      <div>
+        <h2 data-i="password">{{ translations.en.password }}</h2>
+        <p aria-hidden="true">••••••••</p>
+      </div>
+      {{ change("/account/password", "password") }}
+    </article>
+    <article class="today-event account-card">
+      <div>
+        <h2 data-i="languageAndText">{{ translations.en.languageAndText }}</h2>
+        <p data-i="thisDeviceOnly">{{ translations.en.thisDeviceOnly }}</p>
+      </div>
+      <button class="page-button" type="button" data-open-language><span data-i="changeButton">{{ translations.en.changeButton }}</span><span class="visually-hidden">: <span data-i="languageAndText">{{ translations.en.languageAndText }}</span></span></button>
+    </article>
+  </div>
+  <form class="account-sign-out" method="post" action="/logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="page-button" type="submit" data-i="signOut">{{ translations.en.signOut }}</button>
+  </form>
+</section>
+{% endblock %}

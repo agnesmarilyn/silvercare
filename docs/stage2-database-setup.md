@@ -193,9 +193,10 @@ changes.
 At first the website's database user could read and write every table. Now it gets
 a role, `silvercare_app` (`app/silvercare/grants.sql`), that allows only what the
 code uses: read accounts, add accounts (the code adds only Seniors; SQL Server
-cannot limit INSERT to some columns), update the lockout counters, and read and
-add audit events. It cannot delete accounts or change or delete audit events. The
-administrator does this once, in this order, checking sign-in between steps.
+cannot limit INSERT to some columns), update the lockout counters, a name, a
+password and the session number (the code changes the last three only for Seniors),
+and read and add audit events. It cannot delete accounts, change a role or a
+username, or change or delete audit events. The administrator does this once, in this order, checking sign-in between steps.
 
 1. Open a temporary firewall rule for your computer (section 3, step 1).
 2. Create the role, then put the website in it. This needs `mssql-python` and
@@ -241,13 +242,17 @@ deploys. The activities page needs `SELECT` on `activities` and `bookings`.
 Bookings add `INSERT` on `bookings` and `UPDATE` of its `status` column only
 (cancelling keeps the row); `DELETE` is denied. Care requests add `SELECT` and `INSERT` on
 `care_requests`, `UPDATE` of `status` and `updated_at` only, and deny `DELETE`.
+The account page adds `SELECT`, `INSERT` and `UPDATE` on `senior_details`, and
+`UPDATE` of three more columns on `users`.
 Run new lines the same way before the change that needs them deploys.
 
 1. Open the temporary firewall rule (section 3, step 1).
 2. From the `app` folder, in a throwaway virtual environment, run
    `db.apply_grants(conn)` with the snippet from section 6, step 2, but without
-   the `ALTER ROLE ... ADD MEMBER` line (the website is already a member). The
-   file is safe to run again.
+   the `ALTER ROLE ... ADD MEMBER` line (the website is already a member). If
+   `schema.sql` changed too, run `db.apply_schema(conn)` first, because a
+   permission cannot name a column that does not exist yet. Both files are safe
+   to run again.
 3. Remove the firewall rule (section 3, step 4).
 
 ## Things to know

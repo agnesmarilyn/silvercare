@@ -13,7 +13,33 @@ CREATE TABLE dbo.users (
     failed_attempts INT           NOT NULL DEFAULT 0,
     locked_until    DATETIME2     NULL,
     is_demo         BIT           NOT NULL DEFAULT 0,
-    created_at      DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
+    created_at      DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
+    session_version INT           NOT NULL DEFAULT 1
+);
+GO
+
+-- Add the session number to databases created before the account page. The website
+-- copies it into the sign-in cookie; raising it signs out every other device.
+IF COL_LENGTH('dbo.users', 'session_version') IS NULL
+ALTER TABLE dbo.users ADD session_version INT NOT NULL DEFAULT 1;
+GO
+
+-- What a senior chooses to add about themselves. Everything is optional, and a
+-- senior who has added nothing has no row. Phone numbers are eight digits.
+IF OBJECT_ID('dbo.senior_details', 'U') IS NULL
+CREATE TABLE dbo.senior_details (
+    senior_id            INT PRIMARY KEY REFERENCES dbo.users (id),
+    phone                NVARCHAR(8)   NULL,
+    needs_wheelchair     BIT           NOT NULL DEFAULT 0,
+    needs_walking        BIT           NOT NULL DEFAULT 0,
+    needs_hearing        BIT           NOT NULL DEFAULT 0,
+    needs_large_print    BIT           NOT NULL DEFAULT 0,
+    contact_name         NVARCHAR(100) NULL,
+    contact_relationship NVARCHAR(20)  NULL
+        CONSTRAINT ck_senior_details_relationship CHECK (
+            contact_relationship IN ('son', 'daughter', 'spouse', 'friend', 'other')
+        ),
+    contact_phone        NVARCHAR(8)   NULL
 );
 GO
 

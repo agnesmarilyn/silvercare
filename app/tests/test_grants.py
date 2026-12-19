@@ -16,7 +16,7 @@ PACKAGE = Path(__file__).parents[1] / "silvercare"
 ROLE = "silvercare_app"
 # Tables the website's code touches today. A new feature adds its own table here
 # and in grants.sql in the same change.
-TABLES_IN_USE = {"users", "audit_events", "activities", "bookings", "care_requests", "reminders"}
+TABLES_IN_USE = {"users", "audit_events", "activities", "bookings", "care_requests", "reminders", "senior_details"}
 
 
 @pytest.fixture(scope="module")
@@ -86,10 +86,40 @@ def test_users_cannot_be_deleted_by_the_website(sql):
     assert re.search(r"DENY\s+DELETE\s+ON\s+dbo\.users\s+TO\s+" + ROLE, sql, re.IGNORECASE)
 
 
-def test_users_can_only_have_the_lockout_columns_updated(sql):
+def test_users_can_only_have_the_lock_and_own_account_columns_updated(sql):
     updates = re.findall(r"GRANT\s+UPDATE\s+ON\s+dbo\.users\s*\(([^)]*)\)", sql, re.IGNORECASE)
     assert len(updates) == 1
-    assert {c.strip() for c in updates[0].split(",")} == {"failed_attempts", "locked_until"}
+    assert {c.strip() for c in updates[0].split(",")} == {
+        "failed_attempts",
+        "locked_until",
+        "display_name",
+        "password_hash",
+        "session_version",
+    }
+
+
+def test_role_username_and_demo_flag_are_never_updatable(sql):
+    columns = re.search(r"GRANT\s+UPDATE\s+ON\s+dbo\.users\s*\(([^)]*)\)", sql, re.IGNORECASE).group(1)
+    assert not {"role", "username", "is_demo"} & {c.strip() for c in columns.split(",")}
+
+
+def test_senior_details_can_be_read_added_and_changed_but_never_deleted(sql):
+    for verb in ("SELECT", "INSERT"):
+        assert re.search(rf"GRANT\s+{verb}\s+ON\s+dbo\.senior_details\s+TO\s+{ROLE}", sql, re.IGNORECASE)
+    updates = re.findall(r"GRANT\s+UPDATE\s+ON\s+dbo\.senior_details\s*\(([^)]*)\)", sql, re.IGNORECASE)
+    assert [{c.strip() for c in u.split(",")} for u in updates] == [
+        {
+            "phone",
+            "needs_wheelchair",
+            "needs_walking",
+            "needs_hearing",
+            "needs_large_print",
+            "contact_name",
+            "contact_relationship",
+            "contact_phone",
+        }
+    ]
+    assert re.search(rf"DENY\s+DELETE\s+ON\s+dbo\.senior_details\s+TO\s+{ROLE}", sql, re.IGNORECASE)
 
 
 # --- the grants match what the code actually does --------------------------------------------
@@ -244,3 +274,22 @@ def test_the_code_only_ever_inserts_a_submitted_care_request():
     columns = [c.strip() for c in insert.group(1).split(",")]
     values = [v.replace('"', "").strip() for v in insert.group(2).split(",")]
     assert dict(zip(columns, values, strict=True))["status"] == "'Submitted'"
+
+
+def test_the_details_code_stays_inside_what_is_granted():
+    code = (PACKAGE / "details.py").read_text(encoding="utf-8")
+    assert set(re.findall(r"(?:FROM|INTO|UPDATE)\s+(\w+)", code)) == {"users", "senior_details"}
+    assert not re.search(r"DELETE\s+FROM", code)
+
+
+def test_name_password_and_session_number_change_only_for_a_senior():
+    # The database cannot limit these columns to some rows, so every statement must.
+    found = []
+    for path in sorted(PACKAGE.glob("*.py")):
+        code = path.read_text(encoding="utf-8")
+        for statement in re.findall(r"UPDATE users SET .*?\bWHERE\b[^)]*", code, re.DOTALL):
+            if re.search(r"(display_name|password_hash|session_version)\s*=", statement):
+                assert "role = 'Senior'" in statement, (path.name, statement)
+                found.append(path.name)
+    # A new statement, or one this search no longer sees, must be looked at by hand.
+    assert found == ["accounts.py", "details.py"]

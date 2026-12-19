@@ -15,7 +15,7 @@ from werkzeug.security import generate_password_hash
 FAST_HASH = functools.partial(generate_password_hash, method="pbkdf2:sha256:1")
 
 # Every module that imported generate_password_hash by name.
-HASHING_MODULES = ("silvercare.auth", "seed_demo", "test_auth")
+HASHING_MODULES = ("silvercare.auth", "silvercare.my_account", "seed_demo", "test_auth")
 
 
 @pytest.fixture(autouse=True)

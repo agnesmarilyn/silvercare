@@ -2,6 +2,33 @@
 
 Newest date first.
 
+## 2026-12-19
+
+### Added
+
+- Your account (card 94). A signed-in senior can see and change their name, phone
+  number, what helps them (wheelchair access, walking support, hearing help, large
+  print) and one emergency contact, and can change their password. Everything but the
+  name is optional. The pages and their messages are in all four languages; the
+  Chinese, Malay and Tamil wording is a first draft and needs a fluent speaker.
+  Changing the password signs out the person's other devices, and five wrong current
+  passwords lock the account for 15 minutes, as at sign-in. The activity log notes
+  that something changed, never the value. All 489 tests pass. Four demo seniors get made-up details the
+  next time `seed_demo.py` runs.
+
+  **Before this deploys, apply `schema.sql`, then `grants.sql`, to the live database**
+  (`docs/stage2-database-setup.md`, section 7). They add the `senior_details` table
+  and the `users.session_version` column. Without them nobody can sign in.
+
+### Changed
+
+- Everyone has to sign in again once after this deploys, because the sign-in cookie
+  now carries the account's session number. Administrators keep their old account page.
+- A name's 100-character limit, on registration too, now counts the way the database
+  does, where an emoji or a rare Chinese character takes two places. A longer name is
+  refused with a message instead of failing when it is saved. Registration also accepts
+  the invisible joining marks that some scripts need.
+
 ## 2026-12-18
 
 ### Added

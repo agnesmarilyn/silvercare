@@ -1,0 +1,25 @@
+{% extends "site_page.html" %}
+{% block title %}Your details{% endblock %}
+{% block body %}
+<section class="today">
+  <a class="page-button back-button" href="/account" data-i="backToAccount">{{ translations.en.backToAccount }}</a>
+  <h1 data-i="yourDetails">{{ translations.en.yourDetails }}</h1>
+  {% include "account/_problems.html" %}
+  <p><span data-i="privacyNote">{{ translations.en.privacyNote }}</span> <span data-i="demoDetailsNote">{{ translations.en.demoDetailsNote }}</span></p>
+  <form class="care-form account-form" method="post" data-send-once action="/account/details">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="display_name" data-i="yourName">{{ translations.en.yourName }}</label>
+    <input id="display_name" name="display_name" type="text" value="{{ name }}" autocomplete="name" maxlength="100" required>
+    <label for="phone" data-i="phoneNumber">{{ translations.en.phoneNumber }}</label>
+    <input id="phone" name="phone" type="tel" value="{{ phone }}" autocomplete="tel" maxlength="30" aria-describedby="phone-hint">
+    <p id="phone-hint" class="form-hint" data-i="phoneHint">{{ translations.en.phoneHint }}</p>
+    <fieldset>
+      <legend data-i="whatHelpsYou">{{ translations.en.whatHelpsYou }}</legend>
+      {% for need, key in need_labels.items() %}
+      <label class="care-choice"><input type="checkbox" name="needs" value="{{ need }}"{% if need in needs %} checked{% endif %}> <span data-i="{{ key }}">{{ translations.en[key] }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <button class="page-button" type="submit" data-i="saveButton">{{ translations.en.saveButton }}</button>
+  </form>
+</section>
+{% endblock %}

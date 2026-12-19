@@ -36,6 +36,7 @@ class FakeStore:
             "role": role,
             "failed_attempts": 0,
             "locked_until": None,
+            "session_version": 1,
         }
         self.users[self.next_id] = user
         self.next_id += 1
@@ -69,8 +70,53 @@ class FakeStore:
         self.users[user_id]["failed_attempts"] = 0
         self.users[user_id]["locked_until"] = None
 
+    def change_password(self, user_id, password_hash):
+        user = self.users.get(user_id)
+        if user is None or user["role"] != "Senior":
+            return None
+        user["password_hash"] = password_hash
+        user["session_version"] += 1
+        self.reset_failures(user_id)
+        return user["session_version"]
+
     def add_audit_event(self, actor_id, action, record):
         self.events.append((actor_id, action, record))
+
+
+class FakeDetails:
+    """Same behavior as SqlDetailsStore, kept in memory. `store` holds the names."""
+
+    def __init__(self, store):
+        self.store = store
+        self.rows = {}
+
+    def get(self, senior_id):
+        empty = {
+            "phone": None,
+            "needs": set(),
+            "contact_name": None,
+            "contact_relationship": None,
+            "contact_phone": None,
+        }
+        return {**empty, **self.rows.get(senior_id, {})}
+
+    def _save(self, senior_id, **values):
+        user = self.store.users.get(senior_id)
+        if user is None or user["role"] != "Senior":
+            return False
+        self.rows.setdefault(senior_id, {}).update(values)
+        return True
+
+    def save_details(self, senior_id, display_name, phone, needs):
+        saved = self._save(senior_id, phone=phone, needs=set(needs))
+        if saved:
+            self.store.users[senior_id]["display_name"] = display_name
+        return saved
+
+    def save_contact(self, senior_id, name, relationship, phone):
+        return self._save(
+            senior_id, contact_name=name, contact_relationship=relationship, contact_phone=phone
+        )
 
 
 class Clock:
@@ -96,7 +142,12 @@ def clock():
 
 @pytest.fixture
 def app(store, clock):
-    app = create_app(store=store, clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
+    app = create_app(
+        store=store,
+        details_store=FakeDetails(store),
+        clock=clock,
+        environ={"SILVERCARE_SECRET_KEY": KEY},
+    )
     app.testing = True
     return app
 
@@ -459,7 +510,7 @@ def sql_store(cursor):
 
 
 def test_sql_store_sends_the_name_as_a_parameter_never_in_the_text():
-    cursor = FakeCursor(rows=[(1, "x", "X", "hash", "Senior", 0, None)])
+    cursor = FakeCursor(rows=[(1, "x", "X", "hash", "Senior", 0, None, 1)])
     store, connection = sql_store(cursor)
     store.get_by_username("x' OR '1'='1")
     sql, params = cursor.calls[0]
@@ -470,7 +521,7 @@ def test_sql_store_sends_the_name_as_a_parameter_never_in_the_text():
 
 def test_sql_store_maps_a_row_to_a_user():
     until = datetime(2026, 12, 15, 9, 15)
-    cursor = FakeCursor(rows=[(7, "rani", "Rani Devi", "hash", "Senior", 2, until)])
+    cursor = FakeCursor(rows=[(7, "rani", "Rani Devi", "hash", "Senior", 2, until, 4)])
     store, _ = sql_store(cursor)
     assert store.get_by_username("rani") == {
         "id": 7,
@@ -480,6 +531,7 @@ def test_sql_store_maps_a_row_to_a_user():
         "role": "Senior",
         "failed_attempts": 2,
         "locked_until": until,
+        "session_version": 4,
     }
 
 
@@ -520,6 +572,25 @@ def test_sql_store_counts_a_failure_in_one_statement():
     assert "failed_attempts + 1" in sql
     assert params == (7,)
     assert connection.commits == 1
+
+
+def test_sql_change_password_is_one_statement_for_a_senior_only():
+    cursor = FakeCursor(rows=[(5,)])
+    store, connection = sql_store(cursor)
+    assert store.change_password(7, "new-hash") == 5
+    assert len(cursor.calls) == 1
+    sql, params = cursor.calls[0]
+    assert sql.startswith("UPDATE users SET")
+    assert "session_version = session_version + 1" in sql
+    assert "failed_attempts = 0" in sql and "locked_until = NULL" in sql
+    assert sql.endswith("WHERE id = ? AND role = 'Senior'")
+    assert params == ("new-hash", 7)
+    assert connection.commits == 1
+
+
+def test_sql_change_password_says_when_nothing_changed():
+    store, _ = sql_store(FakeCursor())
+    assert store.change_password(7, "new-hash") is None
 
 
 # --- a paused database ---------------------------------------------------------------------
@@ -726,3 +797,38 @@ def test_a_session_without_a_start_time_is_refused(browser, app):
     with browser.client.session_transaction(base_url="https://localhost") as session:
         del session["iat"]
     assert browser.get("/account").status_code == 302
+
+
+# --- a new session number signs out every other device ---------------------------------------
+
+
+def test_a_new_session_number_signs_the_device_out(browser, store):
+    browser.login()
+    store.users[1]["session_version"] = 2
+    assert browser.get("/account").status_code == 302
+
+
+def test_a_cookie_without_a_session_number_is_signed_out(browser):
+    browser.login()
+    with browser.client.session_transaction(base_url="https://localhost") as session:
+        del session["ver"]
+    assert browser.get("/account").status_code == 302
+
+
+def test_the_front_page_shows_sign_in_to_an_old_session(browser, store):
+    browser.login()
+    store.users[1]["session_version"] = 2
+    page = browser.get("/")
+    assert page.status_code == 200
+    assert 'id="login-form"' in page.get_data(as_text=True)
+
+
+def test_signing_in_again_after_a_new_session_number_works(browser, store):
+    store.users[1]["session_version"] = 7
+    browser.login()
+    assert browser.get("/account").status_code == 200
+
+
+def test_a_new_account_is_signed_in_with_the_first_session_number(browser):
+    register_form(browser)
+    assert browser.get("/account").status_code == 200

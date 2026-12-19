@@ -1,7 +1,7 @@
 """Fictional demo data for the SilverCare proof of concept.
 
-Nothing here is real: names, places and messages are made up, and no medical,
-phone or identity details appear. Passwords are not stored here; the seed
+Nothing here is real: names, places, messages and phone numbers are made up, and no
+medical or identity details appear. Passwords are not stored here; the seed
 script hashes them when it runs.
 
 Reminders and audit events are built from `today`; activities use fixed
@@ -26,6 +26,16 @@ SENIORS = [
     ("kumar.pillay", "Kumar Pillay"),
     ("aisha.rahman", "Aisha Rahman"),
     ("david.goh", "David Goh"),
+]
+
+# username, phone, what helps them, contact's name, relationship, contact's phone.
+# The other seniors have added nothing, so the demo shows both cases. The numbers are
+# made up: they run from 3000 0001 to 3000 0008.
+SENIOR_DETAILS = [
+    ("mei.lim", "30000001", {"walking", "large_print"}, "Daniel Lim", "son", "30000002"),
+    ("raj.kumar", "30000003", {"hearing"}, "Priya Kumar", "daughter", "30000004"),
+    ("grace.ong", "30000005", {"wheelchair"}, "Peter Ong", "spouse", "30000006"),
+    ("ahmad.hassan", "30000007", set(), "Siti Hassan", "friend", "30000008"),
 ]
 
 # title, place, day, hour in Singapore, capacity
@@ -120,6 +130,18 @@ def build_demo_data(today: date, seed: int = SEED) -> dict:
         for username, name in SENIORS
     ]
 
+    senior_details = [
+        {
+            "username": username,
+            "phone": phone,
+            "needs": set(needs),
+            "contact_name": contact_name,
+            "contact_relationship": relationship,
+            "contact_phone": contact_phone,
+        }
+        for username, phone, needs, contact_name, relationship, contact_phone in SENIOR_DETAILS
+    ]
+
     activities = [
         {
             "title": title,
@@ -185,6 +207,7 @@ def build_demo_data(today: date, seed: int = SEED) -> dict:
 
     return {
         "users": users,
+        "senior_details": senior_details,
         "activities": activities,
         "bookings": bookings,
         "care_requests": care_requests,
