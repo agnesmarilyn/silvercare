@@ -566,3 +566,32 @@ body.dark .page-button--danger {
 body.dark .page-button--danger:hover {
   background: #3b2222;
 }
+
+/* Admin pages: the tabs across the top, and the counts on the Overview. */
+.admin-tabs {
+  margin-bottom: 18px;
+}
+
+.admin-tabs a[aria-current="page"] {
+  background: var(--green);
+  color: #fff;
+}
+
+.count-label {
+  display: block;
+  font-weight: 800;
+}
+
+.count {
+  display: block;
+  font-size: 2rem;
+}
+
+.booking-person {
+  margin: 8px 0;
+}
+
+.one-time-code {
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+}

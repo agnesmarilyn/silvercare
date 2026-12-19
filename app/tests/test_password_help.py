@@ -8,7 +8,7 @@ import re
 from datetime import timedelta
 
 import pytest
-from test_auth import GOOD_PASSWORD, Browser, Clock, FakeDetails, FakeStore, KEY
+from test_auth import GOOD_PASSWORD, KEY, Browser, Clock, FakeDetails, FakeStore
 from werkzeug.security import generate_password_hash
 
 from silvercare import create_app, password_help

@@ -23,6 +23,14 @@
     </div>
   </header>
   <main class="page">
+    {% if user and user.role == "Administrator" %}
+    {% set here = request.path %}
+    <nav class="page-nav admin-tabs" aria-label="Administration">
+      {% for path, name in (("/admin", "Overview"), ("/admin/seniors", "Seniors"), ("/admin/activities", "Activities"), ("/admin/bookings", "Bookings"), ("/admin/care", "Care requests"), ("/admin/log", "Activity log")) %}
+      <a href="{{ path }}"{% if here == path or (path != "/admin" and here.startswith(path + "/")) %} aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
     {% for category, message in get_flashed_messages(with_categories=true) %}
     {% if category == "key" %}
     <p class="page-message" role="status" data-i="{{ message }}">{{ translations.en[message] }}</p>
@@ -39,12 +47,6 @@
       <span class="tile tile-soon tile-with-icon" aria-disabled="true"><img data-tile-icon alt="" src="{{ url_for('static', filename='Caregivers.png') }}"><span><span data-i="caregivers">{{ translations.en.caregivers }}</span><small data-i="comingSoon">{{ translations.en.comingSoon }}</small></span></span>
       <a class="tile tile-with-icon{% if here.startswith('/reminders') %} is-current{% endif %}" href="/reminders"{% if here.startswith('/reminders') %} aria-current="page"{% endif %}><img data-tile-icon alt="" src="{{ url_for('static', filename='Medical Plan.png') }}"><span data-i="medicationTab">{{ translations.en.medicationTab }}</span></a>
       <a class="tile tile-with-icon{% if here.startswith('/care') %} is-current{% endif %}" href="/care"{% if here.startswith('/care') %} aria-current="page"{% endif %}><img data-tile-icon alt="" src="{{ url_for('static', filename='Float.png') }}"><span data-i="help">{{ translations.en.help }}</span></a>
-    </nav>
-    {% endif %}
-    {% if user and user.role == "Administrator" %}
-    <nav class="page-nav page-nav--bottom" aria-label="Administration">
-      <a href="/admin" data-i="navAdmin">{{ translations.en.navAdmin }}</a>
-      <a href="/admin/care" data-i="navAdminCare">{{ translations.en.navAdminCare }}</a>
     </nav>
     {% endif %}
     <div class="links">

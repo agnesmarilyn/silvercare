@@ -20,6 +20,22 @@ CONTACT_NAME_PROBLEMS = {
 }
 
 
+# What staff see for each stored value (English only: the admin pages are English only).
+NEED_NAMES = {
+    "wheelchair": "Wheelchair access",
+    "walking": "Walking support",
+    "hearing": "Hearing help",
+    "large_print": "Large print",
+}
+RELATIONSHIP_NAMES = {
+    "son": "Son",
+    "daughter": "Daughter",
+    "spouse": "Husband or wife",
+    "friend": "Friend or neighbour",
+    "other": "Other",
+}
+
+
 def read_phone(text: str) -> str | None:
     """The typed number as eight digits, "" if nothing was typed, None if it is not valid."""
     # NFKC turns the wide digits of a Chinese keyboard into ordinary ones.

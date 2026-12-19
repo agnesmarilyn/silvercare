@@ -89,7 +89,7 @@ class SqlBookingStore:
         try:
             cursor = connection.cursor()
             cursor.execute(
-                "UPDATE bookings SET status = 'Cancelled' "
+                "UPDATE bookings SET status = 'Cancelled', attended = NULL "
                 "WHERE senior_id = ? AND activity_id = ? AND status = 'Booked' "
                 "AND activity_id IN (SELECT id FROM activities WHERE starts_at >= ?)",
                 (senior_id, activity_id, now),

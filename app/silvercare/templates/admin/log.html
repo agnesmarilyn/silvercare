@@ -1,0 +1,24 @@
+{% extends "site_page.html" %}
+{% block title %}Activity log{% endblock %}
+{% block body %}
+<section class="today">
+  <h1>Activity log</h1>
+  <p>The newest {{ rows|length }} things that happened. Nothing here shows a password, a code or what was typed.</p>
+  <p>
+    {% if include_signins %}<a class="page-button" href="/admin/log">Hide sign-ins and sign-outs</a>
+    {% else %}<a class="page-button" href="/admin/log?signins=1">Show sign-ins and sign-outs</a>{% endif %}
+  </p>
+  {% if rows %}
+  <div class="today-list">
+    {% for r in rows %}
+    <article class="today-event">
+      <div>
+        <h3>{{ r.actor }} {{ r.what }}</h3>
+        <p>{{ r.when }}<br>About: {{ r.record }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p>Nothing to show yet.</p>{% endif %}
+</section>
+{% endblock %}

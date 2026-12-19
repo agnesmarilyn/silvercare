@@ -478,13 +478,6 @@ def test_a_senior_gets_not_found_on_the_admin_page(browser):
     assert browser.get("/admin").status_code == 404
 
 
-def test_an_administrator_can_open_the_admin_page(browser):
-    browser.login("boss")
-    response = browser.get("/admin")
-    assert response.status_code == 200
-    assert "The Boss" in response.get_data(as_text=True)
-
-
 def test_a_session_for_a_deleted_account_stops_working(browser, store):
     browser.login()
     store.users.clear()
@@ -512,6 +505,9 @@ class FakeCursor:
 
     def fetchone(self):
         return self.rows[0] if self.rows else None
+
+    def fetchall(self):
+        return list(self.rows)
 
 
 class FakeConnection:

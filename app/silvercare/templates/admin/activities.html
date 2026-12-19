@@ -16,10 +16,7 @@
       </div>
       <div>
         <a href="/admin/activities/{{ activity.id }}/edit">Edit</a>
-        <form method="post" action="/admin/activities/{{ activity.id }}/delete">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button class="page-button" type="submit">Delete</button>
-        </form>
+        <a class="page-button" href="/admin/activities/{{ activity.id }}/delete">Delete<span class="visually-hidden"> {{ activity.title }}</span></a>
       </div>
     </article>
     {% endfor %}

@@ -11,6 +11,7 @@ from silvercare import (
     activities,
     admin,
     admin_care,
+    admin_pages,
     auth,
     bookings,
     care,
@@ -25,6 +26,7 @@ from silvercare.accounts import SqlUserStore
 from silvercare.activities import SqlActivityStore
 from silvercare.admin import SqlAdminStore
 from silvercare.admin_care import SqlAdminCareStore
+from silvercare.admin_pages import SqlAdminPagesStore
 from silvercare.bookings import SqlBookingStore
 from silvercare.care import SqlCareStore
 from silvercare.details import SqlDetailsStore
@@ -59,7 +61,7 @@ def _web_connect(environ):
     )
 
 
-def create_app(*, store=None, details_store=None, activity_store=None, booking_store=None, care_store=None, admin_care_store=None, reminder_store=None, admin_store=None, clock=None, environ=None) -> Flask:
+def create_app(*, store=None, details_store=None, activity_store=None, booking_store=None, care_store=None, admin_care_store=None, reminder_store=None, admin_store=None, admin_pages_store=None, clock=None, environ=None) -> Flask:
     """Build the site. `store` and `clock` are replaced in tests."""
     environ = os.environ if environ is None else environ
     app = Flask(__name__)
@@ -97,6 +99,11 @@ def create_app(*, store=None, details_store=None, activity_store=None, booking_s
         ADMIN_STORE=(
             admin_store if admin_store is not None else SqlAdminStore(lambda: _web_connect(environ))
         ),
+        ADMIN_PAGES_STORE=(
+            admin_pages_store
+            if admin_pages_store is not None
+            else SqlAdminPagesStore(lambda: _web_connect(environ))
+        ),
         ADMIN_CARE_STORE=(
             admin_care_store
             if admin_care_store is not None
@@ -120,6 +127,7 @@ def create_app(*, store=None, details_store=None, activity_store=None, booking_s
     app.register_blueprint(reminders.bp)
     app.register_blueprint(admin.bp)
     app.register_blueprint(admin_care.bp)
+    app.register_blueprint(admin_pages.bp)
     translations = json.loads(TRANSLATIONS_FILE.read_text(encoding="utf-8"))
 
     @app.context_processor
@@ -135,7 +143,7 @@ def create_app(*, store=None, details_store=None, activity_store=None, booking_s
         if user is None:
             page, status = auth.login_page("", None, 200)
         elif user["role"] != "Senior":
-            return redirect(url_for("auth.admin"))
+            return redirect(url_for("admin_pages.overview"))
         else:
             now = app.config["CLOCK"]()
             bookings = app.config["BOOKING_STORE"].mine(user["id"], now)

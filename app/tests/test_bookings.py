@@ -129,7 +129,7 @@ def test_an_administrator_cannot_book_or_see_a_booking_list(browser, bookings):
 def test_an_administrator_sees_no_book_buttons(browser):
     browser.login("boss")
     html = text(browser.get("/activities?category=social"))
-    assert "Craft hour" in html and "/book" not in html
+    assert "Craft hour" in html and '/book"' not in html
 
 
 # --- booking -----------------------------------------------------------------------------------

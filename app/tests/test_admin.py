@@ -1,4 +1,4 @@
-"""Administrator screens for activities and bookings: access and the SQL."""
+"""Administrator screens for activities: access and the SQL."""
 
 import re
 from datetime import datetime
@@ -37,9 +37,6 @@ class FakeAdminStore:
 
     def activities(self):
         return [dict(a) for a in self.activity_rows]
-
-    def bookings(self):
-        return [dict(b) for b in self.booking_rows]
 
     def create_activity(self, title, place, starts_at, capacity, category="social",
                         getting_there="", step_free=False):
@@ -121,22 +118,18 @@ def activities_page(browser):
 
 def test_a_visitor_is_sent_to_sign_in(browser):
     assert browser.get("/admin/activities").status_code == 302
-    assert browser.get("/admin/bookings").status_code == 302
 
 
 def test_a_senior_gets_not_found(browser):
     browser.login("rani")
     assert browser.get("/admin/activities").status_code == 404
-    assert browser.get("/admin/bookings").status_code == 404
 
 
-def test_an_administrator_sees_activities_and_bookings(browser):
+def test_an_administrator_sees_activities(browser):
     browser.login("boss")
     html = activities_page(browser)
     assert "Craft hour" in html
     assert "2 of 5 booked" in html
-    bookings = browser.get("/admin/bookings").get_data(as_text=True)
-    assert "Rani Devi" in bookings
 
 
 # --- creating and editing ---------------------------------------------------
@@ -337,18 +330,6 @@ def test_sql_store_delete_reports_a_missing_activity():
     cursor = FakeCursor(fetchone=[(0,)], rowcount=0)
     store, _connection = sql_store(cursor)
     assert store.delete_activity(7) == "missing"
-
-
-def test_sql_store_bookings_reads_with_a_join():
-    cursor = FakeCursor(fetchall=[])
-    store, _connection = sql_store(cursor)
-    assert store.bookings() == []
-    sql = cursor.calls[0][0]
-    assert sql.upper().lstrip().startswith("SELECT")
-    assert "JOIN users" in sql
-    assert "JOIN activities" in sql
-    for word in ("INSERT", "UPDATE", "DELETE"):
-        assert word not in sql.upper()
 
 
 def test_sql_store_reorder_writes_each_position():

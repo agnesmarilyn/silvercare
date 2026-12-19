@@ -9,7 +9,6 @@ expired code. Nothing typed here goes in a log or in the activity log.
 import re
 import secrets
 import unicodedata
-from datetime import timedelta
 
 from flask import Blueprint, current_app, redirect, render_template, request
 from werkzeug.security import check_password_hash, generate_password_hash
