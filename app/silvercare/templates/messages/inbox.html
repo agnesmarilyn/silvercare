@@ -1,0 +1,14 @@
+{% extends "site_page.html" %}
+{% block title %}Messages{% endblock %}
+{% block body %}
+<section class="today">
+  <h1 data-i="navMessages">{{ translations.en.navMessages }}</h1>
+  {% if messages %}
+  <div class="today-list">
+    {% for message in messages %}{% include "messages/_card.html" %}{% endfor %}
+  </div>
+  {% else %}
+  <p data-i="noMessages">{{ translations.en.noMessages }}</p>
+  {% endif %}
+</section>
+{% endblock %}

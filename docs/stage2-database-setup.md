@@ -243,7 +243,9 @@ Bookings add `INSERT` on `bookings` and `UPDATE` of its `status` column only
 (cancelling keeps the row); `DELETE` is denied. Care requests add `SELECT` and `INSERT` on
 `care_requests`, `UPDATE` of `status` and `updated_at` only, and deny `DELETE`.
 The account page adds `SELECT`, `INSERT` and `UPDATE` on `senior_details`, and
-`UPDATE` of three more columns on `users`.
+`UPDATE` of three more columns on `users`. Cancelling an event adds `UPDATE` of
+`cancelled_at` and `cancel_reason` on `activities`, and the `messages` table
+(`SELECT`, `INSERT`, `UPDATE` of `read_at` only, `DELETE` denied).
 Run new lines the same way before the change that needs them deploys.
 
 1. Open the temporary firewall rule (section 3, step 1).

@@ -20,9 +20,22 @@ from flask import (
 from silvercare import auth
 from silvercare.activities import CATEGORIES, CATEGORY_KEYS, DEFAULT_CATEGORY, when
 from silvercare.auth import admin_required, current_user
+from silvercare.details import show_phone
 
 SINGAPORE = timezone(timedelta(hours=8))
-ACTIVITY_KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category", "getting_there", "step_free")
+ACTIVITY_KEYS = (
+    "id", "title", "place", "starts_at", "capacity", "booked", "category", "getting_there", "step_free",
+    "cancelled_at", "cancel_reason", "told",
+)
+# The reasons staff can give for cancelling, in the order shown: the word the database stores,
+# and the plain words staff see. Seniors see the same four in their own language.
+CANCEL_REASONS = (
+    ("room", "The room is not available"),
+    ("weather", "Bad weather"),
+    ("instructor", "The instructor is unwell"),
+    ("numbers", "Not enough people signed up"),
+)
+CANCEL_REASON_KEYS = tuple(key for key, _text in CANCEL_REASONS)
 
 bp = Blueprint("admin_console", __name__, url_prefix="/admin")
 
@@ -51,7 +64,8 @@ class SqlAdminStore:
                 "SELECT a.id, a.title, a.place, a.starts_at, a.capacity, "
                 "(SELECT COUNT(*) FROM bookings b "
                 "WHERE b.activity_id = a.id AND b.status = 'Booked') AS booked, a.category, "
-                "a.getting_there, a.step_free "
+                "a.getting_there, a.step_free, a.cancelled_at, a.cancel_reason, "
+                "(SELECT COUNT(*) FROM messages m WHERE m.activity_id = a.id AND m.kind = 'cancelled') AS told "
                 "FROM activities a ORDER BY a.sort_order, a.starts_at, a.id"
             )
             return [dict(zip(ACTIVITY_KEYS, row, strict=True)) for row in cursor.fetchall()]
@@ -85,12 +99,57 @@ class SqlAdminStore:
             cursor.execute(
                 "UPDATE activities SET title = ?, place = ?, starts_at = ?, capacity = ?, category = ?, "
                 "getting_there = ?, step_free = ? "
-                "WHERE id = ?",
+                "WHERE id = ? AND cancelled_at IS NULL",
                 (title, place, starts_at, capacity, category, getting_there, 1 if step_free else 0, activity_id),
             )
             changed = cursor.rowcount > 0
             connection.commit()
             return changed
+        finally:
+            connection.close()
+
+    def cancel_activity(self, activity_id, reason, now):
+        """Cancel an event that has not started, and tell everyone booked on it.
+
+        Returns ("cancelled", how many were told), or ("missing", 0), ("started", 0) or
+        ("already", 0) when nothing was changed. Everything happens in one transaction that
+        first locks the event's row, the way booking does, so nobody can book during the
+        change and miss the message, and a second cancel waits and finds it already done.
+        """
+        connection = self._connect()
+        try:
+            cursor = connection.cursor()
+            cursor.execute(
+                "SELECT starts_at, cancelled_at FROM activities WITH (UPDLOCK, HOLDLOCK) WHERE id = ?",
+                (activity_id,),
+            )
+            found = cursor.fetchone()
+            if found is None or found[0] < now or found[1] is not None:
+                connection.rollback()
+                outcome = "missing" if found is None else "started" if found[0] < now else "already"
+                return outcome, 0
+            cursor.execute(
+                "UPDATE activities SET cancelled_at = ?, cancel_reason = ? WHERE id = ?",
+                (now, reason, activity_id),
+            )
+            # One message for each senior still booked; made before their bookings are cancelled.
+            cursor.execute(
+                "INSERT INTO messages (senior_id, activity_id, kind, created_at) "
+                "SELECT senior_id, activity_id, 'cancelled', ? FROM bookings "
+                "WHERE activity_id = ? AND status = 'Booked'",
+                (now, activity_id),
+            )
+            told = cursor.rowcount
+            cursor.execute(
+                "UPDATE bookings SET status = 'Cancelled', attended = NULL "
+                "WHERE activity_id = ? AND status = 'Booked'",
+                (activity_id,),
+            )
+            connection.commit()
+            return "cancelled", told
+        except Exception:
+            connection.rollback()
+            raise
         finally:
             connection.close()
 
@@ -182,6 +241,8 @@ def activities_page():
             "capacity": r["capacity"],
             "booked": r["booked"],
             "category": {k: n for k, n, _p in CATEGORIES}.get(r.get("category"), ""),
+            "cancelled": r.get("cancelled_at") is not None,
+            "can_cancel": r.get("cancelled_at") is None and r["starts_at"] >= current_app.config["CLOCK"](),
         }
         for r in rows
     ]
@@ -221,12 +282,27 @@ def reorder_activities():
     return redirect(url_for("admin_console.activities_page"))
 
 
-@bp.get("/activities/<int:activity_id>/edit")
-@admin_required
-def edit_activity(activity_id):
+def _find(activity_id):
     activity = next((a for a in _store().activities() if a["id"] == activity_id), None)
     if activity is None:
         abort(404)
+    return activity
+
+
+def _refuse_if_cancelled(activity):
+    """A cancelled event cannot be changed: send staff back to the list with a note."""
+    if activity.get("cancelled_at") is None:
+        return None
+    flash("That event is cancelled, so it cannot be edited.", "error")
+    return redirect(url_for("admin_console.activities_page"))
+
+
+@bp.get("/activities/<int:activity_id>/edit")
+@admin_required
+def edit_activity(activity_id):
+    activity = _find(activity_id)
+    if refused := _refuse_if_cancelled(activity):
+        return refused
     local = activity["starts_at"].replace(tzinfo=UTC).astimezone(SINGAPORE)
     form = {
         "title": activity["title"],
@@ -243,7 +319,75 @@ def edit_activity(activity_id):
 @bp.post("/activities/<int:activity_id>/edit")
 @admin_required
 def update_activity(activity_id):
+    if refused := _refuse_if_cancelled(_find(activity_id)):
+        return refused
     return _save(activity_id)
+
+
+def _cancel_problem(activity, now):
+    """Why this event cannot be cancelled now, or None."""
+    if activity.get("cancelled_at") is not None:
+        return "That event is already cancelled."
+    if activity["starts_at"] < now:
+        return "That event has already started, so it cannot be cancelled."
+    return None
+
+
+@bp.get("/activities/<int:activity_id>/cancel")
+@admin_required
+def confirm_cancel(activity_id):
+    activity = _find(activity_id)
+    if problem := _cancel_problem(activity, current_app.config["CLOCK"]()):
+        flash(problem, "error")
+        return redirect(url_for("admin_console.activities_page"))
+    count = activity["booked"]
+    return render_template(
+        "admin/cancel_event.html",
+        activity={**activity, "when": when(activity["starts_at"])},
+        reasons=CANCEL_REASONS,
+        told_text=f"{count} person will be told" if count == 1 else f"{count} people will be told",
+        user=current_user(),
+        csrf_token=auth.csrf_token(),
+    )
+
+
+@bp.post("/activities/<int:activity_id>/cancel")
+@admin_required
+def cancel_activity(activity_id):
+    reason = request.form.get("reason", "")
+    if reason not in CANCEL_REASON_KEYS:
+        abort(400)
+    result, _told = _store().cancel_activity(activity_id, reason, current_app.config["CLOCK"]())
+    if result == "missing":
+        abort(404)
+    if result == "cancelled":
+        _audit(current_user(), "activity.cancel", activity_id)
+        flash("Event cancelled. Everyone who was booked has been told.")
+        return redirect(url_for("admin_console.cancelled_event", activity_id=activity_id))
+    flash(
+        "That event is already cancelled."
+        if result == "already"
+        else "That event has already started, so it cannot be cancelled.",
+        "error",
+    )
+    return redirect(url_for("admin_console.activities_page"))
+
+
+@bp.get("/activities/<int:activity_id>")
+@admin_required
+def cancelled_event(activity_id):
+    activity = _find(activity_id)
+    if activity.get("cancelled_at") is None:
+        abort(404)
+    told = current_app.config["MESSAGE_STORE"].told(activity_id)
+    return render_template(
+        "admin/cancelled_event.html",
+        activity={**activity, "when": when(activity["starts_at"])},
+        reason=dict(CANCEL_REASONS).get(activity.get("cancel_reason"), ""),
+        told=[{**t, "phone": show_phone(t["phone"]) if t["phone"] else None} for t in told],
+        unread=sum(1 for t in told if not t["read"]),
+        user=current_user(),
+    )
 
 
 @bp.get("/activities/<int:activity_id>/delete")

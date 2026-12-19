@@ -17,6 +17,7 @@ from silvercare import (
     care,
     db,
     home,
+    messages,
     my_account,
     password_help,
     reminders,
@@ -30,6 +31,7 @@ from silvercare.admin_pages import SqlAdminPagesStore
 from silvercare.bookings import SqlBookingStore
 from silvercare.care import SqlCareStore
 from silvercare.details import SqlDetailsStore
+from silvercare.messages import SqlMessageStore
 from silvercare.reminders import SqlReminderStore
 
 # Windows can report a different type for SVG files, which browsers refuse to show.
@@ -61,7 +63,7 @@ def _web_connect(environ):
     )
 
 
-def create_app(*, store=None, details_store=None, activity_store=None, booking_store=None, care_store=None, admin_care_store=None, reminder_store=None, admin_store=None, admin_pages_store=None, clock=None, environ=None) -> Flask:
+def create_app(*, store=None, details_store=None, activity_store=None, booking_store=None, care_store=None, admin_care_store=None, reminder_store=None, admin_store=None, admin_pages_store=None, message_store=None, clock=None, environ=None) -> Flask:
     """Build the site. `store` and `clock` are replaced in tests."""
     environ = os.environ if environ is None else environ
     app = Flask(__name__)
@@ -99,6 +101,11 @@ def create_app(*, store=None, details_store=None, activity_store=None, booking_s
         ADMIN_STORE=(
             admin_store if admin_store is not None else SqlAdminStore(lambda: _web_connect(environ))
         ),
+        MESSAGE_STORE=(
+            message_store
+            if message_store is not None
+            else SqlMessageStore(lambda: _web_connect(environ))
+        ),
         ADMIN_PAGES_STORE=(
             admin_pages_store
             if admin_pages_store is not None
@@ -125,6 +132,7 @@ def create_app(*, store=None, details_store=None, activity_store=None, booking_s
     app.register_blueprint(care.bp)
     app.register_blueprint(selfhelp.bp)
     app.register_blueprint(reminders.bp)
+    app.register_blueprint(messages.bp)
     app.register_blueprint(admin.bp)
     app.register_blueprint(admin_care.bp)
     app.register_blueprint(admin_pages.bp)
@@ -148,11 +156,18 @@ def create_app(*, store=None, details_store=None, activity_store=None, booking_s
             now = app.config["CLOCK"]()
             bookings = app.config["BOOKING_STORE"].mine(user["id"], now)
             reminders = app.config["REMINDER_STORE"].mine(user["id"])
+            # Nothing is read from the messages table when the senior has none unread.
+            waiting, more_waiting = (
+                messages.home_messages(user) if user["unread_messages"] else ([], False)
+            )
             page, status = render_template(
                 "home.html",
                 user=user,
                 bookings=home.booking_cards(bookings, now),
                 reminder=home.next_reminder(reminders),
+                messages=waiting,
+                more_messages=more_waiting,
+                csrf_token=auth.csrf_token(),
             ), 200
         response = app.make_response((page, status))
         response.headers["Cache-Control"] = "no-store"

@@ -42,6 +42,11 @@ def _ids(cursor, table, column):
 
 def reset_demo_rows(cursor) -> None:
     """Delete only what the seed created, children before parents."""
+    # Messages point at both seniors and activities, so they go first.
+    cursor.execute(
+        "DELETE FROM messages WHERE senior_id IN (SELECT id FROM users WHERE is_demo = 1) "
+        "OR activity_id IN (SELECT id FROM activities WHERE is_demo = 1)"
+    )
     for table, column in (
         ("senior_details", "senior_id"),
         ("bookings", "senior_id"),
@@ -101,6 +106,13 @@ def seed(cursor, data: dict, password_hashes: dict) -> None:
             ),
         )
 
+    # A demo that cancelled an event starts clean: events reopen and their messages go.
+    cursor.execute(
+        "DELETE FROM messages WHERE activity_id IN (SELECT id FROM activities WHERE is_demo = 1)"
+    )
+    cursor.execute(
+        "UPDATE activities SET cancelled_at = NULL, cancel_reason = NULL WHERE is_demo = 1"
+    )
     for activity in data["activities"]:
         found = _one(
             cursor, "SELECT id FROM activities WHERE title = ? AND is_demo = 1", activity["title"]

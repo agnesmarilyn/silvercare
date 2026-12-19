@@ -7,6 +7,9 @@
     <img class="art-garden" alt="" src="{{ url_for('static', filename='art/silvercare-banner.jpeg') }}">
     <h1><span data-i="hello">{{ translations.en.hello }}</span> {{ user.display_name }}</h1>
     <div class="today-list">
+      {% set return_home = true %}
+      {% for message in messages %}{% include "messages/_card.html" %}{% endfor %}
+      {% if more_messages %}<p><a class="page-button" href="/messages" data-i="seeAllMessages">{{ translations.en.seeAllMessages }}</a></p>{% endif %}
       {% for item in bookings %}
       <article class="today-event">
         <div>

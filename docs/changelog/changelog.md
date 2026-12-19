@@ -2,6 +2,40 @@
 
 Newest date first.
 
+## 2026-12-19 (part 3)
+
+### Added
+
+- Cancel an event and Messages (card 96, part 3 of the account, admin and messages
+  design). Staff see **Cancel event** next to Edit on any event that has not started.
+  They pick one of four reasons (room not available, bad weather, instructor unwell, not
+  enough people signed up), see how many people will be told, and confirm; it cannot be
+  undone. In one step the event is marked cancelled, every active booking is cancelled
+  (the attendance mark cleared) and each person gets one message. The event's row is
+  locked the way booking locks it, so nobody can book during the change, and a second
+  cancel finds it already done. A cancelled event stays in the Activities list marked
+  Cancelled and cannot be edited; its page lists everyone told, whether they have read it
+  and their phone number, with "Please call anyone who has not read it." Cancelled events
+  drop out of the Overview, Find activities and the booking button.
+- Messages for seniors. A **Messages** button, with the number unread, joins the buttons
+  at the top of every senior page. Home shows up to two unread messages at the top, newest
+  first, each with the event, when it was, the reason, "Please do not travel", **I've read
+  this** and **Find another activity**, and a link to the rest; a message leaves Home once
+  the event's day has passed. The Messages page keeps every message. Only **I've read
+  this** marks one as read; opening a page does not. A senior can only reach their own
+  messages. Messages and reasons are in all four languages (the Chinese, Malay and Tamil
+  wording needs a fluent speaker). The activity log records "cancelled an event" with the
+  event only, never the reason or any name. The unread number is one more column on the
+  account lookup every page already makes, so no page opens an extra database connection.
+- `seed_demo.py` reopens cancelled demo events and removes their messages when run again;
+  `--reset` removes messages before the rows they point to.
+
+  **Before this deploys, apply `schema.sql`, then `grants.sql`, to the live database**
+  (`docs/stage2-database-setup.md`, section 7). They add `activities.cancelled_at` and
+  `cancel_reason`, the `messages` table, and let the website change the two cancel columns
+  and `messages.read_at` only (no delete). Without them every page breaks, because the
+  account lookup counts messages.
+
 ## 2026-12-19 (part 2)
 
 ### Added

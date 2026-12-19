@@ -240,9 +240,11 @@ CREATE TABLE senior_details (senior_id INTEGER PRIMARY KEY, phone TEXT, needs_wh
     contact_relationship TEXT, contact_phone TEXT);
 CREATE TABLE activities (id INTEGER PRIMARY KEY, title TEXT, place TEXT, starts_at TEXT,
     capacity INT, category TEXT DEFAULT 'social', getting_there TEXT DEFAULT '',
-    step_free INT DEFAULT 0, is_demo INT DEFAULT 0);
+    step_free INT DEFAULT 0, is_demo INT DEFAULT 0, cancelled_at TEXT, cancel_reason TEXT);
 CREATE TABLE bookings (id INTEGER PRIMARY KEY, senior_id INT, activity_id INT, status TEXT,
     UNIQUE (activity_id, senior_id));
+CREATE TABLE messages (id INTEGER PRIMARY KEY, senior_id INT, activity_id INT, kind TEXT,
+    created_at TEXT, read_at TEXT);
 CREATE TABLE care_requests (id INTEGER PRIMARY KEY, senior_id INT, type TEXT, message TEXT,
     status TEXT);
 CREATE TABLE reminders (id INTEGER PRIMARY KEY, senior_id INT, title TEXT, remind_at TEXT,
@@ -255,6 +257,7 @@ TABLES = (
     "senior_details",
     "activities",
     "bookings",
+    "messages",
     "care_requests",
     "reminders",
     "audit_events",
@@ -357,6 +360,58 @@ def test_seeding_again_leaves_a_real_seniors_details_alone(cursor, data):
     assert cursor.fetchall() == [(500, "80000001")]
 
 
+def _cancel_a_demo_event_and_tell_someone(cursor):
+    cursor.execute("SELECT id FROM activities ORDER BY id LIMIT 1")
+    activity = cursor.fetchone()[0]
+    cursor.execute("SELECT id FROM users WHERE is_demo = 1 AND role = 'Senior' ORDER BY id LIMIT 1")
+    senior = cursor.fetchone()[0]
+    cursor.execute(
+        "UPDATE activities SET cancelled_at = '2026-12-15 01:00:00', cancel_reason = 'weather' WHERE id = ?",
+        (activity,),
+    )
+    cursor.execute(
+        "INSERT INTO messages (senior_id, activity_id, kind, created_at) VALUES (?, ?, 'cancelled', '2026-12-15')",
+        (senior, activity),
+    )
+    return activity
+
+
+def test_seeding_again_reopens_a_cancelled_demo_event_and_removes_its_messages(cursor, data):
+    seed_demo.seed(cursor, data, hashes_for(data))
+    activity = _cancel_a_demo_event_and_tell_someone(cursor)
+    seed_demo.seed(cursor, data, hashes_for(data))
+    cursor.execute("SELECT cancelled_at, cancel_reason FROM activities WHERE id = ?", (activity,))
+    assert cursor.fetchone() == (None, None)
+    cursor.execute("SELECT COUNT(*) FROM messages")
+    assert cursor.fetchone()[0] == 0
+
+
+def test_reset_removes_messages_before_the_rows_they_point_to(cursor, data):
+    seed_demo.seed(cursor, data, hashes_for(data))
+    _cancel_a_demo_event_and_tell_someone(cursor)
+    statements = []
+    seed_demo.reset_demo_rows(_Recorder(cursor, statements))
+    first_message = next(i for i, s in enumerate(statements) if s.startswith("DELETE FROM messages"))
+    others = [i for i, s in enumerate(statements) if s.startswith(("DELETE FROM bookings", "DELETE FROM activities", "DELETE FROM users"))]
+    assert others and first_message < min(others)
+    cursor.execute("SELECT COUNT(*) FROM messages")
+    assert cursor.fetchone()[0] == 0
+
+
+class _Recorder:
+    """Passes every statement on and remembers it, so the order can be checked."""
+
+    def __init__(self, cursor, statements):
+        self._cursor, self._statements = cursor, statements
+
+    def execute(self, sql, params=()):
+        self._statements.append(sql)
+        return self._cursor.execute(sql, params)
+
+    def fetchone(self):
+        return self._cursor.fetchone()
+
+
 def test_seeding_again_signs_out_old_sessions(cursor, data):
     # The seed resets the demo passwords, so a device signed in with the old one must not stay in.
     seed_demo.seed(cursor, data, hashes_for(data))
@@ -389,6 +444,7 @@ def test_reset_removes_only_demo_rows(cursor, data):
     assert remaining == {
         "users": 1,
         "senior_details": 0,
+        "messages": 0,
         "activities": 1,
         "bookings": 0,
         "care_requests": 0,

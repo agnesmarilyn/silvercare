@@ -19,7 +19,7 @@
     </a>
     <div class="top-actions">
       <a class="help" href="/" data-i="navHome">{{ translations.en.navHome }}</a>
-      {% if user and user.role == "Senior" %}<a class="help" href="/care" data-i="needHelp">{{ translations.en.needHelp }}</a>{% endif %}
+      {% if user and user.role == "Senior" %}{% include "messages/_button.html" %}<a class="help" href="/care" data-i="needHelp">{{ translations.en.needHelp }}</a>{% endif %}
     </div>
   </header>
   <main class="page">
