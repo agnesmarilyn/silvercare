@@ -24,6 +24,20 @@ IF COL_LENGTH('dbo.users', 'session_version') IS NULL
 ALTER TABLE dbo.users ADD session_version INT NOT NULL DEFAULT 1;
 GO
 
+-- One-time password code that care centre staff give a senior who forgot their password.
+-- Only a hash of the code is kept. It ends at the expiry time or after five wrong tries.
+IF COL_LENGTH('dbo.users', 'reset_code_hash') IS NULL
+ALTER TABLE dbo.users ADD reset_code_hash NVARCHAR(255) NULL;
+GO
+
+IF COL_LENGTH('dbo.users', 'reset_code_expires_at') IS NULL
+ALTER TABLE dbo.users ADD reset_code_expires_at DATETIME2 NULL;
+GO
+
+IF COL_LENGTH('dbo.users', 'reset_code_tries') IS NULL
+ALTER TABLE dbo.users ADD reset_code_tries INT NOT NULL DEFAULT 0;
+GO
+
 -- What a senior chooses to add about themselves. Everything is optional, and a
 -- senior who has added nothing has no row. Phone numbers are eight digits.
 IF OBJECT_ID('dbo.senior_details', 'U') IS NULL
@@ -125,4 +139,9 @@ CREATE TABLE dbo.audit_events (
     record      NVARCHAR(100) NOT NULL,
     occurred_at DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
 );
+GO
+
+-- Whether a booked senior came. Empty until staff mark it; cleared if the booking is cancelled.
+IF COL_LENGTH('dbo.bookings', 'attended') IS NULL
+ALTER TABLE dbo.bookings ADD attended BIT NULL;
 GO

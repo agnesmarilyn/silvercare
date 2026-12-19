@@ -95,6 +95,9 @@ def test_users_can_only_have_the_lock_and_own_account_columns_updated(sql):
         "display_name",
         "password_hash",
         "session_version",
+        "reset_code_hash",
+        "reset_code_expires_at",
+        "reset_code_tries",
     }
 
 
@@ -234,7 +237,7 @@ def test_apply_grants_runs_every_statement_then_commits():
 def test_bookings_can_be_added_and_only_the_status_changed_but_never_deleted(sql):
     assert re.search(r"GRANT\s+INSERT\s+ON\s+dbo\.bookings\s+TO\s+" + ROLE, sql, re.IGNORECASE)
     updates = re.findall(r"GRANT\s+UPDATE\s+ON\s+dbo\.bookings\s*\(([^)]*)\)", sql, re.IGNORECASE)
-    assert [{c.strip() for c in u.split(",")} for u in updates] == [{"status"}]
+    assert [{c.strip() for c in u.split(",")} for u in updates] == [{"status", "attended"}]
     assert re.search(r"DENY\s+DELETE\s+ON\s+dbo\.bookings\s+TO\s+" + ROLE, sql, re.IGNORECASE)
 
 
@@ -245,7 +248,7 @@ def test_the_booking_code_stays_inside_what_is_granted():
     assert tables == {"activities", "bookings"}, tables
     for statement in re.findall(r'UPDATE bookings SET ([^"]*)', BOOKING_SQL):
         assignments = statement.split("WHERE")[0]
-        assert set(re.findall(r"(\w+)\s*=", assignments)) == {"status"}
+        assert set(re.findall(r"(\w+)\s*=", assignments)) <= {"status", "attended"}
     # Reading activities with a lock hint needs only SELECT; the code never changes an activity.
     assert not re.search(r"UPDATE\s+activities|INSERT\s+INTO\s+activities", BOOKING_SQL, re.IGNORECASE)
 
@@ -292,4 +295,4 @@ def test_name_password_and_session_number_change_only_for_a_senior():
                 assert "role = 'Senior'" in statement, (path.name, statement)
                 found.append(path.name)
     # A new statement, or one this search no longer sees, must be looked at by hand.
-    assert found == ["accounts.py", "details.py"]
+    assert found == ["accounts.py", "accounts.py", "details.py"]  # change_password, use_reset_code

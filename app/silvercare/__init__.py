@@ -17,6 +17,7 @@ from silvercare import (
     db,
     home,
     my_account,
+    password_help,
     reminders,
     selfhelp,
 )
@@ -110,6 +111,7 @@ def create_app(*, store=None, details_store=None, activity_store=None, booking_s
     if app.config["AUTH_ENABLED"]:
         app.secret_key = key
     app.register_blueprint(auth.bp)
+    app.register_blueprint(password_help.bp)
     app.register_blueprint(my_account.bp)
     app.register_blueprint(activities.bp)
     app.register_blueprint(bookings.bp)

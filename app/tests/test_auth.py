@@ -37,6 +37,9 @@ class FakeStore:
             "failed_attempts": 0,
             "locked_until": None,
             "session_version": 1,
+            "reset_code_hash": None,
+            "reset_code_expires_at": None,
+            "reset_code_tries": 0,
         }
         self.users[self.next_id] = user
         self.next_id += 1
@@ -78,6 +81,29 @@ class FakeStore:
         user["session_version"] += 1
         self.reset_failures(user_id)
         return user["session_version"]
+
+    def give_reset_code(self, user_id, code_hash, expires_at):
+        user = self.users.get(user_id)
+        if user is None or user["role"] != "Senior":
+            return False
+        user.update(reset_code_hash=code_hash, reset_code_expires_at=expires_at, reset_code_tries=0)
+        return True
+
+    def count_reset_try(self, user_id):
+        self.users[user_id]["reset_code_tries"] += 1
+
+    def use_reset_code(self, user_id, code_hash, password_hash, now):
+        user = self.users.get(user_id)
+        if (
+            user is None
+            or user["role"] != "Senior"
+            or user["reset_code_hash"] != code_hash
+            or user["reset_code_expires_at"] <= now
+            or user["reset_code_tries"] >= 5
+        ):
+            return None
+        user.update(reset_code_hash=None, reset_code_expires_at=None, reset_code_tries=0)
+        return self.change_password(user_id, password_hash)
 
     def add_audit_event(self, actor_id, action, record):
         self.events.append((actor_id, action, record))
@@ -510,7 +536,7 @@ def sql_store(cursor):
 
 
 def test_sql_store_sends_the_name_as_a_parameter_never_in_the_text():
-    cursor = FakeCursor(rows=[(1, "x", "X", "hash", "Senior", 0, None, 1)])
+    cursor = FakeCursor(rows=[(1, "x", "X", "hash", "Senior", 0, None, 1, None, None, 0)])
     store, connection = sql_store(cursor)
     store.get_by_username("x' OR '1'='1")
     sql, params = cursor.calls[0]
@@ -521,7 +547,7 @@ def test_sql_store_sends_the_name_as_a_parameter_never_in_the_text():
 
 def test_sql_store_maps_a_row_to_a_user():
     until = datetime(2026, 12, 15, 9, 15)
-    cursor = FakeCursor(rows=[(7, "rani", "Rani Devi", "hash", "Senior", 2, until, 4)])
+    cursor = FakeCursor(rows=[(7, "rani", "Rani Devi", "hash", "Senior", 2, until, 4, None, None, 0)])
     store, _ = sql_store(cursor)
     assert store.get_by_username("rani") == {
         "id": 7,
@@ -532,6 +558,9 @@ def test_sql_store_maps_a_row_to_a_user():
         "failed_attempts": 2,
         "locked_until": until,
         "session_version": 4,
+        "reset_code_hash": None,
+        "reset_code_expires_at": None,
+        "reset_code_tries": 0,
     }
 
 

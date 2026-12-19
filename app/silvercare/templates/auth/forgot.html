@@ -1,0 +1,26 @@
+{% extends "site_public.html" %}
+{% block title %}Forgot your password?{% endblock %}
+{% block body %}
+<section class="login-card">
+  <h1>Forgot your password?</h1>
+  <p>Please call or visit the care centre. A staff member will check who you are and give you a one-time code with eight digits. It works once and ends after {{ 15 }} minutes.</p>
+  {% if problems %}
+  <div class="page-message page-message--error" role="alert">
+    {% for problem in problems %}<p>{{ problem }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  <form method="post" action="/forgot" data-send-once>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="login-field" for="username">Username</label>
+    <input id="username" name="username" value="{{ username }}" autocomplete="username" maxlength="50" required>
+    <label class="login-field" for="code">One-time code</label>
+    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
+    <label class="login-field" for="new_password">New password</label>
+    <input id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+    <label class="login-field" for="new_password_again">New password again</label>
+    <input id="new_password_again" name="new_password_again" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+    <button class="login-button login-button--plain" type="submit">Change password</button>
+  </form>
+  <p class="login-small"><a href="/login">Back to sign in</a></p>
+</section>
+{% endblock %}
