@@ -70,6 +70,15 @@ class FakeStore:
         self.users[user_id]["failed_attempts"] = 0
         self.users[user_id]["locked_until"] = None
 
+    def change_password(self, user_id, password_hash):
+        user = self.users.get(user_id)
+        if user is None or user["role"] != "Senior":
+            return None
+        user["password_hash"] = password_hash
+        user["session_version"] += 1
+        self.reset_failures(user_id)
+        return user["session_version"]
+
     def add_audit_event(self, actor_id, action, record):
         self.events.append((actor_id, action, record))
 
@@ -563,6 +572,25 @@ def test_sql_store_counts_a_failure_in_one_statement():
     assert "failed_attempts + 1" in sql
     assert params == (7,)
     assert connection.commits == 1
+
+
+def test_sql_change_password_is_one_statement_for_a_senior_only():
+    cursor = FakeCursor(rows=[(5,)])
+    store, connection = sql_store(cursor)
+    assert store.change_password(7, "new-hash") == 5
+    assert len(cursor.calls) == 1
+    sql, params = cursor.calls[0]
+    assert sql.startswith("UPDATE users SET")
+    assert "session_version = session_version + 1" in sql
+    assert "failed_attempts = 0" in sql and "locked_until = NULL" in sql
+    assert sql.endswith("WHERE id = ? AND role = 'Senior'")
+    assert params == ("new-hash", 7)
+    assert connection.commits == 1
+
+
+def test_sql_change_password_says_when_nothing_changed():
+    store, _ = sql_store(FakeCursor())
+    assert store.change_password(7, "new-hash") is None
 
 
 # --- a paused database ---------------------------------------------------------------------

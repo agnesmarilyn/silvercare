@@ -241,6 +241,7 @@ def test_every_label_on_each_signed_in_page_can_be_translated():
         "/account",
         "/account/details",
         "/account/contact",
+        "/account/password",
     ):
         labels |= set(re.findall(r'data-i="(\w+)"', text(browser.get(path))))
     assert labels

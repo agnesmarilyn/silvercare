@@ -148,6 +148,19 @@ class SqlUserStore:
             commit=True,
         )
 
+    def change_password(self, user_id, password_hash):
+        """Set a senior's new password and clear any lock. Returns the new session number,
+        which signs out every device still holding the old one, or None if not a senior."""
+        row = self._run(
+            "UPDATE users SET password_hash = ?, session_version = session_version + 1, "
+            "failed_attempts = 0, locked_until = NULL "
+            "OUTPUT INSERTED.session_version WHERE id = ? AND role = 'Senior'",
+            (password_hash, user_id),
+            fetch=True,
+            commit=True,
+        )
+        return None if row is None else row[0]
+
     def add_audit_event(self, actor_id, action, record):
         """Note what happened and to which record. Never put secrets or typed text here."""
         self._run(

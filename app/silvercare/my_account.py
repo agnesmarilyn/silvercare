@@ -1,4 +1,4 @@
-"""Your account: a senior sees and changes their own details and emergency contact.
+"""Your account: a senior sees and changes their own details, contact and password.
 
 The senior is always the signed-in one. Nothing in an address or a form can name
 another person. The activity log notes that something changed, never the value.
@@ -14,9 +14,10 @@ from flask import (
     request,
     url_for,
 )
+from werkzeug.security import generate_password_hash
 
 from silvercare import auth
-from silvercare.accounts import name_problem
+from silvercare.accounts import name_problem, password_problem
 from silvercare.auth import current_user, login_required
 from silvercare.details import NEEDS, contact_problem, read_phone, show_phone
 
@@ -165,3 +166,41 @@ def save_contact():
     ):
         abort(404)
     return _saved(user, "contact_changed", "contactSaved")
+
+
+def _password_page(user, problem=None, status=200):
+    # What was typed is never sent back.
+    html, _ = _form_page("account/password.html", user, [problem] if problem else [])
+    return html, status
+
+
+@bp.get("/account/password")
+@login_required
+def password_form():
+    return _password_page(_senior())
+
+
+@bp.post("/account/password")
+@login_required
+def save_password():
+    user = _senior()
+    current = request.form.get("current_password", "")
+    new = request.form.get("new_password", "")
+    if auth.is_locked(user):
+        return _password_page(user, "tooManyTries", 429)
+    # The new password is checked first, so a typing mistake there never uses up a try.
+    problem = password_problem(new, user["username"])
+    if problem is None and new != request.form.get("new_password_again", ""):
+        problem = "passwordsDiffer"
+    if problem:
+        return _password_page(user, problem, 400)
+    if not auth.password_matches(user["password_hash"], current):
+        auth.record_wrong_password(user, "password_change_failed")
+        return _password_page(user, "wrongCurrentPassword", 400)
+    version = current_app.config["STORE"].change_password(user["id"], generate_password_hash(new))
+    if version is None:
+        abort(404)
+    # Starting the session again gives this device the new number. It also clears the
+    # old session, so the notice in _saved has to come after it.
+    auth.start_session(user["id"], version)
+    return _saved(user, "password_changed", "passwordChanged")

@@ -2,6 +2,7 @@
 
 import json
 import re
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -293,16 +294,192 @@ def test_a_refused_form_logs_nothing(browser, store):
     assert store.events == []
 
 
+# --- changing a password --------------------------------------------------------------------------
+
+NEW = "a brand new phrase"
+
+
+def change(browser, current=GOOD_PASSWORD, new=NEW, again=None):
+    return save(
+        browser,
+        "/account/password",
+        current_password=current,
+        new_password=new,
+        new_password_again=new if again is None else again,
+    )
+
+
+def test_the_password_card_links_to_the_form(browser):
+    assert 'href="/account/password"' in text(browser.get("/account"))
+
+
+def test_changing_the_password_keeps_this_device_and_signs_out_others(app, browser):
+    other = Browser(app)
+    other.login()
+    assert change(browser).status_code == 302
+    page = browser.get("/account")
+    assert page.status_code == 200
+    assert "passwordChanged" in labels(text(page))
+    assert other.get("/account").status_code == 302
+
+    assert Browser(app).login().status_code == 401
+    assert Browser(app).login(password=NEW).status_code == 302
+
+
+def test_a_copied_cookie_stops_working_after_a_password_change(app, browser):
+    old = browser.client.get_cookie("session").value
+    change(browser)
+    thief = Browser(app)
+    thief.client.set_cookie("session", old, secure=True)
+    assert thief.get("/account").status_code == 302
+
+
+def test_a_wrong_current_password_changes_nothing_and_counts(browser, store):
+    before = store.users[RANI]["password_hash"]
+    response = change(browser, current="not my password")
+    assert response.status_code == 400
+    assert "wrongCurrentPassword" in labels(text(response))
+    assert store.users[RANI]["failed_attempts"] == 1
+    assert store.users[RANI]["password_hash"] == before
+
+
+def test_an_overlong_current_password_is_wrong_not_an_error(browser, store):
+    response = change(browser, current="x" * 5000)
+    assert response.status_code == 400
+    assert store.users[RANI]["failed_attempts"] == 1
+
+
+def test_wrong_tries_here_and_at_sign_in_share_one_lock(app, browser, store):
+    for _ in range(3):
+        change(browser, current="not my password")
+    for _ in range(2):
+        Browser(app).login(password="not my password")
+    assert store.users[RANI]["locked_until"] is not None
+    assert Browser(app).login().status_code == 429
+
+
+def test_a_locked_account_is_refused_even_with_the_right_password(browser, store):
+    for _ in range(5):
+        change(browser, current="not my password")
+    before = store.users[RANI]["password_hash"]
+    response = change(browser)
+    assert response.status_code == 429
+    assert "tooManyTries" in labels(text(response))
+    assert store.users[RANI]["password_hash"] == before
+
+
+def test_a_lock_that_has_run_out_gives_five_fresh_tries(browser, store, clock):
+    for _ in range(5):
+        change(browser, current="not my password")
+    clock.now += timedelta(minutes=15, seconds=1)
+    assert change(browser, current="not my password").status_code == 400
+    assert store.users[RANI]["failed_attempts"] == 1
+    assert store.users[RANI]["locked_until"] is None
+    assert change(browser).status_code == 302
+
+
+def test_a_change_clears_earlier_wrong_tries(browser, store):
+    change(browser, current="not my password")
+    change(browser)
+    assert store.users[RANI]["failed_attempts"] == 0
+
+
+@pytest.mark.parametrize(
+    "new, again, problem",
+    [
+        ("a" * 11, None, "passwordLength"),
+        ("a" * 129, None, "passwordLength"),
+        ("", None, "passwordLength"),
+        ("Rani.Devi.1960", None, "passwordSame"),
+        (NEW, NEW + "x", "passwordsDiffer"),
+    ],
+)
+def test_new_password_rules(browser, store, new, again, problem):
+    store.users[RANI]["username"] = "rani.devi.1960"
+    before = dict(store.users[RANI])
+    response = change(browser, current="not my password", new=new, again=again)
+    assert response.status_code == 400
+    assert problem in labels(text(response))
+    assert store.users[RANI] == before  # a typing mistake never uses up a try
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"current": "my wrong current one"},
+        {"new": "too short 1"},
+        {"again": "a different second one"},
+    ],
+)
+def test_typed_passwords_are_never_sent_back(browser, fields):
+    html = text(change(browser, **fields))
+    for typed in (GOOD_PASSWORD, NEW, *fields.values()):
+        assert typed not in html
+
+
+def test_password_events_hold_no_password(browser, store):
+    store.events.clear()
+    for _ in range(5):
+        change(browser, current="not my password")
+    assert [action for _, action, _ in store.events] == ["password_change_failed"] * 5 + [
+        "account_locked"
+    ]
+    store.reset_failures(RANI)
+    store.events.clear()
+    change(browser)
+    assert store.events == [(RANI, "password_changed", "users/1")]
+
+
+def test_an_administrator_cannot_change_a_password_here(app, store):
+    boss = Browser(app)
+    boss.login("boss")
+    before = store.users[BOSS]["password_hash"]
+    token = boss.token("/account")
+    assert boss.get("/account/password").status_code == 404
+    response = boss.post(
+        "/account/password",
+        {
+            "csrf_token": token,
+            "current_password": GOOD_PASSWORD,
+            "new_password": NEW,
+            "new_password_again": NEW,
+        },
+    )
+    assert response.status_code == 404
+    assert store.users[BOSS]["password_hash"] == before
+
+
+def test_the_password_form_needs_sign_in_and_the_token(app, browser, store):
+    assert Browser(app).get("/account/password").status_code == 302
+    before = store.users[RANI]["password_hash"]
+    browser.get("/account/password")
+    fields = {"current_password": GOOD_PASSWORD, "new_password": NEW, "new_password_again": NEW}
+    assert browser.post("/account/password", fields).status_code == 400
+    assert store.users[RANI]["password_hash"] == before
+    assert store.users[RANI]["failed_attempts"] == 0
+
+
+@pytest.mark.real_password_hashes
+def test_the_changed_password_is_stored_as_scrypt(browser, store):
+    change(browser)
+    assert store.users[RANI]["password_hash"].startswith("scrypt:")
+
+
 # --- every language ------------------------------------------------------------------------------
 
 
 def test_every_label_is_in_all_four_languages(browser, details):
     details.save_details(RANI, "Rani", "30000001", {"wheelchair", "walking", "hearing", "large_print"})
-    found = set(MESSAGES)
+    found = set(MESSAGES) | {
+        "passwordChanged",
+        "passwordsDiffer",
+        "wrongCurrentPassword",
+        "tooManyTries",
+    }
     for relationship in ("son", "daughter", "spouse", "friend", "other"):
         details.save_contact(RANI, "Anna", relationship, "30000002")
         found |= labels(text(browser.get("/account")))
-    for path in ("/account/details", "/account/contact"):
+    for path in ("/account/details", "/account/contact", "/account/password"):
         found |= labels(text(browser.get(path)))
     for language, words in WORDS.items():
         assert found <= words.keys(), (language, found - words.keys())
