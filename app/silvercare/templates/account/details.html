@@ -6,7 +6,7 @@
   <h1 data-i="yourDetails">{{ translations.en.yourDetails }}</h1>
   {% include "account/_problems.html" %}
   <p><span data-i="privacyNote">{{ translations.en.privacyNote }}</span> <span data-i="demoDetailsNote">{{ translations.en.demoDetailsNote }}</span></p>
-  <form class="care-form" method="post" action="/account/details">
+  <form class="care-form account-form" method="post" data-send-once action="/account/details">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label for="display_name" data-i="yourName">{{ translations.en.yourName }}</label>
     <input id="display_name" name="display_name" type="text" value="{{ name }}" autocomplete="name" maxlength="100" required>

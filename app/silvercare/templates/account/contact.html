@@ -7,7 +7,7 @@
   {% include "account/_problems.html" %}
   <p><span data-i="askContactFirst">{{ translations.en.askContactFirst }}</span> <span data-i="privacyNote">{{ translations.en.privacyNote }}</span> <span data-i="demoDetailsNote">{{ translations.en.demoDetailsNote }}</span></p>
   <p data-i="contactHint">{{ translations.en.contactHint }}</p>
-  <form class="care-form" method="post" action="/account/contact">
+  <form class="care-form account-form" method="post" data-send-once action="/account/contact">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label for="contact_name" data-i="contactName">{{ translations.en.contactName }}</label>
     <input id="contact_name" name="contact_name" type="text" value="{{ name }}" autocomplete="off" maxlength="100">

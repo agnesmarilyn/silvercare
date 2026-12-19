@@ -5,12 +5,15 @@ UTC without a time zone, as in the database.
 """
 
 import re
+import unicodedata
 
 USERNAME_PATTERN = re.compile(r"[A-Za-z0-9_.-]{3,50}")
 MIN_PASSWORD_LENGTH = 12
 # Hashing a huge password costs real time, so refuse it before hashing.
 MAX_PASSWORD_LENGTH = 128
 MAX_DISPLAY_NAME_LENGTH = 100
+# Invisible marks that change how letters join in some scripts, so a name may hold them.
+JOINING_MARKS = "\u200c\u200d"
 
 # The English for each problem. The keys are also in translations.json, so the account
 # page can show them in every language.
@@ -48,11 +51,24 @@ class DuplicateUsername(Exception):
     """The username is already taken."""
 
 
+def remove_invisible(text: str, keep: str = "") -> str:
+    """Drop invisible formatting marks, which come along when text is pasted."""
+    return "".join(c for c in text if c in keep or unicodedata.category(c) != "Cf")
+
+
+def clean_name(typed: str) -> str:
+    """A typed name with every kind of space made ordinary and no stray invisible marks."""
+    spaced = "".join(" " if unicodedata.category(c) == "Zs" else c for c in typed)
+    return remove_invisible(spaced, keep=JOINING_MARKS).strip(" " + JOINING_MARKS)
+
+
 def name_problem(display_name: str) -> str | None:
     """What is wrong with a name, as a key of MESSAGES, or None."""
-    if not 1 <= len(display_name) <= MAX_DISPLAY_NAME_LENGTH:
+    # NVARCHAR counts an emoji or a rare Chinese character as two.
+    length = len(display_name.encode("utf-16-le", "surrogatepass")) // 2
+    if not 1 <= length <= MAX_DISPLAY_NAME_LENGTH:
         return "nameNeeded"
-    if not display_name.isprintable():
+    if not display_name.translate(dict.fromkeys(map(ord, JOINING_MARKS))).isprintable():
         return "nameNotAllowed"
     return None
 

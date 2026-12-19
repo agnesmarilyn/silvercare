@@ -134,6 +134,21 @@ document.getElementById("openLang").addEventListener("click", () => languagePane
 document.querySelectorAll("[data-open-language]").forEach((button) => {
   button.addEventListener("click", () => languagePanel.showModal());
 });
+
+// A second tap on Save is ignored while the first is on its way. On the password form
+// it would carry the old session number, and sign the person out.
+document.querySelectorAll("form[data-send-once]").forEach((form) => {
+  let sent = false;
+  form.addEventListener("submit", (event) => {
+    if (sent) event.preventDefault();
+    sent = true;
+  });
+  // Coming back with the Back button must not leave the form stuck.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) sent = false;
+  });
+});
+
 document.getElementById("closeLang").addEventListener("click", () => languagePanel.close());
 languagePanel.addEventListener("click", (event) => {
   if (event.target === languagePanel) {

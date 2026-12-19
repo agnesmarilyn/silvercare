@@ -5,6 +5,7 @@ import pytest
 from silvercare.accounts import (
     MESSAGES,
     check_new_account,
+    clean_name,
     name_problem,
     password_problem,
 )
@@ -30,6 +31,9 @@ EMPTY = {
         ("+6580000001", "80000001"),
         ("65000001", "65000001"),  # starts with 65, but is a full number
         ("３０００\u00a0０００１", "30000001"),  # a Chinese keyboard and a non-breaking space
+        ("\u202d+65 3000 0001\u202c", "30000001"),  # copied from a phone's contact list
+        ("3000\u200b0001", "30000001"),
+        ("\u200b", ""),
         ("6530000001", None),
         ("20000001", None),
         ("3000001", None),
@@ -56,7 +60,8 @@ def test_a_phone_number_is_shown_in_two_groups():
         ("", "daughter", "", "contactNeedsAll"),
         ("", "", "30000001", "contactNeedsAll"),
         ("A" * 101, "son", "30000001", "contactNameNotValid"),
-        ("Anna\x00", "son", "30000001", "contactNameNotValid"),
+        ("\U00020bb7" * 60, "son", "30000001", "contactNameNotValid"),
+        ("Anna\x00", "son", "30000001", "contactNameNotAllowed"),
         ("Anna Tan", "doctor", "30000001", "relationshipNotValid"),
         ("Anna Tan", "son", "123", "phoneNotValid"),
     ],
@@ -70,10 +75,36 @@ def test_contact_problem(name, relationship, phone, problem):
 
 @pytest.mark.parametrize(
     "name, problem",
-    [("Rani", None), ("", "nameNeeded"), ("A" * 101, "nameNeeded"), ("Rani\x00", "nameNotAllowed")],
+    [
+        ("Rani", None),
+        ("", "nameNeeded"),
+        ("A" * 100, None),
+        ("A" * 101, "nameNeeded"),
+        # The database counts each of these rare characters as two.
+        ("\U00020bb7" * 50, None),
+        ("\U00020bb7" * 51, "nameNeeded"),
+        ("க்\u200cஷ", None),  # a joining mark that some scripts need
+        ("Rani\x00", "nameNotAllowed"),
+    ],
 )
 def test_name_problem(name, problem):
     assert name_problem(name) == problem
+
+
+@pytest.mark.parametrize(
+    "typed, cleaned",
+    [
+        (" Rani Devi ", "Rani Devi"),
+        ("陈\u3000美玲", "陈 美玲"),  # the wide space of a Chinese keyboard
+        ("Tan\u00a0Mei\u00a0Ling", "Tan Mei Ling"),  # pasted from a web page
+        ("\u202dAnna Tan\u202c", "Anna Tan"),
+        ("க்\u200cஷ", "க்\u200cஷ"),
+        ("\u200d\u200b", ""),  # nothing anyone could see
+        ("Rani\x00", "Rani\x00"),  # still there, so it is refused
+    ],
+)
+def test_clean_name(typed, cleaned):
+    assert clean_name(typed) == cleaned
 
 
 @pytest.mark.parametrize(

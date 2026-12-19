@@ -17,7 +17,7 @@ from flask import (
 from werkzeug.security import generate_password_hash
 
 from silvercare import auth
-from silvercare.accounts import name_problem, password_problem
+from silvercare.accounts import clean_name, name_problem, password_problem
 from silvercare.auth import current_user, login_required
 from silvercare.details import NEEDS, contact_problem, read_phone, show_phone
 
@@ -114,7 +114,7 @@ def details_form():
 @login_required
 def save_details():
     user = _senior()
-    name, typed_phone = _typed("display_name"), _typed("phone")
+    name, typed_phone = clean_name(_typed("display_name")), _typed("phone")
     needs = set(request.form.getlist("needs"))
     if not needs <= set(NEEDS):
         abort(400)  # not one of our tick boxes
@@ -156,7 +156,7 @@ def contact_form():
 @login_required
 def save_contact():
     user = _senior()
-    name, phone = _typed("contact_name"), _typed("contact_phone")
+    name, phone = clean_name(_typed("contact_name")), _typed("contact_phone")
     relationship = _typed("contact_relationship")
     problem = contact_problem(name, relationship, phone)
     if problem:

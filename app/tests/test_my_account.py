@@ -487,3 +487,18 @@ def test_every_label_is_in_all_four_languages(browser, details):
 
 def test_shared_messages_match_the_registration_page():
     assert {key: WORDS["en"][key] for key in MESSAGES} == MESSAGES
+
+
+def test_pasted_names_with_odd_spaces_are_saved_plainly(browser, store, details):
+    save(browser, "/account/details", display_name="陈\u3000美玲")
+    assert store.users[RANI]["display_name"] == "陈 美玲"
+    save(browser, "/account/contact", **{**CONTACT, "contact_name": "Tan\u00a0Mei\u00a0Ling"})
+    assert details.get(RANI)["contact_name"] == "Tan Mei Ling"
+
+
+def test_the_account_forms_are_sent_only_once(browser):
+    # A second tap on Save would arrive with the old session number, and sign the
+    # senior out just after their password changed.
+    for path in ("/account/details", "/account/contact", "/account/password"):
+        assert re.search(r"<form [^>]*data-send-once", text(browser.get(path))), path
+    assert "form[data-send-once]" in text(browser.get("/static/page.js"))

@@ -8,17 +8,22 @@ the pages take from the signed-in session.
 import re
 import unicodedata
 
-from silvercare.accounts import MAX_DISPLAY_NAME_LENGTH
+from silvercare.accounts import name_problem, remove_invisible
 
 NEEDS = ("wheelchair", "walking", "hearing", "large_print")
 RELATIONSHIPS = ("son", "daughter", "spouse", "friend", "other")
 PHONE_PATTERN = re.compile(r"[3689][0-9]{7}")
+# The rules for a name are the account's own; only the messages are about the contact.
+CONTACT_NAME_PROBLEMS = {
+    "nameNeeded": "contactNameNotValid",
+    "nameNotAllowed": "contactNameNotAllowed",
+}
 
 
 def read_phone(text: str) -> str | None:
     """The typed number as eight digits, "" if nothing was typed, None if it is not valid."""
     # NFKC turns the wide digits of a Chinese keyboard into ordinary ones.
-    digits = re.sub(r"\s", "", unicodedata.normalize("NFKC", text))
+    digits = re.sub(r"\s", "", remove_invisible(unicodedata.normalize("NFKC", text)))
     if not digits:
         return ""
     digits = digits.removeprefix("+65")
@@ -37,8 +42,8 @@ def contact_problem(name: str, relationship: str, phone: str) -> str | None:
         return None
     if not all(given):
         return "contactNeedsAll"
-    if len(name) > MAX_DISPLAY_NAME_LENGTH or not name.isprintable():
-        return "contactNameNotValid"
+    if problem := name_problem(name):
+        return CONTACT_NAME_PROBLEMS[problem]
     if relationship not in RELATIONSHIPS:
         return "relationshipNotValid"
     if number is None:

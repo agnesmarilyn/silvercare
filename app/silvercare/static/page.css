@@ -168,7 +168,7 @@ a.brand {
 .care-form input[type="text"],
 .care-form input[type="tel"],
 .care-form input[type="password"],
-.care-form select,
+.account-form select,
 .care-form textarea {
   box-sizing: border-box;
   width: 100%;
@@ -183,7 +183,7 @@ a.brand {
 .care-form input[type="text"]:focus-visible,
 .care-form input[type="tel"]:focus-visible,
 .care-form input[type="password"]:focus-visible,
-.care-form select:focus-visible {
+.account-form select:focus-visible {
   outline: 4px solid var(--focus);
   outline-offset: 3px;
 }
