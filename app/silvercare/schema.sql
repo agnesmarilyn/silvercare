@@ -145,3 +145,33 @@ GO
 IF COL_LENGTH('dbo.bookings', 'attended') IS NULL
 ALTER TABLE dbo.bookings ADD attended BIT NULL;
 GO
+
+-- Cancelling an event. cancelled_at is empty for an event that is on. The reason is one
+-- of four fixed words, so no typed text is stored.
+IF COL_LENGTH('dbo.activities', 'cancelled_at') IS NULL
+ALTER TABLE dbo.activities ADD cancelled_at DATETIME2 NULL;
+GO
+
+IF COL_LENGTH('dbo.activities', 'cancel_reason') IS NULL
+ALTER TABLE dbo.activities ADD cancel_reason NVARCHAR(20) NULL
+    CONSTRAINT ck_activities_cancel_reason CHECK (
+        cancel_reason IN ('room', 'weather', 'instructor', 'numbers')
+    );
+GO
+
+-- In-app messages to a senior. Today the only kind is an event being cancelled. One message
+-- for each senior, activity and kind. read_at is empty until the senior presses
+-- "I've read this".
+IF OBJECT_ID('dbo.messages', 'U') IS NULL
+CREATE TABLE dbo.messages (
+    id          INT IDENTITY(1,1) PRIMARY KEY,
+    senior_id   INT NOT NULL REFERENCES dbo.users (id),
+    activity_id INT NOT NULL REFERENCES dbo.activities (id),
+    kind        NVARCHAR(20) NOT NULL
+        CONSTRAINT ck_messages_kind CHECK (kind IN ('cancelled')),
+    created_at  DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    read_at     DATETIME2 NULL,
+    CONSTRAINT uq_messages_senior_activity_kind UNIQUE (senior_id, activity_id, kind)
+);
+GO
+

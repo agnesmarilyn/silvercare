@@ -143,7 +143,7 @@ def test_connect_does_not_retry_other_errors():
 
 def test_schema_has_the_seven_tables_and_runs_again_safely():
     statements = db.schema_statements()
-    assert len(statements) == 16
+    assert len(statements) == 19
     for table in (
         "users",
         "senior_details",
@@ -155,6 +155,10 @@ def test_schema_has_the_seven_tables_and_runs_again_safely():
     ):
         assert any(f"dbo.{table} (" in s and "IF OBJECT_ID" in s for s in statements), table
     assert "uq_bookings_activity_senior" in "\n".join(statements)
+    assert any("dbo.messages (" in s and "IF OBJECT_ID" in s for s in statements)
+    assert "uq_messages_senior_activity_kind" in "\n".join(statements)
+    assert any("COL_LENGTH('dbo.activities', 'cancelled_at')" in s for s in statements)
+    assert any("COL_LENGTH('dbo.activities', 'cancel_reason')" in s for s in statements)
     assert any("sort_order" in s for s in statements)
     assert any("COL_LENGTH('dbo.activities', 'category')" in s for s in statements)
     assert any("COL_LENGTH('dbo.activities', 'getting_there')" in s for s in statements)

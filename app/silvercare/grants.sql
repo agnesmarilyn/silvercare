@@ -83,7 +83,18 @@ GO
 -- Admin screens: create, change and delete activities, and read the booking list.
 GRANT INSERT ON dbo.activities TO silvercare_app;
 GO
-GRANT UPDATE ON dbo.activities (title, place, starts_at, capacity, sort_order, category, getting_there, step_free) TO silvercare_app;
+GRANT UPDATE ON dbo.activities (title, place, starts_at, capacity, sort_order, category, getting_there, step_free, cancelled_at, cancel_reason) TO silvercare_app;
 GO
 GRANT DELETE ON dbo.activities TO silvercare_app;
+GO
+
+-- Messages: read them, add one (the code adds one for each senior booked on an event it
+-- cancels), and set only the read time. No delete: a message stays as a row.
+GRANT SELECT ON dbo.messages TO silvercare_app;
+GO
+GRANT INSERT ON dbo.messages TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.messages (read_at) TO silvercare_app;
+GO
+DENY DELETE ON dbo.messages TO silvercare_app;
 GO
