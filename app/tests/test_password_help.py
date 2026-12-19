@@ -224,8 +224,26 @@ def test_sql_using_a_code_checks_and_changes_in_one_statement():
     store, _ = sql_store(cursor)
     assert store.use_reset_code(1, "code-hash", "new-hash", "now") == 5
     sql, params = cursor.calls[0]
-    for part in ("role = 'Senior'", "reset_code_hash = ?", "reset_code_expires_at > ?", "reset_code_tries < 5",
+    for part in ("role = 'Senior'", "reset_code_hash = ?", "reset_code_expires_at > ?", "reset_code_tries <= 5",
                  "session_version = session_version + 1", "locked_until = NULL"):
         assert part in sql
     assert params == ("new-hash", 1, "code-hash", "now")
     assert sql_store(FakeCursor(rows=[]))[0].use_reset_code(1, "a", "b", "c") is None
+
+
+def test_sql_a_try_is_counted_in_the_same_statement_that_returns_the_count():
+    from test_auth import FakeCursor, sql_store
+
+    cursor = FakeCursor(rows=[(3,)])
+    store, connection = sql_store(cursor)
+    assert store.count_reset_try(1) == 3
+    sql, params = cursor.calls[0]
+    assert "reset_code_tries = reset_code_tries + 1" in sql and "OUTPUT INSERTED.reset_code_tries" in sql
+    assert params == (1,) and connection.commits == 1
+
+
+def test_a_try_is_counted_before_the_code_is_checked_so_parallel_guesses_all_count(browser, store, clock):
+    give(store, clock)
+    store.users[1]["reset_code_tries"] = 5  # five guesses already in flight
+    assert use(browser).status_code == 400  # even the right code is one guess too many
+    assert store.users[1]["reset_code_hash"] is not None

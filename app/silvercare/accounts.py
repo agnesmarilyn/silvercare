@@ -46,7 +46,7 @@ USER_KEYS = (
     "reset_code_expires_at",
     "reset_code_tries",
 )
-# Wrong tries that end a one-time code.
+# Tries allowed for one one-time code; the sixth is refused whatever it is.
 MAX_CODE_TRIES = 5
 # Azure SQL error numbers for "that value is already there".
 DUPLICATE_MARKERS = ("2627", "2601", "UNIQUE KEY", "duplicate key")
@@ -195,12 +195,18 @@ class SqlUserStore:
         return row is not None
 
     def count_reset_try(self, user_id):
-        """Count one wrong code in a single statement, so parallel guesses all count."""
-        self._run(
-            "UPDATE users SET reset_code_tries = reset_code_tries + 1 WHERE id = ?",
+        """Count one try and return how many there now are, in a single statement.
+
+        A try is counted before the code is checked, so guesses made at the same moment
+        each get their own number and the ones past the limit are refused."""
+        row = self._run(
+            "UPDATE users SET reset_code_tries = reset_code_tries + 1 "
+            "OUTPUT INSERTED.reset_code_tries WHERE id = ?",
             (user_id,),
+            fetch=True,
             commit=True,
         )
+        return row[0]
 
     def use_reset_code(self, user_id, code_hash, password_hash, now):
         """Set the new password if this exact code is still unused, unexpired and not tried out.
@@ -214,7 +220,7 @@ class SqlUserStore:
             "reset_code_expires_at = NULL, reset_code_tries = 0 "
             "OUTPUT INSERTED.session_version "
             "WHERE id = ? AND role = 'Senior' AND reset_code_hash = ? "
-            f"AND reset_code_expires_at > ? AND reset_code_tries < {MAX_CODE_TRIES}",
+            f"AND reset_code_expires_at > ? AND reset_code_tries <= {MAX_CODE_TRIES}",
             (password_hash, user_id, code_hash, now),
             fetch=True,
             commit=True,

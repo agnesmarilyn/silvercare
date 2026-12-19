@@ -2,6 +2,46 @@
 
 Newest date first.
 
+## 2026-12-19 (part 2)
+
+### Added
+
+- Admin pages and password help (card 95, part 2 of the account, admin and messages
+  design). Every admin page has the same tabs across the top: Overview, Seniors,
+  Activities, Bookings, Care requests and Activity log, in the same look as the senior
+  pages and in English only. `/admin` is now the Overview (counts, oldest new care
+  requests, today's activities or the next three, and activities that are full or have
+  one or two places left). Seniors can be searched and opened to read their details,
+  care requests and upcoming bookings; staff cannot edit them. Bookings are grouped by
+  activity, and from the day of the activity staff can mark each person Came or Did not
+  come, and correct it; cancelling a booking clears the mark. Care request cards show the
+  senior's phone and access needs. Deleting an activity asks "Are you sure?" first. The
+  Activity log shows the newest 200 entries in plain words, hides sign-ins and sign-outs
+  until asked, and shows an unrecognised action as stored.
+- Forgot your password. The sign-in page has a "Forgot your password?" link. Staff open a
+  senior's page, check who they are speaking to and press Give a one-time code. The code
+  has eight digits, is shown once on that page, works once, ends after 15 minutes or five
+  wrong tries, and only a slow hash of it is stored. Using it sets the new password,
+  clears any lock and signs out every device. An unknown username, a wrong code and an
+  expired code get the same answer. Codes are for seniors only. The activity log records
+  who gave a code and when it was used or failed, never the code. Staff could use a code
+  to get into a senior's account; that is the accepted limit in the design, and the log
+  is the check on it.
+
+  **Before this deploys, apply `schema.sql`, then `grants.sql`, to the live database.**
+  They add `users.reset_code_hash`, `reset_code_expires_at` and `reset_code_tries`, and
+  `bookings.attended`, and let the website change them. Without them sign-in breaks,
+  because every page reads the account.
+
+### Changed
+
+- The old plain Administration page and the two links at the foot of each page are
+  replaced by the tab row. The booking list moved from the Activities page code to the
+  Bookings tab.
+- The wording of the new "Forgot your password?" link is in all four languages; the
+  Chinese, Malay and Tamil text needs a fluent speaker. The code page itself is English
+  only for now.
+
 ## 2026-12-19
 
 ### Added

@@ -91,6 +91,7 @@ class FakeStore:
 
     def count_reset_try(self, user_id):
         self.users[user_id]["reset_code_tries"] += 1
+        return self.users[user_id]["reset_code_tries"]
 
     def use_reset_code(self, user_id, code_hash, password_hash, now):
         user = self.users.get(user_id)
@@ -99,7 +100,7 @@ class FakeStore:
             or user["role"] != "Senior"
             or user["reset_code_hash"] != code_hash
             or user["reset_code_expires_at"] <= now
-            or user["reset_code_tries"] >= 5
+            or user["reset_code_tries"] > 5
         ):
             return None
         user.update(reset_code_hash=None, reset_code_expires_at=None, reset_code_tries=0)

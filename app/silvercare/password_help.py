@@ -85,8 +85,12 @@ def use_code():
         and user["reset_code_hash"]
         and user["reset_code_expires_at"]
         and user["reset_code_expires_at"] > now
-        and user["reset_code_tries"] < MAX_CODE_TRIES
+        and user["reset_code_tries"] < MAX_CODE_TRIES + 1
     )
+    # Count the try first, then check the code, so parallel guesses cannot beat the limit.
+    tries = store.count_reset_try(user["id"]) if live else 0
+    if live and tries > MAX_CODE_TRIES:
+        live = False
     stored = user["reset_code_hash"] if live else DUMMY_HASH
     right = len(code) == CODE_DIGITS and check_password_hash(stored, code)
     if live and right:
@@ -94,6 +98,5 @@ def use_code():
             auth._audit(user["id"], "reset_code_used")
             return redirect("/login?reset=1")
     elif live:
-        store.count_reset_try(user["id"])
         auth._audit(user["id"], "reset_code_failed")
     return _page([SAME_ANSWER], username, 400)
