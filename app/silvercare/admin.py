@@ -1,7 +1,7 @@
-"""Administrator screens for activities and bookings.
+"""Administrator screens for activities.
 
-An administrator creates, changes and deletes activities, and reads the whole
-booking list. These pages are English only, as the design says.
+An administrator creates, changes and deletes activities (asking "Are you sure?" before
+a delete). The booking list is on the Bookings tab (admin_pages.py). These pages are English only, as the design says.
 """
 
 from datetime import UTC, datetime, timedelta, timezone
@@ -23,7 +23,6 @@ from silvercare.auth import admin_required, current_user
 
 SINGAPORE = timezone(timedelta(hours=8))
 ACTIVITY_KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category", "getting_there", "step_free")
-BOOKING_KEYS = ("id", "senior", "title", "status", "starts_at")
 
 bp = Blueprint("admin_console", __name__, url_prefix="/admin")
 
@@ -56,21 +55,6 @@ class SqlAdminStore:
                 "FROM activities a ORDER BY a.sort_order, a.starts_at, a.id"
             )
             return [dict(zip(ACTIVITY_KEYS, row, strict=True)) for row in cursor.fetchall()]
-        finally:
-            connection.close()
-
-    def bookings(self):
-        """Every booking, with the senior's name and the activity title."""
-        connection = self._connect()
-        try:
-            cursor = connection.cursor()
-            cursor.execute(
-                "SELECT b.id, u.display_name, a.title, b.status, a.starts_at "
-                "FROM bookings b JOIN users u ON u.id = b.senior_id "
-                "JOIN activities a ON a.id = b.activity_id "
-                "ORDER BY a.starts_at, b.id"
-            )
-            return [dict(zip(BOOKING_KEYS, row, strict=True)) for row in cursor.fetchall()]
         finally:
             connection.close()
 
@@ -262,6 +246,20 @@ def update_activity(activity_id):
     return _save(activity_id)
 
 
+@bp.get("/activities/<int:activity_id>/delete")
+@admin_required
+def confirm_delete(activity_id):
+    activity = next((a for a in _store().activities() if a["id"] == activity_id), None)
+    if activity is None:
+        abort(404)
+    return render_template(
+        "admin/confirm_delete.html",
+        activity={**activity, "when": when(activity["starts_at"])},
+        user=current_user(),
+        csrf_token=auth.csrf_token(),
+    )
+
+
 @bp.post("/activities/<int:activity_id>/delete")
 @admin_required
 def delete_activity(activity_id):
@@ -274,23 +272,6 @@ def delete_activity(activity_id):
     else:
         flash("That activity could not be found.", "error")
     return redirect(url_for("admin_console.activities_page"))
-
-
-@bp.get("/bookings")
-@admin_required
-def bookings_page():
-    rows = _store().bookings()
-    bookings = [
-        {
-            "id": r["id"],
-            "senior": r["senior"],
-            "title": r["title"],
-            "status": r["status"],
-            "when": when(r["starts_at"]),
-        }
-        for r in rows
-    ]
-    return render_template("admin/bookings.html", bookings=bookings, user=current_user())
 
 
 def _form(title, form, activity_id=None):

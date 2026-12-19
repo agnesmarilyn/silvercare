@@ -30,7 +30,8 @@ class FakeAdminCare:
 
 
 def row(id_, status, kind="Ride", message="A lift please.", name="Rani Devi"):
-    return {"id": id_, "senior_name": name, "type": kind, "message": message, "status": status, "created_at": WHEN}
+    return {"id": id_, "senior_name": name, "type": kind, "message": message, "status": status, "created_at": WHEN,
+            "phone": None, "needs": []}
 
 
 @pytest.fixture
@@ -251,9 +252,10 @@ def sql_store(rows=(), rowcount=1):
 
 
 def test_all_joins_the_senior_name_newest_first_with_a_limit_and_only_reads():
-    store, cursor, connection = sql_store([(1, "Rani", "Ride", "msg", "Submitted", WHEN)])
+    store, cursor, connection = sql_store([(1, "Rani", "Ride", "msg", "Submitted", WHEN, "91234567", 1, 0, 0, 1)])
     assert store.all() == [
-        {"id": 1, "senior_name": "Rani", "type": "Ride", "message": "msg", "status": "Submitted", "created_at": WHEN}
+        {"id": 1, "senior_name": "Rani", "type": "Ride", "message": "msg", "status": "Submitted",
+         "created_at": WHEN, "phone": "91234567", "needs": ["Wheelchair access", "Large print"]}
     ]
     sql = cursor.calls[0][0]
     assert f"TOP {LIMIT}" in sql and "JOIN users u ON u.id = c.senior_id" in sql

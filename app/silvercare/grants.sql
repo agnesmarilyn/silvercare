@@ -9,7 +9,7 @@ CREATE ROLE silvercare_app;
 GO
 
 -- Accounts: read them, add a row, and update the lockout counters, the name, the
--- password and the session number. No delete, and no way to change a username, a role
+-- password, the session number and the one-time code columns. No delete, and no way to change a username, a role
 -- or the demo flag. The database cannot limit a column to some rows, so the code
 -- does: names, passwords and session numbers change only where the role is Senior,
 -- and a test checks it.
@@ -20,7 +20,7 @@ GRANT SELECT ON dbo.users TO silvercare_app;
 GO
 GRANT INSERT ON dbo.users TO silvercare_app;
 GO
-GRANT UPDATE ON dbo.users (failed_attempts, locked_until, display_name, password_hash, session_version) TO silvercare_app;
+GRANT UPDATE ON dbo.users (failed_attempts, locked_until, display_name, password_hash, session_version, reset_code_hash, reset_code_expires_at, reset_code_tries) TO silvercare_app;
 GO
 DENY DELETE ON dbo.users TO silvercare_app;
 GO
@@ -51,11 +51,11 @@ GO
 GRANT SELECT ON dbo.bookings TO silvercare_app;
 GO
 
--- Bookings: book (INSERT) and cancel (UPDATE the status column only). No DELETE: a
+-- Bookings: book (INSERT), cancel (UPDATE status) and mark whether the senior came (attended). No DELETE: a
 -- cancelled booking stays as a row, so the history is kept. A DENY beats any role.
 GRANT INSERT ON dbo.bookings TO silvercare_app;
 GO
-GRANT UPDATE ON dbo.bookings (status) TO silvercare_app;
+GRANT UPDATE ON dbo.bookings (status, attended) TO silvercare_app;
 GO
 DENY DELETE ON dbo.bookings TO silvercare_app;
 GO

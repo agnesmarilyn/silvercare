@@ -31,7 +31,7 @@ FIRST_SESSION_VERSION = 1
 
 COLUMNS = (
     "id, username, display_name, password_hash, role, failed_attempts, locked_until, "
-    "session_version"
+    "session_version, reset_code_hash, reset_code_expires_at, reset_code_tries"
 )
 USER_KEYS = (
     "id",
@@ -42,7 +42,12 @@ USER_KEYS = (
     "failed_attempts",
     "locked_until",
     "session_version",
+    "reset_code_hash",
+    "reset_code_expires_at",
+    "reset_code_tries",
 )
+# Tries allowed for one one-time code; the sixth is refused whatever it is.
+MAX_CODE_TRIES = 5
 # Azure SQL error numbers for "that value is already there".
 DUPLICATE_MARKERS = ("2627", "2601", "UNIQUE KEY", "duplicate key")
 
@@ -172,6 +177,51 @@ class SqlUserStore:
             "failed_attempts = 0, locked_until = NULL "
             "OUTPUT INSERTED.session_version WHERE id = ? AND role = 'Senior'",
             (password_hash, user_id),
+            fetch=True,
+            commit=True,
+        )
+        return None if row is None else row[0]
+
+    def give_reset_code(self, user_id, code_hash, expires_at):
+        """Store a hash of a new one-time code for a senior, replacing any old one.
+        False when this is not a senior, so a code can never be made for an administrator."""
+        row = self._run(
+            "UPDATE users SET reset_code_hash = ?, reset_code_expires_at = ?, reset_code_tries = 0 "
+            "OUTPUT INSERTED.id WHERE id = ? AND role = 'Senior'",
+            (code_hash, expires_at, user_id),
+            fetch=True,
+            commit=True,
+        )
+        return row is not None
+
+    def count_reset_try(self, user_id):
+        """Count one try and return how many there now are, in a single statement.
+
+        A try is counted before the code is checked, so guesses made at the same moment
+        each get their own number and the ones past the limit are refused."""
+        row = self._run(
+            "UPDATE users SET reset_code_tries = reset_code_tries + 1 "
+            "OUTPUT INSERTED.reset_code_tries WHERE id = ?",
+            (user_id,),
+            fetch=True,
+            commit=True,
+        )
+        return row[0]
+
+    def use_reset_code(self, user_id, code_hash, password_hash, now):
+        """Set the new password if this exact code is still unused, unexpired and not tried out.
+
+        One statement checks and changes together, so a code works once however many
+        requests arrive. Like change_password it signs out every device and clears any
+        lock. Returns the new session number, or None when nothing changed."""
+        row = self._run(
+            "UPDATE users SET password_hash = ?, session_version = session_version + 1, "
+            "failed_attempts = 0, locked_until = NULL, reset_code_hash = NULL, "
+            "reset_code_expires_at = NULL, reset_code_tries = 0 "
+            "OUTPUT INSERTED.session_version "
+            "WHERE id = ? AND role = 'Senior' AND reset_code_hash = ? "
+            f"AND reset_code_expires_at > ? AND reset_code_tries <= {MAX_CODE_TRIES}",
+            (password_hash, user_id, code_hash, now),
             fetch=True,
             commit=True,
         )

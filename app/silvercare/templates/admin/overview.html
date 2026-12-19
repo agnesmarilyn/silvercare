@@ -1,0 +1,78 @@
+{% extends "site_page.html" %}
+{% block title %}Overview{% endblock %}
+{% macro activity_card(a) %}
+<article class="today-event">
+  <div>
+    <span class="tag">{{ a.booked }} of {{ a.capacity }} booked</span>
+    <h3>{{ a.title }}</h3>
+    <p>{{ a.when }}<br>{{ a.place }}</p>
+  </div>
+</article>
+{% endmacro %}
+{% block body %}
+<section class="today">
+  <h1>Overview</h1>
+  <p>Signed in as {{ user.display_name }}. Administrator pages are in English only.</p>
+  <div class="today-list">
+    <article class="today-event"><div>
+      <span class="count-label">New care requests</span>
+      <strong class="count">{{ new_request_count }}</strong>
+    </div><a class="page-button" href="/admin/care">Open</a></article>
+    <article class="today-event"><div>
+      <span class="count-label">Activities today</span>
+      <strong class="count">{{ today_count }}</strong>
+    </div><a class="page-button" href="/admin/activities">Open</a></article>
+    <article class="today-event"><div>
+      <span class="count-label">Seniors</span>
+      <strong class="count">{{ senior_count }}</strong>
+    </div><a class="page-button" href="/admin/seniors">Open</a></article>
+  </div>
+
+  <h2 class="care-heading">Oldest new care requests</h2>
+  {% if oldest_requests %}
+  <div class="today-list">
+    {% for r in oldest_requests %}
+    <article class="today-event">
+      <div>
+        <span class="tag">{{ r.status }}</span>
+        <h3>{{ r.type }} · {{ r.senior_name }}</h3>
+        <p>{{ r.message }}</p>
+        <p>Sent {{ r.when }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>No new care requests.</p>
+  {% endif %}
+
+  <h2 class="care-heading">Today</h2>
+  {% if todays %}
+  <div class="today-list">{% for a in todays %}{{ activity_card(a) }}{% endfor %}</div>
+  {% else %}
+  <p>Nothing is on today. Next up:</p>
+  {% if next_up %}
+  <div class="today-list">{% for a in next_up %}{{ activity_card(a) }}{% endfor %}</div>
+  {% else %}
+  <p>No activities are planned.</p>
+  {% endif %}
+  {% endif %}
+
+  <h2 class="care-heading">Nearly full</h2>
+  {% if nearly_full %}
+  <div class="today-list">
+    {% for a in nearly_full %}
+    <article class="today-event{% if a.left == 0 %} is-full{% endif %}">
+      <div>
+        <span class="tag">{% if a.left == 0 %}Full{% elif a.left == 1 %}1 place left{% else %}{{ a.left }} places left{% endif %}</span>
+        <h3>{{ a.title }}</h3>
+        <p>{{ a.when }}<br>{{ a.place }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>No upcoming activity is full or nearly full.</p>
+  {% endif %}
+</section>
+{% endblock %}

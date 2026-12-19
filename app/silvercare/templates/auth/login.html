@@ -4,6 +4,7 @@
 <section class="login-card">
   <img class="art-garden" alt="" src="{{ url_for('static', filename='art/silvercare-banner.jpeg') }}">
   <h1 data-i="welcome">{{ translations.en.welcome }}</h1>
+  {% if request.args.get('reset') == '1' %}<p class="page-message" role="status">Your password is changed. Please sign in.</p>{% endif %}
   {% if error %}<p class="page-message page-message--error" role="alert">{{ error }}</p>{% endif %}
   <a class="login-button" href="/singpass">
     <span data-i="singpassLogin">{{ translations.en.singpassLogin }}</span>
@@ -20,6 +21,7 @@
   </form>
   <p id="login-waking" class="page-message" role="status" hidden data-i="loginWaking">{{ translations.en.loginWaking }}</p>
   <p id="login-waking-slow" class="page-message page-message--error" role="alert" hidden data-i="loginWakingSlow">{{ translations.en.loginWakingSlow }}</p>
+  <p class="login-small"><a href="/forgot" data-i="forgotPassword">{{ translations.en.forgotPassword }}</a></p>
   <p class="login-small"><span data-i="newHere">{{ translations.en.newHere }}</span> <a href="/register" data-i="createAccount">{{ translations.en.createAccount }}</a></p>
 </section>
 <script src="{{ url_for('static', filename='wake.js') }}" defer></script>

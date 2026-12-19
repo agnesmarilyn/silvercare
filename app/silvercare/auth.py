@@ -246,9 +246,3 @@ def logout():
         _audit(user["id"], "sign_out")
     session.clear()
     return redirect(url_for("auth.login"))
-
-
-@bp.get("/admin")
-@admin_required
-def admin():
-    return render_template("auth/admin.html", csrf_token=csrf_token(), user=current_user())

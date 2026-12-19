@@ -143,7 +143,7 @@ def test_connect_does_not_retry_other_errors():
 
 def test_schema_has_the_seven_tables_and_runs_again_safely():
     statements = db.schema_statements()
-    assert len(statements) == 12
+    assert len(statements) == 16
     for table in (
         "users",
         "senior_details",
