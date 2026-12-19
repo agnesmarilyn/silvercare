@@ -36,6 +36,7 @@ class FakeStore:
             "role": role,
             "failed_attempts": 0,
             "locked_until": None,
+            "session_version": 1,
         }
         self.users[self.next_id] = user
         self.next_id += 1
@@ -459,7 +460,7 @@ def sql_store(cursor):
 
 
 def test_sql_store_sends_the_name_as_a_parameter_never_in_the_text():
-    cursor = FakeCursor(rows=[(1, "x", "X", "hash", "Senior", 0, None)])
+    cursor = FakeCursor(rows=[(1, "x", "X", "hash", "Senior", 0, None, 1)])
     store, connection = sql_store(cursor)
     store.get_by_username("x' OR '1'='1")
     sql, params = cursor.calls[0]
@@ -470,7 +471,7 @@ def test_sql_store_sends_the_name_as_a_parameter_never_in_the_text():
 
 def test_sql_store_maps_a_row_to_a_user():
     until = datetime(2026, 12, 15, 9, 15)
-    cursor = FakeCursor(rows=[(7, "rani", "Rani Devi", "hash", "Senior", 2, until)])
+    cursor = FakeCursor(rows=[(7, "rani", "Rani Devi", "hash", "Senior", 2, until, 4)])
     store, _ = sql_store(cursor)
     assert store.get_by_username("rani") == {
         "id": 7,
@@ -480,6 +481,7 @@ def test_sql_store_maps_a_row_to_a_user():
         "role": "Senior",
         "failed_attempts": 2,
         "locked_until": until,
+        "session_version": 4,
     }
 
 
@@ -726,3 +728,38 @@ def test_a_session_without_a_start_time_is_refused(browser, app):
     with browser.client.session_transaction(base_url="https://localhost") as session:
         del session["iat"]
     assert browser.get("/account").status_code == 302
+
+
+# --- a new session number signs out every other device ---------------------------------------
+
+
+def test_a_new_session_number_signs_the_device_out(browser, store):
+    browser.login()
+    store.users[1]["session_version"] = 2
+    assert browser.get("/account").status_code == 302
+
+
+def test_a_cookie_without_a_session_number_is_signed_out(browser):
+    browser.login()
+    with browser.client.session_transaction(base_url="https://localhost") as session:
+        del session["ver"]
+    assert browser.get("/account").status_code == 302
+
+
+def test_the_front_page_shows_sign_in_to_an_old_session(browser, store):
+    browser.login()
+    store.users[1]["session_version"] = 2
+    page = browser.get("/")
+    assert page.status_code == 200
+    assert 'id="login-form"' in page.get_data(as_text=True)
+
+
+def test_signing_in_again_after_a_new_session_number_works(browser, store):
+    store.users[1]["session_version"] = 7
+    browser.login()
+    assert browser.get("/account").status_code == 200
+
+
+def test_a_new_account_is_signed_in_with_the_first_session_number(browser):
+    register_form(browser)
+    assert browser.get("/account").status_code == 200

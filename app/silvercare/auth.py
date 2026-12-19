@@ -8,6 +8,8 @@ Rules in one place:
 - Sign-ins, failures, locks, registrations and sign-outs go in the audit table.
 - Whoever the cookie names is looked up again on every protected page, so a
   deleted account or a changed role takes effect at once.
+- The cookie carries the account's session number. Changing the password raises the
+  number, so a cookie with an old number, or none, is signed out.
 """
 
 import hmac
@@ -29,6 +31,7 @@ from flask import (
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from silvercare.accounts import (
+    FIRST_SESSION_VERSION,
     MAX_PASSWORD_LENGTH,
     DuplicateUsername,
     check_new_account,
@@ -71,10 +74,11 @@ def _store():
     return current_app.config["STORE"]
 
 
-def _start_session(user_id: int) -> None:
+def start_session(user_id: int, session_version: int) -> None:
     # A new session, so nothing from before sign-in (including the CSRF token) carries over.
     session.clear()
     session["uid"] = user_id
+    session["ver"] = session_version
     session["iat"] = int(_now().replace(tzinfo=UTC).timestamp())
     session.permanent = True
 
@@ -120,7 +124,11 @@ def current_user():
         if user_id is not None and _session_expired():
             session.clear()
             user_id = None
-        g.user = _store().get_by_id(user_id) if user_id is not None else None
+        user = _store().get_by_id(user_id) if user_id is not None else None
+        if user is not None and session.get("ver") != user["session_version"]:
+            session.clear()
+            user = None
+        g.user = user
     return g.user
 
 
@@ -161,7 +169,7 @@ def register():
         except DuplicateUsername:
             problems = ["That username is already taken."]
         else:
-            _start_session(user_id)
+            start_session(user_id, FIRST_SESSION_VERSION)
             _audit(user_id, "registered")
             return redirect(url_for("front_page"))
     form = {"username": username, "display_name": display_name}
@@ -191,7 +199,7 @@ def login():
     matches = fits and check_password_hash(known_hash, password)
     if user and matches:
         store.reset_failures(user["id"])
-        _start_session(user["id"])
+        start_session(user["id"], user["session_version"])
         _audit(user["id"], "sign_in")
         return redirect(url_for("front_page"))
 

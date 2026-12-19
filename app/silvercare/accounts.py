@@ -12,7 +12,13 @@ MIN_PASSWORD_LENGTH = 12
 MAX_PASSWORD_LENGTH = 128
 MAX_DISPLAY_NAME_LENGTH = 100
 
-COLUMNS = "id, username, display_name, password_hash, role, failed_attempts, locked_until"
+# What the database gives a new account (see schema.sql).
+FIRST_SESSION_VERSION = 1
+
+COLUMNS = (
+    "id, username, display_name, password_hash, role, failed_attempts, locked_until, "
+    "session_version"
+)
 USER_KEYS = (
     "id",
     "username",
@@ -21,6 +27,7 @@ USER_KEYS = (
     "role",
     "failed_attempts",
     "locked_until",
+    "session_version",
 )
 # Azure SQL error numbers for "that value is already there".
 DUPLICATE_MARKERS = ("2627", "2601", "UNIQUE KEY", "duplicate key")
