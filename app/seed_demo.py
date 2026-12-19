@@ -24,6 +24,7 @@ from werkzeug.security import generate_password_hash
 
 from silvercare import db
 from silvercare.demo_data import build_demo_data
+from silvercare.details import NEEDS
 
 MIN_PASSWORD_LENGTH = 12
 
@@ -42,6 +43,7 @@ def _ids(cursor, table, column):
 def reset_demo_rows(cursor) -> None:
     """Delete only what the seed created, children before parents."""
     for table, column in (
+        ("senior_details", "senior_id"),
         ("bookings", "senior_id"),
         ("care_requests", "senior_id"),
         ("reminders", "senior_id"),
@@ -72,12 +74,32 @@ def seed(cursor, data: dict, password_hashes: dict) -> None:
         elif existing:
             cursor.execute(
                 "UPDATE users SET display_name = ?, password_hash = ?, role = ?, "
-                "failed_attempts = 0, locked_until = NULL WHERE username = ?",
+                "failed_attempts = 0, locked_until = NULL, "
+                "session_version = session_version + 1 WHERE username = ?",
                 (user["display_name"], hashed, user["role"], user["username"]),
             )
         else:
             raise RuntimeError(f"'{user['username']}' exists and is not demo data; refusing to change it")
     user_ids = _ids(cursor, "users", "username")
+
+    # Replaced as a whole, so details added while showing the demo are cleared too.
+    cursor.execute(
+        "DELETE FROM senior_details WHERE senior_id IN (SELECT id FROM users WHERE is_demo = 1)"
+    )
+    for row in data["senior_details"]:
+        cursor.execute(
+            "INSERT INTO senior_details (senior_id, phone, needs_wheelchair, needs_walking, "
+            "needs_hearing, needs_large_print, contact_name, contact_relationship, contact_phone) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                user_ids[row["username"]],
+                row["phone"],
+                *(1 if need in row["needs"] else 0 for need in NEEDS),
+                row["contact_name"],
+                row["contact_relationship"],
+                row["contact_phone"],
+            ),
+        )
 
     for activity in data["activities"]:
         found = _one(

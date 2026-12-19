@@ -13,6 +13,7 @@ from silvercare.demo_data import (
     FULL_ACTIVITY,
     build_demo_data,
 )
+from silvercare.details import NEEDS, contact_problem, read_phone
 
 TODAY = date(2026, 12, 15)
 GOOD_ENV = {
@@ -205,6 +206,19 @@ def test_demo_activities_are_all_in_the_future(data):
     assert all(a["starts_at"] > midnight for a in data["activities"])
 
 
+def test_demo_details_follow_the_sites_own_rules(data):
+    seniors = {u["username"] for u in data["users"] if u["role"] == "Senior"}
+    numbers = []
+    for row in data["senior_details"]:
+        assert row["username"] in seniors
+        assert row["needs"] <= set(NEEDS)
+        assert read_phone(row["phone"]) == row["phone"]
+        contact = (row["contact_name"], row["contact_relationship"], row["contact_phone"])
+        assert all(contact) and contact_problem(*contact) is None
+        numbers += [row["phone"], row["contact_phone"]]
+    assert sorted(numbers) == [f"3000000{n}" for n in range(1, 9)]
+
+
 def test_demo_data_holds_no_passwords(data):
     assert not any("password" in key for rows in data.values() for row in rows for key in row)
 
@@ -216,7 +230,10 @@ def test_demo_data_holds_no_passwords(data):
 SQLITE_SCHEMA = """
 CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT UNIQUE, display_name TEXT,
     password_hash TEXT, role TEXT, failed_attempts INT DEFAULT 0, locked_until TEXT,
-    is_demo INT DEFAULT 0);
+    is_demo INT DEFAULT 0, session_version INT DEFAULT 1);
+CREATE TABLE senior_details (senior_id INTEGER PRIMARY KEY, phone TEXT, needs_wheelchair INT,
+    needs_walking INT, needs_hearing INT, needs_large_print INT, contact_name TEXT,
+    contact_relationship TEXT, contact_phone TEXT);
 CREATE TABLE activities (id INTEGER PRIMARY KEY, title TEXT, place TEXT, starts_at TEXT,
     capacity INT, category TEXT DEFAULT 'social', getting_there TEXT DEFAULT '',
     step_free INT DEFAULT 0, is_demo INT DEFAULT 0);
@@ -229,7 +246,15 @@ CREATE TABLE reminders (id INTEGER PRIMARY KEY, senior_id INT, title TEXT, remin
 CREATE TABLE audit_events (id INTEGER PRIMARY KEY, actor_id INT, action TEXT, record TEXT,
     occurred_at TEXT);
 """
-TABLES = ("users", "activities", "bookings", "care_requests", "reminders", "audit_events")
+TABLES = (
+    "users",
+    "senior_details",
+    "activities",
+    "bookings",
+    "care_requests",
+    "reminders",
+    "audit_events",
+)
 
 
 @pytest.fixture
@@ -257,6 +282,7 @@ def test_seed_fills_every_table(cursor, data):
     seed_demo.seed(cursor, data, hashes_for(data))
     found = counts(cursor)
     assert found["users"] == 9
+    assert found["senior_details"] == 4
     assert found["activities"] == 10
     assert found["bookings"] == len(data["bookings"])
     assert found["care_requests"] == 10
@@ -293,6 +319,48 @@ def test_seeding_again_refreshes_the_password_hash_and_clears_a_lockout(cursor, 
     assert cursor.fetchall() == [("new-hash", 0)]
 
 
+def test_seed_puts_each_detail_in_its_own_column(cursor, data):
+    seed_demo.seed(cursor, data, hashes_for(data))
+    cursor.execute(
+        "SELECT d.phone, d.needs_wheelchair, d.needs_walking, d.needs_hearing, "
+        "d.needs_large_print, d.contact_name, d.contact_relationship, d.contact_phone "
+        "FROM senior_details d JOIN users u ON u.id = d.senior_id WHERE u.username = 'mei.lim'"
+    )
+    assert cursor.fetchall() == [("30000001", 0, 1, 0, 1, "Daniel Lim", "son", "30000002")]
+
+
+def test_seeding_again_restores_the_demo_details(cursor, data):
+    seed_demo.seed(cursor, data, hashes_for(data))
+    cursor.execute("UPDATE senior_details SET phone = '99999999'")
+    cursor.execute(
+        "INSERT INTO senior_details (senior_id, phone) "
+        "SELECT id, '99999999' FROM users WHERE username = 'sofia.tan'"
+    )
+    seed_demo.seed(cursor, data, hashes_for(data))
+    cursor.execute("SELECT phone FROM senior_details ORDER BY phone")
+    assert [row[0] for row in cursor.fetchall()] == ["30000001", "30000003", "30000005", "30000007"]
+
+
+def test_seeding_again_leaves_a_real_seniors_details_alone(cursor, data):
+    cursor.execute(
+        "INSERT INTO users (id, username, display_name, password_hash, role, is_demo) "
+        "VALUES (500, 'real.user', 'Real', 'x', 'Senior', 0)"
+    )
+    cursor.execute("INSERT INTO senior_details (senior_id, phone) VALUES (500, '80000001')")
+    seed_demo.seed(cursor, data, hashes_for(data))
+    seed_demo.reset_demo_rows(cursor)
+    cursor.execute("SELECT senior_id, phone FROM senior_details")
+    assert cursor.fetchall() == [(500, "80000001")]
+
+
+def test_seeding_again_signs_out_old_sessions(cursor, data):
+    # The seed resets the demo passwords, so a device signed in with the old one must not stay in.
+    seed_demo.seed(cursor, data, hashes_for(data))
+    seed_demo.seed(cursor, data, hashes_for(data))
+    cursor.execute("SELECT DISTINCT session_version FROM users")
+    assert cursor.fetchall() == [(2,)]
+
+
 def test_seed_refuses_to_overwrite_a_real_account(cursor, data):
     cursor.execute(
         "INSERT INTO users (username, display_name, password_hash, role, is_demo) "
@@ -316,6 +384,7 @@ def test_reset_removes_only_demo_rows(cursor, data):
     remaining = counts(cursor)
     assert remaining == {
         "users": 1,
+        "senior_details": 0,
         "activities": 1,
         "bookings": 0,
         "care_requests": 0,
