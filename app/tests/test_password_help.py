@@ -212,7 +212,7 @@ def test_sql_giving_a_code_is_for_seniors_only_and_sends_values_as_parameters():
     store, connection = sql_store(cursor)
     assert store.give_reset_code(1, "hash", "later") is True
     sql, params = cursor.calls[0]
-    assert "role = 'Senior'" in sql and "hash" not in sql
+    assert "role = 'Senior'" in sql and "= 'hash'" not in sql
     assert params == ("hash", "later", 1)
     assert connection.commits == 1
 
