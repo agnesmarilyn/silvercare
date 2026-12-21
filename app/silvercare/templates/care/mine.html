@@ -1,63 +1,126 @@
 {% extends "site_page.html" %}
-{% block title %}My care requests{% endblock %}
+
+{% block title %}My Care Request{% endblock %}
+
 {% block body %}
+
 <section class="today">
-  <h1>{{ translations.en.get("myCareRequests", "My care requests") }}</h1>
+
+  <h1>{{ translations.en.get("myCareRequests", "My Care Request") }}</h1>
+
+
 
   {% if problems %}
+
   <div class="alert" role="alert">
+
     <ul>
+
       {% for problem in problems %}
+
       <li>{{ problem }}</li>
+
       {% endfor %}
+
     </ul>
+
   </div>
+
   {% endif %}
+
+
 
   <form method="post" action="/care" class="care-form">
+
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
     <fieldset>
-      <legend>What kind of help do you need?</legend>
+
+      <legend>What help do you need?</legend>
+
       {% for kind_option in types %}
+
       <label>
+
         <input type="radio" name="type" value="{{ kind_option }}" {% if kind == kind_option %}checked{% endif %}>
+
         {{ kind_option }}
+
       </label>
+
       {% endfor %}
+
     </fieldset>
 
+
+
     <label for="care-message">Message</label>
+
     <textarea id="care-message" name="message" maxlength="{{ max_message }}">{{ message }}</textarea>
+
     <button type="submit">Send request</button>
+
   </form>
 
+
+
   {% if requests %}
+
   <div class="today-list">
+
     {% for item in requests %}
+
     <article class="today-event">
+
       <div>
+
         <span class="tag" data-care-status="{{ item.status }}">{{ item.status }}</span>
+
         <h3 data-care-type="{{ item.type }}">{{ item.type }}</h3>
+
         <p data-care-message="{{ item.message }}">{{ item.message }}</p>
+
         <p><span data-i="sent">{{ translations.en.sent }}</span> <time data-datetime="{{ item.created_at_iso }}">{{ item.when }}</time></p>
+
       </div>
+
     </article>
+
     {% endfor %}
+
   </div>
+
   {% else %}
-  <p>{{ translations.en.get("noCareRequests", "You have not asked for help yet.") }}</p>
+
+  <p>{{ translations.en.get("noCareRequests", "You did not request for any help.") }}</p>
+
   {% endif %}
 
+
+
   <section class="self-help">
-    <h2>Self help</h2>
+
+    <h2>Self Help</h2>
+
     <div class="phrasegrid">
+
       <a class="phrase" href="https://www.mytransport.sg/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/public-transport.png') }}" alt="" width="28" height="28"> <span>MyTransport.SG</span></a>
+
       <a class="phrase" href="https://food.grab.com/sg/en/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/food-ordering.png') }}" alt="" width="28" height="28"> <span>GrabFood SG</span></a>
+
       <a class="phrase" href="/grocery-shopping"><img class="reminder-icon" src="{{ url_for('static', filename='art/online-shopping.png') }}" alt="" width="28" height="28"> <span>Grocery shopping</span></a>
+
       <a class="phrase" href="/internet-banking"><img class="reminder-icon" src="{{ url_for('static', filename='art/internet-banking.png') }}" alt="" width="28" height="28"> <span>Internet banking</span></a>
+
       <a class="phrase" href="https://www.mewatch.sg/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/mewatch.png') }}" alt="" width="28" height="28"> <span>meWATCH</span></a>
+
       <a class="phrase" href="https://www.youtube.com/"><img class="reminder-icon" src="{{ url_for('static', filename='art/youtube.png') }}" alt="" width="28" height="28"> <span>YouTube</span></a>
+
     </div>
+
   </section>
+
 </section>
+
 {% endblock %}
+
