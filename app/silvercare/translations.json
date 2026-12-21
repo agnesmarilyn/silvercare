@@ -447,7 +447,9 @@
     "passwordChanged": "密码已更改。其他电子设备即将被退出。",
     "passwordsDiffer": "密码不一致。",
     "wrongCurrentPassword": "密码不正确。",
-    "tooManyTries": "错误次数过多。请稍等15分钟。"
+    "tooManyTries": "错误次数过多。请稍等15分钟。",
+    "helpKindPrompt": "????????",
+    "noHelpRequestsYet": "????????????"
   },
   "ms": {
     "needHelp": "Perlukan bantuan?",
