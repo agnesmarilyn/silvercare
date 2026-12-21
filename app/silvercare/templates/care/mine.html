@@ -77,6 +77,18 @@
 
 <script>
 (function () {
+  var STATUS = {
+    en: { "Open": "Open", "In progress": "In progress", "Done": "Done", "Closed": "Closed" },
+    zh: { "Open": "???", "In progress": "???", "Done": "???", "Closed": "???" },
+    ms: { "Open": "Dibuka", "In progress": "Sedang diproses", "Done": "Selesai", "Closed": "Ditutup" },
+    ta: { "Open": "????????????", "In progress": "????????? ????????", "Done": "?????????", "Closed": "???????????" }
+  };
+  var TYPE = {
+    en: { "Call me": "Call me", "Ride": "Ride", "Home help": "Home help", "Other": "Other" },
+    zh: { "Call me": "?????", "Ride": "????", "Home help": "????", "Other": "??" },
+    ms: { "Call me": "Telefon saya", "Ride": "Tumpangan", "Home help": "Bantuan di rumah", "Other": "Lain-lain" },
+    ta: { "Call me": "????? ??????????", "Ride": "???? ????", "Home help": "?????? ????", "Other": "??????" }
+  };
   function currentLang() {
     var l = (document.documentElement.lang || "en").toLowerCase().slice(0, 2);
     return ["zh", "ms", "ta"].indexOf(l) >= 0 ? l : "en";
@@ -84,8 +96,16 @@
   function apply() {
     var lang = currentLang();
     document.querySelectorAll("[data-en]").forEach(function (el) {
-      var text = el.getAttribute("data-" + lang);
-      if (text) el.textContent = text;
+      var val = el.getAttribute("data-" + lang);
+      if (val) el.textContent = val;
+    });
+    document.querySelectorAll("[data-care-status]").forEach(function (el) {
+      var key = el.getAttribute("data-care-status");
+      if (STATUS[lang] && STATUS[lang][key]) el.textContent = STATUS[lang][key];
+    });
+    document.querySelectorAll("[data-care-type]").forEach(function (el) {
+      var key = el.getAttribute("data-care-type");
+      if (TYPE[lang] && TYPE[lang][key]) el.textContent = TYPE[lang][key];
     });
   }
   apply();
