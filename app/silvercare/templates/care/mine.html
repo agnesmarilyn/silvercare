@@ -1,85 +1,109 @@
-{% extends "site_page.html" %}
-{% block title %}Ask for help{% endblock %}
+﻿{% extends "site_page.html" %}
+{% block title %}My care requests{% endblock %}
 {% block body %}
 <section class="today">
-  <h1 data-i="navCare">{{ translations.en.navCare }}</h1>
-  <details class="emergency">
-    <summary data-i="emergency">{{ translations.en.emergency }}</summary>
-    <a class="page-button page-button--danger" href="tel:995" data-i="emergencyCall">{{ translations.en.emergencyCall }}</a>
-  </details>
-  {% if problems %}
-  <div class="page-message" role="alert">
-    {% for problem in problems %}<p>{{ problem }}</p>{% endfor %}
-  </div>
-  {% endif %}
-  <form class="care-form" method="post" action="/care">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <fieldset>
-      <legend data-i="careHeading">{{ translations.en.careHeading }}</legend>
-      {% for option in types %}
-      <label class="care-choice"><input type="radio" name="type" value="{{ option }}"{% if option == kind %} checked{% endif %}> <span data-care-type="{{ option }}">{{ option }}</span></label>
-      {% endfor %}
-    </fieldset>
-    <label for="message" data-i="careMessageLabel">{{ translations.en.careMessageLabel }}</label>
-    <textarea id="message" name="message" rows="4" maxlength="{{ max_message }}" required>{{ message }}</textarea>
-    <button class="page-button" type="submit" data-i="send">{{ translations.en.send }}</button>
-  </form>
-
-  <h2 class="care-heading" data-i="selfHelp">{{ translations.en.selfHelp }}</h2>
-  <div class="phrasegrid">
-    <a class="phrase" href="https://www.mytransport.sg/" target="_blank" rel="noopener noreferrer" data-i="publicTransport">{{ translations.en.publicTransport }}</a>
-    <a class="phrase" href="https://food.grab.com/sg/en/" target="_blank" rel="noopener noreferrer" data-i="grabFood">{{ translations.en.grabFood }}</a>
-    <a class="phrase" href="/grocery-shopping" data-i="groceryShopping">{{ translations.en.groceryShopping }}</a>
-    <a class="phrase" href="/internet-banking" data-i="internetBanking">{{ translations.en.internetBanking }}</a>
-    <a class="phrase" href="https://www.mewatch.sg/" target="_blank" rel="noopener noreferrer" data-i="meWatch">{{ translations.en.meWatch }}</a>
-    <a class="phrase" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" data-i="youTube">{{ translations.en.youTube }}</a>
-  </div>
-
-  <h2 class="care-heading" data-i="yourRequests">{{ translations.en.yourRequests }}</h2>
+  <h1 data-i="myCareRequests">{{ translations.en.get("myCareRequests", "My care requests") }}</h1>
   {% if requests %}
   <div class="today-list">
     {% for item in requests %}
     <article class="today-event">
       <div>
-        <span class="tag">{{ item.status }}</span>
+        <span class="tag" data-care-status="{{ item.status }}">{{ item.status }}</span>
         <h3 data-care-type="{{ item.type }}">{{ item.type }}</h3>
-        <p>{{ item.message }}</p>
+        <p data-care-message="{{ item.message }}">{{ item.message }}</p>
         <p><span data-i="sent">{{ translations.en.sent }}</span> <time data-datetime="{{ item.created_at_iso }}">{{ item.when }}</time></p>
       </div>
-      {% if item.status == "Submitted" %}
-      <form method="post" action="/care/{{ item.id }}/cancel">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="page-button" type="submit"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden"> {{ item.type }} request</span></button>
-      </form>
-      {% endif %}
     </article>
     {% endfor %}
   </div>
   {% else %}
-  <p data-i="noCare">{{ translations.en.noCare }}</p>
+  <p data-i="noCareRequests">{{ translations.en.noCareRequests }}</p>
   {% endif %}
 </section>
 
 <script>
   (() => {
-    const CARE_TYPE_LABELS = {
+    const STATUS_LABELS = {
       zh: {
-        "Call me": "联系我",
-        "Ride": "接送",
-        "Home help": "居家协助",
-        "Other": "其他",
+        "Submitted": "å·²æäº¤",
+        "In progress": "å¤„ç†ä¸­",
+        "Completed": "å·²å®Œæˆ",
+        "Cancelled": "å·²å–æ¶ˆ",
+        "Declined": "å·²æ‹’ç»",
+      },
+      ms: {
+        "Submitted": "Dihantar",
+        "In progress": "Sedang diproses",
+        "Completed": "Selesai",
+        "Cancelled": "Dibatalkan",
+        "Declined": "Ditolak",
+      },
+      ta: {
+        "Submitted": "à®šà®®à®°à¯à®ªà¯à®ªà®¿à®•à¯à®•à®ªà¯à®ªà®Ÿà¯à®Ÿà®¤à¯",
+        "In progress": "à®šà¯†à®¯à®²à®¿à®²à¯ à®‰à®³à¯à®³à®¤à¯",
+        "Completed": "à®®à¯à®Ÿà®¿à®¨à¯à®¤à®¤à¯",
+        "Cancelled": "à®°à®¤à¯à®¤à¯ à®šà¯†à®¯à¯à®¯à®ªà¯à®ªà®Ÿà¯à®Ÿà®¤à¯",
+        "Declined": "à®¨à®¿à®°à®¾à®•à®°à®¿à®•à¯à®•à®ªà¯à®ªà®Ÿà¯à®Ÿà®¤à¯",
+      },
+    };
+
+    const TYPE_LABELS = {
+      zh: {
+        "Call me": "è”ç³»æˆ‘",
+        "Ride": "æŽ¥é€æœåŠ¡",
+        "Home help": "å±…å®¶ååŠ©",
+        "Other": "å…¶ä»–",
       },
       ms: {
         "Call me": "Hubungi saya",
         "Ride": "Pengangkutan",
-        "Home help": "Bantuan di rumah",
+        "Home help": "Bantuan rumah",
         "Other": "Lain-lain",
       },
       ta: {
-        "Call me": "என்னை அழையுங்கள்",
-        "Ride": "பயணம்",
-        "Home help": "வீட்டு உதவி",
-        "Other": "மற்றவை",
+        "Call me": "à®Žà®©à¯à®©à¯ˆ à®…à®´à¯ˆà®¯à¯à®™à¯à®•à®³à¯",
+        "Ride": "à®ªà®¯à®£ à®‰à®¤à®µà®¿",
+        "Home help": "à®µà¯€à®Ÿà¯à®Ÿà¯ à®‰à®¤à®µà®¿",
+        "Other": "à®®à®±à¯à®±à®µà¯ˆ",
+      },
+    };
+
+    const MESSAGE_LABELS = {
+      zh: {
+        "Please call me regarding the class time.": "è¯·æ‹¨ç”µè¯å‘Šè¯‰æˆ‘è¯¾ç¨‹çš„æ—¶é—´ã€‚",
+        "I would like a lift to the Tea and Chit-Chat session on Thursday.": "è¯·å¸®æˆ‘é¢„çº¦æ˜ŸæœŸå››å–èŒ¶èŠå¤©çš„æŽ¥é€æœåŠ¡ã€‚",
+        "Please advise on how to join the Phone Skills Class?": "è¯·é—®æœ‰äººèƒ½è¯´æ˜Žå¦‚ä½•å‚åŠ æ‰‹æœºæŠ€èƒ½ç­å—ï¼Ÿ",
+        "My Porch light needs a new bulb.": "æˆ‘çš„èµ°å»Šçš„ç¯æ³¡éœ€è¦æ¢æ–°ã€‚",
+        "Is there a quieter seat near the front at the Karaoke room?": "å¯ä»¥å¸®æˆ‘å®‰æŽ’ä¸€ä¸ªæ¯”è¾ƒå®‰é™çš„å¡æ‹‰OKå‰æŽ’åº§ä½å—ï¼Ÿ",
+        "I need a wheelchair space in the Walking club bus.": "æˆ‘éœ€è¦è½®æ¤…ç©ºé—´åœ¨è¡Œèµ°ä¿±ä¹éƒ¨çš„å·´å£«ä¸Šã€‚",
+        "I would like to change my booking.": "æ›´æ”¹é¢„çº¦ã€‚",
+        "Please send someone to look at a loose handrail.": "æ‰¶æ‰‹æœ‰ç‚¹æ¾äº†, è¯·æ´¾äººè¿‡æ¥æ£€æŸ¥ã€‚",
+        "Thank you for the Tai Chi class. It was lovely.": "å¤ªæžè¯¾å¤ªæ£’äº†ï¼Œè°¢è°¢ã€‚",
+        "Please remind me about next week's schedule.": "è¯·æé†’æˆ‘ä¸‹å‘¨çš„è¡Œç¨‹å®‰æŽ’ã€‚",
+      },
+      ms: {
+        "Please call me regarding the class time.": "Sila hubungi saya mengenai waktu kelas.",
+        "I would like a lift to the Tea and Chit-Chat session on Thursday.": "Saya ingin menumpang ke sesi minum teh dan bual pada hari Khamis.",
+        "Could someone explain how to join the Phone Skills Class?": "Boleh sesiapa jelaskan cara menyertai kelas kemahiran telefon?",
+        "My Porch light needs a new bulb.": "Lampu anjung saya memerlukan mentol baharu.",
+        "Is there a quieter seat near the front at the Karaoke room?": "Ada tempat duduk yang tenang berhampiran hadapan di karaoke?",
+        "I need a wheelchair space in the Walking club bus.": "Saya memerlukan ruang kerusi roda di bas kelab berjalan.",
+        "I would like to change my booking.": "Saya ingin menukar tempahan saya.",
+        "Please send someone to look at a loose handrail.": "Sila hantar seseorang untuk memeriksa susur tangan yang longgar.",
+        "Thank you for the Tai Chi class. It was lovely.": "Terima kasih atas kelas tai chi. Memang menyeronokkan.",
+        "Please remind me about next week's schedule.": "Sila ingatkan saya tentang jadual minggu depan.",
+      },
+      ta: {
+        "Please call me regarding the class time.": "à®µà®•à¯à®ªà¯à®ªà¯ à®¨à¯‡à®°à®®à¯ à®•à¯à®±à®¿à®¤à¯à®¤à¯ à®Žà®©à®•à¯à®•à¯ à®…à®´à¯ˆà®•à¯à®•à®µà¯à®®à¯.",
+        "I would like a lift to the Tea and Chit-Chat session on Thursday.": "à®µà®¿à®¯à®¾à®´à®•à¯à®•à®¿à®´à®®à¯ˆ à®¤à¯‡à®¨à¯€à®°à¯ à®®à®±à¯à®±à¯à®®à¯ à®‰à®°à¯ˆà®¯à®¾à®Ÿà®²à¯ à®¨à®¿à®•à®´à¯à®µà¯à®•à¯à®•à¯ à®Žà®©à®•à¯à®•à¯ à®µà®¾à®•à®©à®®à¯ à®¤à¯‡à®µà¯ˆ.",
+        "Could someone explain how to join the Phone Skills Class?": "à®•à¯ˆà®ªà¯‡à®šà®¿ à®¤à®¿à®±à®©à¯ à®µà®•à¯à®ªà¯à®ªà®¿à®²à¯ à®Žà®µà¯à®µà®¾à®±à¯ à®šà¯‡à®°à¯à®µà®¤à¯ à®Žà®© à®µà®¿à®³à®•à¯à®• à®®à¯à®Ÿà®¿à®¯à¯à®®à®¾?",
+        "My Porch light needs a new bulb.": "à®Žà®©à¯ à®®à¯à®±à¯à®±à®¤à¯à®¤à¯ à®µà®¿à®³à®•à¯à®•à¯à®•à¯à®•à¯ à®ªà¯à®¤à®¿à®¯ à®ªà®²à¯à®ªà¯ à®¤à¯‡à®µà¯ˆ.",
+        "Is there a quieter seat near the front at the Karaoke room?": "à®•à®°à¯‹à®•à¯à®•à¯‡à®¯à®¿à®²à¯ à®®à¯à®©à¯à®ªà®•à¯à®¤à®¿à®•à¯à®•à¯ à®…à®°à¯à®•à®¿à®²à¯ à®…à®®à¯ˆà®¤à®¿à®¯à®¾à®© à®‡à®°à¯à®•à¯à®•à¯ˆ à®‰à®³à¯à®³à®¤à®¾?",
+        "I need a wheelchair space in the Walking club bus.": "à®¨à®Ÿà¯ˆà®ªà¯à®ªà®¯à®¿à®±à¯à®šà®¿ à®®à®©à¯à®±à®ªà¯ à®ªà¯‡à®°à¯à®¨à¯à®¤à®¿à®²à¯ à®šà®•à¯à®•à®° à®¨à®¾à®±à¯à®•à®¾à®²à®¿ à®‡à®Ÿà®®à¯ à®¤à¯‡à®µà¯ˆ.",
+        "I would like to change my booking.": "à®Žà®©à®¤à¯ à®®à¯à®©à¯à®ªà®¤à®¿à®µà¯ˆ à®®à®¾à®±à¯à®± à®µà®¿à®°à¯à®®à¯à®ªà¯à®•à®¿à®±à¯‡à®©à¯.",
+        "Please send someone to look at a loose handrail.": "à®¤à®³à®°à¯à®µà®¾à®© à®•à¯ˆà®ªà¯à®ªà®¿à®Ÿà®¿à®¯à¯ˆà®ªà¯ à¦ªà®¾à®°à¯à®•à¯à®• à®’à®°à¯à®µà®°à¯ˆ à°…à®©à¯à®ªà¯à®ªà®µà¯à®®à¯.",
+        "Thank you for the Tai Chi class. It was lovely.": "à®¤à¯ˆ à®šà®¿ à®µà®•à¯à®ªà¯à®ªà¯à®•à¯à®•à¯ à®¨à®©à¯à®±à®¿. à®®à®¿à®•à®µà¯à®®à¯ à®…à®°à¯à®®à¯ˆà®¯à®¾à®• à®‡à®°à¯à®¨à¯à®¤à®¤à¯.",
+        "Please remind me about next week's schedule.": "à®…à®Ÿà¯à®¤à¯à®¤ à®µà®¾à®° à®…à®Ÿà¯à®Ÿà®µà®£à¯ˆà®¯à¯ˆ à®Žà®©à®•à¯à®•à¯ à®¨à®¿à®©à¯ˆà®µà¯‚à®Ÿà¯à®Ÿà®µà¯à®®à¯.",
       },
     };
 
@@ -95,20 +119,31 @@
       return (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
     };
 
-    const applyCareTypeTranslations = () => {
+    const applyCareTranslations = () => {
       const lang = getLang();
-      const dict = CARE_TYPE_LABELS[lang];
+      const statusMap = STATUS_LABELS[lang];
+      const typeMap = TYPE_LABELS[lang];
+      const msgMap = MESSAGE_LABELS[lang];
+
+      document.querySelectorAll("[data-care-status]").forEach((el) => {
+        const key = el.dataset.careStatus;
+        el.textContent = (statusMap && statusMap[key]) || key;
+      });
+
       document.querySelectorAll("[data-care-type]").forEach((el) => {
         const key = el.dataset.careType;
-        el.textContent = (dict && dict[key]) || key;
+        el.textContent = (typeMap && typeMap[key]) || key;
+      });
+
+      document.querySelectorAll("[data-care-message]").forEach((el) => {
+        const key = el.dataset.careMessage;
+        el.textContent = (msgMap && msgMap[key]) || key;
       });
     };
 
-    applyCareTypeTranslations();
-    document.addEventListener("DOMContentLoaded", applyCareTypeTranslations);
-
-    const langAttrObserver = new MutationObserver(applyCareTypeTranslations);
-    langAttrObserver.observe(document.documentElement, {
+    applyCareTranslations();
+    document.addEventListener("DOMContentLoaded", applyCareTranslations);
+    new MutationObserver(applyCareTranslations).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["lang"],
     });
