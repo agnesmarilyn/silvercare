@@ -278,7 +278,7 @@ def test_the_display_panel_has_light_and_dark_mode_buttons(browser):
 def test_the_reminders_page_links_to_refills_and_appointments(browser):
     browser.login()
     html = text(browser.get("/reminders"))
-    assert "Medication refill" in html and "Book medical appointments" in html.replace("Book Medical", "Book medical")
+    assert "Medication Refill" in html and "Book Medical Appointments" in html
 
 
 @pytest.mark.parametrize("path, names", [

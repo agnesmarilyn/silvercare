@@ -215,7 +215,7 @@ def test_a_senior_can_cancel_and_the_place_is_free_again(browser, bookings):
     browser.login("rani")
     book(browser, 2)
     cancel(browser, 2)
-    assert "no bookings yet" in text(browser.get("/bookings"))
+    assert "There isn&#39;t any booking yet." in text(browser.get("/bookings"))
     assert bookings._taken(2) == 0
 
 

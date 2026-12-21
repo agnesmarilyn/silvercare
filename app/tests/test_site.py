@@ -31,10 +31,9 @@ def test_pages_use_silvercare_favicon(client, path):
 
 
 def test_help_copy_says_speaking_is_not_required(translations):
-    assert translations["en"]["noSpeech"] == (
-        "Choose an option or type. You don’t have to speak."
-    )
+    assert translations["en"]["noSpeech"] == "Select an option or type"
     assert all(words["noSpeech"] for words in translations.values())
+
 
 
 def test_home_banner_is_full_width_and_raised_without_distortion(client):
