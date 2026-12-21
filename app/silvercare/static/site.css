@@ -213,7 +213,7 @@ h1[tabindex="-1"]:focus {
   width: calc(100% + 56px);
   max-width: none;
   height: auto;
-  margin: -0px -28px 34px;
+  margin: -36px -28px 34px;
 }
 
 .today h1 {
