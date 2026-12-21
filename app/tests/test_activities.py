@@ -198,7 +198,7 @@ def test_a_past_activity_is_not_listed(browser, activities):
     browser.login("rani")
     html = page(browser)
     assert "<h2 data-db=\"act:Craft hour\">" not in html
-    assert "No activities are planned yet" in html
+    assert "No activities has been planned." in html
 
 
 def test_text_from_the_database_is_escaped(browser, activities):
