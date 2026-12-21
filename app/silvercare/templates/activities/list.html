@@ -1,4 +1,4 @@
-{% extends "site_page.html" %}
+ {% extends "site_page.html" %}
 {% block title %}Find activities{% endblock %}
 {% block body %}
 <section class="today">
@@ -33,7 +33,7 @@
         <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
         <p><time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time><br><span data-db="plc:{{ activity.place }}">{{ activity.place }}</span></p>
         {% if activity.step_free %}<p class="step-free" data-i="access">{{ translations.en.access }}</p>{% endif %}
-        {% if activity.getting_there %}<p class="getting-there"><span data-i="gettingThere">{{ translations.en.gettingThere }}</span>: {{ activity.getting_there }}</p>{% endif %}
+        {% if activity.getting_there %}<p class="getting-there" data-getting-there="{{ activity.getting_there }}"><span data-i="gettingThere">{{ translations.en.gettingThere }}</span>: <span class="getting-there-text">{{ activity.getting_there }}</span></p>{% endif %}
         <p class="confirm-question" role="alert" data-i="cancelThisBooking">{{ translations.en.cancelThisBooking }}</p>
         <div class="confirm-row">
           <form method="post" action="/bookings/{{ activity.id }}/cancel">
@@ -56,7 +56,7 @@
         <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
         <p><time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time><br><span data-db="plc:{{ activity.place }}">{{ activity.place }}</span></p>
         {% if activity.step_free %}<p class="step-free" data-i="access">{{ translations.en.access }}</p>{% endif %}
-        {% if activity.getting_there %}<p class="getting-there"><span data-i="gettingThere">{{ translations.en.gettingThere }}</span>: {{ activity.getting_there }}</p>{% endif %}
+        {% if activity.getting_there %}<p class="getting-there" data-getting-there="{{ activity.getting_there }}"><span data-i="gettingThere">{{ translations.en.gettingThere }}</span>: <span class="getting-there-text">{{ activity.getting_there }}</span></p>{% endif %}
       </div>
       {% if can_book %}
       {% if activity.booked_by_me %}
@@ -82,4 +82,131 @@
   {% endif %}
   {% endif %}
 </section>
+
+<script>
+  (() => {
+    const ACTIVITY_TITLES = {
+      zh: {
+        "Yoga": "瑜伽",
+        "Chair Yoga": "椅子瑜伽",
+        "Park Tai Chi": "公园太极",
+        "Walking Club": "行走俱乐部",
+        "Tea and Chat": "茶聚聊天",
+        "Board Games": "桌游",
+        "Gardening": "园艺",
+        "Art Class": "美术课",
+        "Karaoke": "卡拉OK歌唱班",
+      },
+      ms: {
+        "Yoga": "Yoga",
+        "Chair Yoga": "Yoga Kerusi",
+        "Park Tai Chi": "Tai Chi Taman",
+        "Walking Club": "Kelab Berjalan",
+        "Tea and Chat": "Minum Teh & Sembang",
+        "Board Games": "Permainan Papan",
+        "Gardening": "Berkebun",
+        "Art Class": "Kelas Seni",
+        "Karaoke": "Karaoke",
+      },
+      ta: {
+        "Yoga": "யோகா",
+        "Chair Yoga": "நாற்காலி யோகா",
+        "Park Tai Chi": "பூங்கா தை சி",
+        "Walking Club": "நடைப்பயிற்சி மன்றம்",
+        "Tea and Chat": "தேநீர் மற்றும் உரையாடல்",
+        "Board Games": "பலகை விளையாட்டுகள்",
+        "Gardening": "தோட்டக்கலை",
+        "Art Class": "கலை வகுப்பு",
+        "Karaoke": "கரோகே",
+      },
+    };
+
+    const GETTING_THERE_LABELS = {
+      en: {
+        "Bishan MRT exit B; cross to the park entrance": "Bishan MRT exit B: cross to the park entrance",
+        "Bus 52 to the riverside; meet at Gate 2": "Bus 52 to the riverside: meet at Gate 2",
+        "Ang Mo Kio MRT; 2-minute walk": "Ang Mo Kio MRT: 2-minute walk",
+        "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "Bus 71 to Ang Mo Kio: near Ang Mo Kio MRT",
+        "Bus 71 to Ang Mo Kio; lift to Room 1": "Bus 71 to Ang Mo Kio: lift to Room 1",
+        "Ang Mo Kio MRT; lift to the rooftop": "Ang Mo Kio MRT: lift to the rooftop",
+        "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT",
+        "Ang Mo Kio MRT; 4-minute walk": "Ang Mo Kio MRT: 4-minute walk",
+      },
+      zh: {
+        "Bishan MRT exit B; cross to the park entrance": "碧山地铁站B出口：穿过马路到公园入口",
+        "Bus 52 to the riverside; meet at Gate 2": "乘52号巴士到河畔：在2号门集合",
+        "Ang Mo Kio MRT; 2-minute walk": "宏茂桥地铁站：步行2分钟",
+        "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "乘71号巴士到宏茂桥：靠近宏茂桥地铁站",
+        "Bus 71 to Ang Mo Kio; lift to Room 1": "乘71号巴士到宏茂桥：搭电梯到1号室",
+        "Ang Mo Kio MRT; lift to the rooftop": "宏茂桥地铁站：搭电梯到屋顶花园",
+        "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "乘71或133号巴士到宏茂桥：距宏茂桥地铁站5分钟",
+        "Ang Mo Kio MRT; 4-minute walk": "宏茂桥地铁站：步行4分钟",
+      },
+      ms: {
+        "Bishan MRT exit B; cross to the park entrance": "MRT Bishan pintu keluar B: lintas ke pintu masuk taman",
+        "Bus 52 to the riverside; meet at Gate 2": "Bas 52 ke tepi sungai: berkumpul di Pintu 2",
+        "Ang Mo Kio MRT; 2-minute walk": "MRT Ang Mo Kio: jalan kaki 2 minit",
+        "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "Bas 71 ke Ang Mo Kio: berhampiran MRT Ang Mo Kio",
+        "Bus 71 to Ang Mo Kio; lift to Room 1": "Bas 71 ke Ang Mo Kio: lif ke Bilik 1",
+        "Ang Mo Kio MRT; lift to the rooftop": "MRT Ang Mo Kio: lif ke bumbung",
+        "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "Bas 71 atau 133 ke Ang Mo Kio: 5 minit dari MRT Ang Mo Kio",
+        "Ang Mo Kio MRT; 4-minute walk": "MRT Ang Mo Kio: jalan kaki 4 minit",
+      },
+      ta: {
+        "Bishan MRT exit B; cross to the park entrance": "பிஷான் MRT வெளியேற்றம் B: பூங்கா நுழைவாயிலுக்கு கடக்கவும்",
+        "Bus 52 to the riverside; meet at Gate 2": "ஆற்றங்கரைக்கு பேருந்து 52: நுழைவாயில் 2-இல் சந்திக்கவும்",
+        "Ang Mo Kio MRT; 2-minute walk": "ஆங் மோ கியோ MRT: 2 நிமிட நடை",
+        "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "ஆங் மோ கியோவுக்கு பேருந்து 71: MRT அருகில்",
+        "Bus 71 to Ang Mo Kio; lift to Room 1": "ஆங் மோ கியோவுக்கு பேருந்து 71: அறை 1-க்கு மின்தூக்கி",
+        "Ang Mo Kio MRT; lift to the rooftop": "ஆங் மோ கியோ MRT: மாடிக்கு மின்தூக்கி",
+        "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "ஆங் மோ கியோவுக்கு பேருந்து 71 அல்லது 133: MRT-இலிருந்து 5 நிமிடம்",
+        "Ang Mo Kio MRT; 4-minute walk": "ஆங் மோ கியோ MRT: 4 நிமிட நடை",
+      },
+    };
+
+    const getLang = () => {
+      const globalLang = window.__LANG__ || window.LANG || window.currentLang;
+      if (typeof globalLang === "string" && globalLang.trim()) {
+        return globalLang.trim().slice(0, 2).toLowerCase();
+      }
+      const cookieMatch = document.cookie.match(/(?:^|;\s*)(?:lang|locale)=([^;]+)/i);
+      if (cookieMatch) {
+        return decodeURIComponent(cookieMatch[1]).slice(0, 2).toLowerCase();
+      }
+      return (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
+    };
+
+    const applyActivityTranslations = () => {
+      const lang = getLang();
+      const titleMap = ACTIVITY_TITLES[lang];
+      const dirMap = GETTING_THERE_LABELS[lang];
+
+      document.querySelectorAll("[data-db^='act:']").forEach((el) => {
+        const key = el.dataset.db.slice(4).trim();
+        if (!key) return;
+        const translated = (titleMap && titleMap[key]) || key;
+        if (el.classList.contains("visually-hidden")) {
+          el.textContent = " " + translated;
+        } else {
+          el.textContent = translated;
+        }
+      });
+
+      document.querySelectorAll("[data-getting-there]").forEach((el) => {
+        const key = el.dataset.gettingThere.trim();
+        const target = el.querySelector(".getting-there-text");
+        if (target) {
+          target.textContent = (dirMap && dirMap[key]) || key;
+        }
+      });
+    };
+
+    applyActivityTranslations();
+    document.addEventListener("DOMContentLoaded", applyActivityTranslations);
+    new MutationObserver(applyActivityTranslations).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+  })();
+</script>
 {% endblock %}
