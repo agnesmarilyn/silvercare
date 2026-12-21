@@ -1502,3 +1502,22 @@ img[src*="Caregivers"] {
 /* END INTERNET BANKING BANK BUTTONS */
 
 .phrase { display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 18px !important; }
+
+.medical-links .reminder-icon {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+}
+
+.medical-links .reminder-icon,
+.self-help .reminder-icon {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+}
