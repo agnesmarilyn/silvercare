@@ -3,7 +3,7 @@
 {% block body %}
 <section class="login-card">
   <img class="art-garden" alt="" src="{{ url_for('static', filename='art/silvercare-banner.jpeg') }}">
-  <h1 data-i="welcome">{{ translations.en.welcome }}</h1>
+  <h1 data-i="welcome" style="font-weight: 700;">{{ translations.en.welcome }}</h1>
   {% if request.args.get('reset') == '1' %}<p class="page-message" role="status">Your password is changed. Please sign in.</p>{% endif %}
   {% if error %}<p class="page-message page-message--error" role="alert">{{ error }}</p>{% endif %}
   <a class="login-button" href="/singpass">
