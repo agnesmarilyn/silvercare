@@ -17,7 +17,7 @@
     {% endfor %}
   </div>
   {% else %}
-  <p data-i="noCareRequests">{{ translations.en.noCareRequests }}</p>
+  <p data-i="noCareRequests">{{ translations.en.get("noCareRequests", "No care requests yet.") }}</p>
   {% endif %}
 </section>
 
