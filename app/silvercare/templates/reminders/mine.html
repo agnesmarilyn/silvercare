@@ -1,11 +1,18 @@
+
 {% extends "site_page.html" %}
 {% block title %}Reminders{% endblock %}
 {% block body %}
 <section class="today">
   <h1 data-i="navReminders">{{ translations.en.navReminders }}</h1>
   <div class="phrasegrid medical-links">
-    <a class="phrase" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer" data-i="medicationRefill">{{ translations.en.medicationRefill }}</a>
-    <a class="phrase" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer" data-i="bookMedicalAppointments">{{ translations.en.bookMedicalAppointments }}</a>
+    <a class="phrase" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; gap: 12px;">
+      <img src="{{ url_for('static', filename='art/pill.svg') }}" alt="" style="width: 28px; height: 28px; object-fit: contain; flex-shrink: 0;">
+      <span data-i="medicationRefill">{{ translations.en.medicationRefill }}</span>
+    </a>
+    <a class="phrase" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; gap: 12px;">
+      <img src="{{ url_for('static', filename='art/clinic-appointment.png') }}" alt="" style="width: 28px; height: 28px; object-fit: contain; flex-shrink: 0;">
+      <span data-i="bookMedicalAppointments">{{ translations.en.bookMedicalAppointments }}</span>
+    </a>
   </div>
   {% if reminders %}
   <div class="today-list">
@@ -17,7 +24,7 @@
         {% else %}
         <span class="tag" data-i="reminderNew">{{ translations.en.reminderNew }}</span>
         {% endif %}
-        <h2>{{ reminder.title }}</h2>
+        <h2 data-reminder-title="{{ reminder.title }}">{{ reminder.title }}</h2>
         <p><time data-datetime="{{ reminder.remind_at_iso }}">{{ reminder.when }}</time></p>
       </div>
       {% if not reminder.seen %}
@@ -33,4 +40,59 @@
   <p data-i="noReminders">{{ translations.en.noReminders }}</p>
   {% endif %}
 </section>
+
+<script>
+  (() => {
+    const REMINDER_LABELS = {
+      zh: {
+        "Morning walk": "早晨散步",
+        "Drink a glass of water": "喝一杯水",
+        "Call a family member": "拨电话给家人",
+        "Tea time": "茶点时间",
+        "Take your pills": "服药",
+        "Water the plants": "给植物浇水",
+        "Evening stretch": "晚间拉伸",
+      },
+      ms: {
+        "Morning walk": "Berjalan pagi",
+        "Drink a glass of water": "Minum segelas air",
+        "Call a family member": "Hubungi ahli keluarga",
+        "Tea time": "Waktu minum teh",
+        "Take your pills": "Makan ubat",
+        "Water the plants": "Siram tanaman",
+        "Evening stretch": "Regangan petang",
+      },
+      ta: {
+        "Morning walk": "காலை நடைப்பயிற்சி",
+        "Drink a glass of water": "ஒரு டம்ளர் தண்ணீர் குடியுங்கள்",
+        "Call a family member": "குடும்ப உறுப்பினரை அழையுங்கள்",
+        "Tea time": "தேநீர் நேரம்",
+        "Take your pills": "மாத்திரைகளை உட்கொள்ளுங்கள்",
+        "Water the plants": "செடிகளுக்குத் தண்ணீர் ஊற்றுங்கள்",
+        "Evening stretch": "மாலை உடற்பயிற்சி",
+      },
+    };
+
+    const getLang = () =>
+      (document.documentElement.lang || "en-SG").slice(0, 2).toLowerCase();
+
+    const applyReminderTranslations = () => {
+      const lang = getLang();
+      const dict = REMINDER_LABELS[lang];
+      document.querySelectorAll("[data-reminder-title]").forEach((el) => {
+        const key = el.dataset.reminderTitle;
+        el.textContent = (dict && dict[key]) || key;
+      });
+    };
+
+    applyReminderTranslations();
+    document.addEventListener("DOMContentLoaded", applyReminderTranslations);
+
+    const langAttrObserver = new MutationObserver(applyReminderTranslations);
+    langAttrObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+  })();
+</script>
 {% endblock %}

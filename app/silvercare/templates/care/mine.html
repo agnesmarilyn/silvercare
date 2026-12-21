@@ -1,62 +1,63 @@
 {% extends "site_page.html" %}
-{% block title %}Ask for help{% endblock %}
+{% block title %}My care requests{% endblock %}
 {% block body %}
 <section class="today">
-  <h1 data-i="navCare">{{ translations.en.navCare }}</h1>
-  <details class="emergency">
-    <summary data-i="emergency">{{ translations.en.emergency }}</summary>
-    <a class="page-button page-button--danger" href="tel:995" data-i="emergencyCall">{{ translations.en.emergencyCall }}</a>
-  </details>
+  <h1>{{ translations.en.get("myCareRequests", "My care requests") }}</h1>
+
   {% if problems %}
-  <div class="page-message" role="alert">
-    {% for problem in problems %}<p>{{ problem }}</p>{% endfor %}
+  <div class="alert" role="alert">
+    <ul>
+      {% for problem in problems %}
+      <li>{{ problem }}</li>
+      {% endfor %}
+    </ul>
   </div>
   {% endif %}
-  <form class="care-form" method="post" action="/care">
+
+  <form method="post" action="/care" class="care-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <fieldset>
-      <legend data-i="careHeading">{{ translations.en.careHeading }}</legend>
-      {% for option in types %}
-      <label class="care-choice"><input type="radio" name="type" value="{{ option }}"{% if option == kind %} checked{% endif %}> {{ option }}</label>
+      <legend>What kind of help do you need?</legend>
+      {% for kind_option in types %}
+      <label>
+        <input type="radio" name="type" value="{{ kind_option }}" {% if kind == kind_option %}checked{% endif %}>
+        {{ kind_option }}
+      </label>
       {% endfor %}
     </fieldset>
-    <label for="message" data-i="careMessageLabel">{{ translations.en.careMessageLabel }}</label>
-    <textarea id="message" name="message" rows="4" maxlength="{{ max_message }}" required>{{ message }}</textarea>
-    <button class="page-button" type="submit" data-i="send">{{ translations.en.send }}</button>
+
+    <label for="care-message">Message</label>
+    <textarea id="care-message" name="message" maxlength="{{ max_message }}">{{ message }}</textarea>
+    <button type="submit">Send request</button>
   </form>
 
-  <h2 class="care-heading" data-i="selfHelp">{{ translations.en.selfHelp }}</h2>
-  <div class="phrasegrid">
-    <a class="phrase" href="https://www.mytransport.sg/" target="_blank" rel="noopener noreferrer" data-i="publicTransport">{{ translations.en.publicTransport }}</a>
-    <a class="phrase" href="https://food.grab.com/sg/en/" target="_blank" rel="noopener noreferrer" data-i="grabFood">{{ translations.en.grabFood }}</a>
-    <a class="phrase" href="/grocery-shopping" data-i="groceryShopping">{{ translations.en.groceryShopping }}</a>
-    <a class="phrase" href="/internet-banking" data-i="internetBanking">{{ translations.en.internetBanking }}</a>
-    <a class="phrase" href="https://www.mewatch.sg/" target="_blank" rel="noopener noreferrer" data-i="meWatch">{{ translations.en.meWatch }}</a>
-    <a class="phrase" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" data-i="youTube">{{ translations.en.youTube }}</a>
-  </div>
-
-  <h2 class="care-heading" data-i="yourRequests">{{ translations.en.yourRequests }}</h2>
   {% if requests %}
   <div class="today-list">
     {% for item in requests %}
     <article class="today-event">
       <div>
-        <span class="tag">{{ item.status }}</span>
-        <h3>{{ item.type }}</h3>
-        <p>{{ item.message }}</p>
+        <span class="tag" data-care-status="{{ item.status }}">{{ item.status }}</span>
+        <h3 data-care-type="{{ item.type }}">{{ item.type }}</h3>
+        <p data-care-message="{{ item.message }}">{{ item.message }}</p>
         <p><span data-i="sent">{{ translations.en.sent }}</span> <time data-datetime="{{ item.created_at_iso }}">{{ item.when }}</time></p>
       </div>
-      {% if item.status == "Submitted" %}
-      <form method="post" action="/care/{{ item.id }}/cancel">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="page-button" type="submit"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden"> {{ item.type }} request</span></button>
-      </form>
-      {% endif %}
     </article>
     {% endfor %}
   </div>
   {% else %}
-  <p data-i="noCare">{{ translations.en.noCare }}</p>
+  <p>{{ translations.en.get("noCareRequests", "You have not asked for help yet.") }}</p>
   {% endif %}
+
+  <section class="self-help">
+    <h2>Self help</h2>
+    <ul>
+      <li><a href="https://www.mytransport.sg/"><img src="{{ url_for('static', filename='art/public-transport.png') }}" alt="" width="24" height="24"> MyTransport.SG</a></li>
+      <li><a href="https://food.grab.com/sg/en/"><img src="{{ url_for('static', filename='art/food-ordering.png') }}" alt="" width="24" height="24"> GrabFood SG</a></li>
+      <li><a href="/grocery-shopping"><img src="{{ url_for('static', filename='art/online-shopping.png') }}" alt="" width="24" height="24"> Grocery shopping</a></li>
+      <li><a href="/internet-banking"><img src="{{ url_for('static', filename='art/internet-banking.png') }}" alt="" width="24" height="24"> Internet banking</a></li>
+      <li><a href="https://www.mewatch.sg/"><img src="{{ url_for('static', filename='art/mewatch.png') }}" alt="" width="24" height="24"> meWATCH</a></li>
+      <li><a href="https://www.youtube.com/"><img src="{{ url_for('static', filename='art/youtube.png') }}" alt="" width="24" height="24"> YouTube</a></li>
+    </ul>
+  </section>
 </section>
 {% endblock %}
