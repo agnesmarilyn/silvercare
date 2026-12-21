@@ -1,3 +1,4 @@
+
 {% extends "site_page.html" %}
 {% block title %}Find activities{% endblock %}
 {% block body %}
@@ -84,129 +85,73 @@
 </section>
 
 <script>
-  (() => {
-    const ACTIVITY_TITLES = {
-      zh: {
-        "Yoga": "瑜伽",
-        "Chair Yoga": "椅子瑜伽",
-        "Park Tai Chi": "公园太极",
-        "Walking Club": "行走俱乐部",
-        "Tea and Chat": "茶聚聊天",
-        "Board Games": "桌游",
-        "Gardening": "园艺",
-        "Art Class": "美术课",
-        "Karaoke": "卡拉OK歌唱班",
-      },
-      ms: {
-        "Yoga": "Yoga",
-        "Chair Yoga": "Yoga Kerusi",
-        "Park Tai Chi": "Tai Chi Taman",
-        "Walking Club": "Kelab Berjalan",
-        "Tea and Chat": "Minum Teh & Sembang",
-        "Board Games": "Permainan Papan",
-        "Gardening": "Berkebun",
-        "Art Class": "Kelas Seni",
-        "Karaoke": "Karaoke",
-      },
-      ta: {
-        "Yoga": "யோகா",
-        "Chair Yoga": "நாற்காலி யோகா",
-        "Park Tai Chi": "பூங்கா தை சி",
-        "Walking Club": "நடைப்பயிற்சி மன்றம்",
-        "Tea and Chat": "தேநீர் மற்றும் உரையாடல்",
-        "Board Games": "பலகை விளையாட்டுகள்",
-        "Gardening": "தோட்டக்கலை",
-        "Art Class": "கலை வகுப்பு",
-        "Karaoke": "கரோகே",
-      },
-    };
+(() => {
+  const DIRECTIONS = {
+    en: {
+      "Bishan MRT exit B: cross to the park entrance": "Bishan MRT Station Exit B: Cross over to the Park entrance",
+      "Bishan MRT exit B; cross to the park entrance": "Bishan MRT Station Exit B: Cross over to the Park entrance",
+      "Bus 52 to the riverside; meet at Gate 2": "Take Bus 52 to the Riverside: Meet at Gate 2",
+      "Ang Mo Kio MRT; 2-minute walk": "Ang Mo Kio MRT Station: 2-minute walk",
+      "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT Station",
+      "Bus 71 to Ang Mo Kio; lift to Room 1": "Take Bus 71 to Ang Mo Kio: Take lift to Room 1",
+      "Ang Mo Kio MRT; lift to the rooftop": "Ang Mo Kio MRT Station: Take lift to the rooftop",
+      "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT Station",
+      "Ang Mo Kio MRT; 4-minute walk": "Ang Mo Kio MRT Station: 4-minute walk"
+    },
+    zh: {
+      "Bishan MRT exit B: cross to the park entrance": "碧山地铁站B出口：穿过马路到公园入口",
+      "Bishan MRT exit B; cross to the park entrance": "碧山地铁站B出口：穿过马路到公园入口",
+      "Bus 52 to the riverside; meet at Gate 2": "乘52号巴士到河畔：在2号门集合",
+      "Ang Mo Kio MRT; 2-minute walk": "宏茂桥地铁站：步行2分钟",
+      "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "乘71号巴士到宏茂桥：靠近宏茂桥地铁站",
+      "Bus 71 to Ang Mo Kio; lift to Room 1": "乘71号巴士到宏茂桥：搭电梯到1号房间",
+      "Ang Mo Kio MRT; lift to the rooftop": "宏茂桥地铁站：搭电梯到屋顶花园",
+      "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "乘71或133号巴士到宏茂桥：距宏茂桥地铁站5分钟",
+      "Ang Mo Kio MRT; 4-minute walk": "宏茂桥地铁站：步行4分钟"
+    },
+    ms: {
+      "Bishan MRT exit B: cross to the park entrance": "Stesen MRT Bishan pintu keluar B: lintas ke pintu masuk taman",
+      "Bishan MRT exit B; cross to the park entrance": "Stesen MRT Bishan pintu keluar B: lintas ke pintu masuk taman",
+      "Bus 52 to the riverside; meet at Gate 2": "Bas 52 ke tepi sungai: berkumpul di Pintu 2",
+      "Ang Mo Kio MRT; 2-minute walk": "Stesen MRT Ang Mo Kio: jalan kaki 2 minit",
+      "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "Bas 71 ke Ang Mo Kio: berhampiran Stesen MRT Ang Mo Kio",
+      "Bus 71 to Ang Mo Kio; lift to Room 1": "Bas 71 ke Ang Mo Kio: lif ke Bilik 1",
+      "Ang Mo Kio MRT; lift to the rooftop": "Stesen MRT Ang Mo Kio: lif ke bumbung",
+      "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "Bas 71 atau 133 ke Ang Mo Kio: 5 minit dari Stesen MRT Ang Mo Kio",
+      "Ang Mo Kio MRT; 4-minute walk": "Stesen MRT Ang Mo Kio: jalan kaki 4 minit"
+    },
+    ta: {
+      "Bishan MRT exit B: cross to the park entrance": "பிஷான் MRT நிலையம் வெளியேற்றம் B: பூங்கா நுழைவாயிலுக்குச் செல்ல சாலையைக் கடக்கவும்",
+      "Bishan MRT exit B; cross to the park entrance": "பிஷான் MRT நிலையம் வெளியேற்றம் B: பூங்கா நுழைவாயிலுக்குச் செல்ல சாலையைக் கடக்கவும்",
+      "Bus 52 to the riverside; meet at Gate 2": "ஆற்றங்கரைக்குப் பேருந்து 52: நுழைவாயில் 2-இல் சந்திக்கவும்",
+      "Ang Mo Kio MRT; 2-minute walk": "ஆங் மோ கியோ MRT நிலையம்: 2 நிமிட நடை",
+      "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "ஆங் மோ கியோவுக்குப் பேருந்து 71: MRT நிலையத்திற்கு அருகில்",
+      "Bus 71 to Ang Mo Kio; lift to Room 1": "ஆங் மோ கியோவுக்குப் பேருந்து 71: அறை 1-க்கு மின்தூக்கி",
+      "Ang Mo Kio MRT; lift to the rooftop": "ஆங் மோ கியோ MRT நிலையம்: கூரைத்தளத்திற்குச் செல்ல மின்தூக்கி",
+      "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "ஆங் மோ கியோவுக்குப் பேருந்து 71 அல்லது 133: MRT நிலையத்திலிருந்து 5 நிமிடங்கள்",
+      "Ang Mo Kio MRT; 4-minute walk": "ஆங் மோ கியோ MRT நிலையம்: 4 நிமிட நடை"
+    }
+  };
 
-    const GETTING_THERE_LABELS = {
-      en: {
-        "Bishan MRT exit B; cross to the park entrance": "Bishan MRT Station Exit B: Cross over to the Park entrance",
-        "Bus 52 to the riverside; meet at Gate 2": "Bus 52 to the Riverside: Meet at Gate 2",
-        "Ang Mo Kio MRT; 2-minute walk": "Ang Mo Kio MRT Station: 2-minute walk",
-        "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT Station",
-        "Bus 71 to Ang Mo Kio; lift to Room 1": "Bus 71 to Ang Mo Kio: Take lift to Room 1",
-        "Ang Mo Kio MRT; lift to the rooftop": "Ang Mo Kio MRT Station: Take lift to the rooftop",
-        "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT Station",
-        "Ang Mo Kio MRT; 4-minute walk": "Ang Mo Kio MRT Station: 4-minute walk",
-      },
-      zh: {
-        "Bishan MRT exit B; cross to the park entrance": "碧山地铁站B出口：穿过马路到公园入口",
-        "Bus 52 to the riverside; meet at Gate 2": "乘52号巴士到河畔：在2号门集合",
-        "Ang Mo Kio MRT; 2-minute walk": "宏茂桥地铁站：步行2分钟",
-        "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "乘71号巴士到宏茂桥：靠近宏茂桥地铁站",
-        "Bus 71 to Ang Mo Kio; lift to Room 1": "乘71号巴士到宏茂桥：搭电梯到1号",
-        "Ang Mo Kio MRT; lift to the rooftop": "宏茂桥地铁站：搭电梯到屋顶花园",
-        "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "乘71或133号巴士到宏茂桥：距宏茂桥地铁站5分钟",
-        "Ang Mo Kio MRT; 4-minute walk": "宏茂桥地铁站：步行4分钟",
-      },
-      ms: {
-        "Bishan MRT exit B; cross to the park entrance": "Stesen MRT Bishan pintu keluar B: lintas ke pintu masuk taman",
-        "Bus 52 to the riverside; meet at Gate 2": "Bas 52 ke tepi sungai: berkumpul di Pintu 2",
-        "Ang Mo Kio MRT; 2-minute walk": "Stesen MRT Ang Mo Kio: jalan kaki 2 minit",
-        "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "Bas 71 ke Ang Mo Kio: berhampiran Stesen MRT Ang Mo Kio",
-        "Bus 71 to Ang Mo Kio; lift to Room 1": "Bas 71 ke Ang Mo Kio: lif ke Bilik 1",
-        "Ang Mo Kio MRT; lift to the rooftop": "Stesen MRT Ang Mo Kio: lif ke bumbung",
-        "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "Bas 71 atau 133 ke Ang Mo Kio: 5 minit dari Stesen MRT Ang Mo Kio",
-        "Ang Mo Kio MRT; 4-minute walk": "Stesen MRT Ang Mo Kio: jalan kaki 4 minit",
-      },
-      ta: {
-        "Bishan MRT exit B; cross to the park entrance": "பிஷான் MRT நிலையம் வெளியேற்றம் B: பூங்கா நுழைவாயிலுக்கு கடக்கவும்",
-        "Bus 52 to the riverside; meet at Gate 2": "ஆற்றங்கரைக்கு பேருந்து 52: நுழைவாயில் 2-இல் சந்திக்கவும்",
-        "Ang Mo Kio MRT; 2-minute walk": "ஆங் மோ கியோ MRT நிலையம்: 2 நிமிட நடை",
-        "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "ஆங் மோ கியோவுக்கு பேருந்து 71: MRT நிலையம் அருகில்",
-        "Bus 71 to Ang Mo Kio; lift to Room 1": "ஆங் மோ கியோவுக்கு பேருந்து 71: அறை 1-க்கு மின்தூக்கி",
-        "Ang Mo Kio MRT; lift to the rooftop": "ஆங் மோ கியோ MRT நிலையம்: மாடிக்கு மின்தூக்கி",
-        "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "ஆங் மோ கியோவுக்கு பேருந்து 71 அல்லது 133: MRT நிலையத்திலிருந்து 5 நிமிடம்",
-        "Ang Mo Kio MRT; 4-minute walk": "ஆங் மோ கியோ MRT நிலையம்: 4 நிமிட நடை",
-      },
-    };
+  function applyDirections() {
+    const lang = (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
+    const map = DIRECTIONS[lang] || DIRECTIONS.en;
 
-    const getLang = () => {
-      const globalLang = window.__LANG__ || window.LANG || window.currentLang;
-      if (typeof globalLang === "string" && globalLang.trim()) {
-        return globalLang.trim().slice(0, 2).toLowerCase();
-      }
-      const cookieMatch = document.cookie.match(/(?:^|;\s*)(?:lang|locale)=([^;]+)/i);
-      if (cookieMatch) {
-        return decodeURIComponent(cookieMatch[1]).slice(0, 2).toLowerCase();
-      }
-      return (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
-    };
+    document.querySelectorAll(".getting-there").forEach((container) => {
+      const element = container.querySelector(".getting-there-text");
+      if (!element) return;
 
-    const applyActivityTranslations = () => {
-      const lang = getLang();
-      const titleMap = ACTIVITY_TITLES[lang];
-      const dirMap = GETTING_THERE_LABELS[lang];
-
-      document.querySelectorAll("[data-db^='act:']").forEach((el) => {
-        const key = el.dataset.db.slice(4).trim();
-        if (!key) return;
-        const translated = (titleMap && titleMap[key]) || key;
-        if (el.classList.contains("visually-hidden")) {
-          el.textContent = " " + translated;
-        } else {
-          el.textContent = translated;
-        }
-      });
-
-      document.querySelectorAll("[data-getting-there]").forEach((el) => {
-        const key = el.dataset.gettingThere.trim();
-        const target = el.querySelector(".getting-there-text");
-        if (target) {
-          target.textContent = (dirMap && dirMap[key]) || key;
-        }
-      });
-    };
-
-    applyActivityTranslations();
-    document.addEventListener("DOMContentLoaded", applyActivityTranslations);
-    new MutationObserver(applyActivityTranslations).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang"],
+      const original = container.dataset.gettingThere || element.textContent.trim();
+      element.textContent = map[original] || DIRECTIONS.en[original] || original.replaceAll(";", ":");
     });
-  })();
+  }
+
+  applyDirections();
+
+  new MutationObserver(applyDirections).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"]
+  });
+})();
 </script>
 {% endblock %}
