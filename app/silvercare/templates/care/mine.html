@@ -49,8 +49,8 @@
     {% for item in requests %}
     <article class="today-event">
       <div>
-        <span class="tag" data-care-status="{{ item.status }}">{{ item.status }}</span>
-        <h3 data-care-type="{{ item.type }}">{{ item.type }}</h3>
+        <span class="tag" data-care-status="{{ item.status }}" data-en="{{ item.status }}" data-zh="{{ item.status }}" data-ms="{{ item.status }}" data-ta="{{ item.status }}">{{ item.status }}</span>
+        <h3 data-care-type="{{ item.type }}" data-en="{{ item.type }}" data-zh="{{ item.type }}" data-ms="{{ item.type }}" data-ta="{{ item.type }}">{{ item.type }}</h3>
         <p data-care-message="{{ item.message }}">{{ item.message }}</p>
         <p><span data-i="sent">{{ translations.en.sent }}</span> <time data-datetime="{{ item.created_at_iso }}">{{ item.when }}</time></p>
       </div>
@@ -68,8 +68,8 @@
       <a class="phrase" href="https://food.grab.com/sg/en/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/food-ordering.png') }}" alt="" width="28" height="28"> <span data-en="Grab Food" data-zh="订餐" data-ms="Pesan Makanan" data-ta="உணவு ஆர்டர் செய்யுங்கள்">Grab Food</span></a>
       <a class="phrase" href="/grocery-shopping"><img class="reminder-icon" src="{{ url_for('static', filename='art/online-shopping.png') }}" alt="" width="28" height="28"> <span data-en="Grocery Shopping" data-zh="网购" data-ms="Membeli-belah Barangan Runcit" data-ta="மளிகைப் பொருட்கள் வாங்குதல்">Grocery Shopping</span></a>
       <a class="phrase" href="/internet-banking"><img class="reminder-icon" src="{{ url_for('static', filename='art/internet-banking.png') }}" alt="" width="28" height="28"> <span data-en="Internet Banking" data-zh="网上银行" data-ms="Perbankan Internet" data-ta="இணைய வங்கிச் சேவை">Internet Banking</span></a>
-      <a class="phrase" href="https://www.mewatch.sg/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/mewatch.png') }}" alt="" width="28" height="28"> <span>meWATCH</span></a>
-      <a class="phrase" href="https://www.youtube.com/"><img class="reminder-icon" src="{{ url_for('static', filename='art/youtube.png') }}" alt="" width="28" height="28"> <span>YouTube</span></a>
+      <a class="phrase" href="https://www.mewatch.sg/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/mewatch.png') }}" alt="" width="28" height="28"> <span data-en="meWATCH" data-zh="meWATCH" data-ms="meWATCH" data-ta="meWATCH">meWATCH</span></a>
+      <a class="phrase" href="https://www.youtube.com/"><img class="reminder-icon" src="{{ url_for('static', filename='art/youtube.png') }}" alt="" width="28" height="28"> <span data-en="YouTube" data-zh="YouTube" data-ms="YouTube" data-ta="YouTube">YouTube</span></a>
     </div>
   </section>
 
