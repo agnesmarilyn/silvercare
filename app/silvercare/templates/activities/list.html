@@ -1,56 +1,6 @@
 
 {% extends "site_page.html" %}
-{% block title %}Find activities<!-- dir-i18n -->
-<script>
-(function () {
-  var DIRECTIONS = {
-    en: {
-      "Bishan MRT exit B; cross to the park entrance": "Bishan MRT Station Exit B: Cross over to the Park entrance",
-      "Take bus 52 to the riverside; meet at gate 2": "Take Bus 52 to the Riverside: Meet at Gate 2",
-      "Ang Mo Kio MRT; 2-minute walk": "Ang Mo Kio MRT Station: 2-minute walk"
-    },
-    zh: {
-      "Bishan MRT exit B; cross to the park entrance": "?????B????????????",
-      "Take bus 52 to the riverside; meet at gate 2": "??52????????2????",
-      "Ang Mo Kio MRT; 2-minute walk": "?????????2??"
-    },
-    ms: {
-      "Bishan MRT exit B; cross to the park entrance": "Stesen MRT Bishan Pintu B: Melintas ke pintu masuk taman",
-      "Take bus 52 to the riverside; meet at gate 2": "Naik Bas 52 ke tepi sungai: Jumpa di Pintu 2",
-      "Ang Mo Kio MRT; 2-minute walk": "Stesen MRT Ang Mo Kio: Jalan kaki 2 minit"
-    },
-    ta: {
-      "Bishan MRT exit B; cross to the park entrance": "?????? ???????? ?????????? ??? B: ?????? ???????????????? ?????? ?????????",
-      "Take bus 52 to the riverside; meet at gate 2": "????????????? ???????? 52-? ????????? ?????????: ?????? 2-??? ????????????",
-      "Ang Mo Kio MRT; 2-minute walk": "??? ?? ???? ???????? ???????: 2 ????? ???"
-    }
-  };
-
-  function currentLang() {
-    var l = (document.documentElement.lang || "en").toLowerCase().slice(0, 2);
-    return ["zh", "ms", "ta"].indexOf(l) >= 0 ? l : "en";
-  }
-
-  function applyDirections() {
-    var lang = currentLang();
-    var map = DIRECTIONS[lang] || DIRECTIONS.en;
-    document.querySelectorAll("p, span, div").forEach(function (el) {
-      if (el.children.length > 0) return;
-      var raw = el.getAttribute("data-raw-dir") || el.textContent.trim();
-      var normalized = raw.replace(/;/g, ";");
-      if (DIRECTIONS.en[raw] || raw.indexOf(";") !== -1 && (raw.indexOf("MRT") !== -1 || raw.indexOf("bus") !== -1 || raw.indexOf("Bus") !== -1)) {
-        if (!el.getAttribute("data-raw-dir")) el.setAttribute("data-raw-dir", raw);
-        var orig = el.getAttribute("data-raw-dir");
-        el.textContent = (map[orig] || DIRECTIONS.en[orig] || orig).replace(/;/g, ":");
-      }
-    });
-  }
-
-  applyDirections();
-  new MutationObserver(applyDirections).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-})();
-</script>
-{% endblock %}
+{% block title %}Find activities{% endblock %}
 {% block body %}
 <section class="today">
   {% if not chosen and can_book %}
