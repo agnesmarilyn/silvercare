@@ -6,11 +6,11 @@
   <h1 data-i="navReminders">{{ translations.en.navReminders }}</h1>
   <div class="phrasegrid medical-links">
     <a class="phrase" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; gap: 12px;">
-      <img src="{{ url_for('static', filename='art/pill.svg') }}" alt="" style="width: 28px; height: 28px; object-fit: contain; flex-shrink: 0;">
+      <img src="{{ url_for('static', filename='art/pill.svg') }}" alt="" class="reminder-icon" style="width: 28px; height: 28px; object-fit: contain; flex-shrink: 0;">
       <span data-i="medicationRefill">{{ translations.en.medicationRefill }}</span>
     </a>
     <a class="phrase" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; gap: 12px;">
-      <img src="{{ url_for('static', filename='art/clinic-appointment.png') }}" alt="" style="width: 28px; height: 28px; object-fit: contain; flex-shrink: 0;">
+      <img src="{{ url_for('static', filename='art/clinic-appointment.png') }}" alt="" class="reminder-icon" style="width: 28px; height: 28px; object-fit: contain; flex-shrink: 0;">
       <span data-i="bookMedicalAppointments">{{ translations.en.bookMedicalAppointments }}</span>
     </a>
   </div>
