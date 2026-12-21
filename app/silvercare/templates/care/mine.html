@@ -2,7 +2,7 @@
 {% block title %}My care requests{% endblock %}
 {% block body %}
 <section class="today">
-  <h1 data-i="myCareRequests">{{ translations.en.get("myCareRequests", "My care requests") }}</h1>
+  <h1>{{ translations.en.get("myCareRequests", "My care requests") }}</h1>
 
   {% if problems %}
   <div class="alert" role="alert">
@@ -45,7 +45,7 @@
     {% endfor %}
   </div>
   {% else %}
-  <p data-i="noCareRequests">{{ translations.en.get("noCareRequests", "You have not asked for help yet.") }}</p>
+  <p>{{ translations.en.get("noCareRequests", "You have not asked for help yet.") }}</p>
   {% endif %}
 
   <section class="self-help">
