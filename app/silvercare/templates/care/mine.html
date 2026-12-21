@@ -1,8 +1,36 @@
-﻿{% extends "site_page.html" %}
+{% extends "site_page.html" %}
 {% block title %}My care requests{% endblock %}
 {% block body %}
 <section class="today">
   <h1 data-i="myCareRequests">{{ translations.en.get("myCareRequests", "My care requests") }}</h1>
+
+  {% if problems %}
+  <div class="alert" role="alert">
+    <ul>
+      {% for problem in problems %}
+      <li>{{ problem }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/care" class="care-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <fieldset>
+      <legend>What kind of help do you need?</legend>
+      {% for kind_option in types %}
+      <label>
+        <input type="radio" name="type" value="{{ kind_option }}" {% if kind == kind_option %}checked{% endif %}>
+        {{ kind_option }}
+      </label>
+      {% endfor %}
+    </fieldset>
+
+    <label for="care-message">Message</label>
+    <textarea id="care-message" name="message" maxlength="{{ max_message }}">{{ message }}</textarea>
+    <button type="submit">Send request</button>
+  </form>
+
   {% if requests %}
   <div class="today-list">
     {% for item in requests %}
@@ -17,136 +45,19 @@
     {% endfor %}
   </div>
   {% else %}
-  <p data-i="noCareRequests">{{ translations.en.get("noCareRequests", "No care requests yet.") }}</p>
+  <p data-i="noCareRequests">{{ translations.en.get("noCareRequests", "You have not asked for help yet.") }}</p>
   {% endif %}
+
+  <section class="self-help">
+    <h2>Self help</h2>
+    <ul>
+      <li><a href="https://www.mytransport.sg/">MyTransport.SG</a></li>
+      <li><a href="https://food.grab.com/sg/en/">GrabFood SG</a></li>
+      <li><a href="/grocery-shopping">Grocery shopping</a></li>
+      <li><a href="/internet-banking">Internet banking</a></li>
+      <li><a href="https://www.mewatch.sg/">meWATCH</a></li>
+      <li><a href="https://www.youtube.com/">YouTube</a></li>
+    </ul>
+  </section>
 </section>
-
-<script>
-  (() => {
-    const STATUS_LABELS = {
-      zh: {
-        "Submitted": "å·²æäº¤",
-        "In progress": "å¤„ç†ä¸­",
-        "Completed": "å·²å®Œæˆ",
-        "Cancelled": "å·²å–æ¶ˆ",
-        "Declined": "å·²æ‹’ç»",
-      },
-      ms: {
-        "Submitted": "Dihantar",
-        "In progress": "Sedang diproses",
-        "Completed": "Selesai",
-        "Cancelled": "Dibatalkan",
-        "Declined": "Ditolak",
-      },
-      ta: {
-        "Submitted": "à®šà®®à®°à¯à®ªà¯à®ªà®¿à®•à¯à®•à®ªà¯à®ªà®Ÿà¯à®Ÿà®¤à¯",
-        "In progress": "à®šà¯†à®¯à®²à®¿à®²à¯ à®‰à®³à¯à®³à®¤à¯",
-        "Completed": "à®®à¯à®Ÿà®¿à®¨à¯à®¤à®¤à¯",
-        "Cancelled": "à®°à®¤à¯à®¤à¯ à®šà¯†à®¯à¯à®¯à®ªà¯à®ªà®Ÿà¯à®Ÿà®¤à¯",
-        "Declined": "à®¨à®¿à®°à®¾à®•à®°à®¿à®•à¯à®•à®ªà¯à®ªà®Ÿà¯à®Ÿà®¤à¯",
-      },
-    };
-
-    const TYPE_LABELS = {
-      zh: {
-        "Call me": "è”ç³»æˆ‘",
-        "Ride": "æŽ¥é€æœåŠ¡",
-        "Home help": "å±…å®¶ååŠ©",
-        "Other": "å…¶ä»–",
-      },
-      ms: {
-        "Call me": "Hubungi saya",
-        "Ride": "Pengangkutan",
-        "Home help": "Bantuan rumah",
-        "Other": "Lain-lain",
-      },
-      ta: {
-        "Call me": "à®Žà®©à¯à®©à¯ˆ à®…à®´à¯ˆà®¯à¯à®™à¯à®•à®³à¯",
-        "Ride": "à®ªà®¯à®£ à®‰à®¤à®µà®¿",
-        "Home help": "à®µà¯€à®Ÿà¯à®Ÿà¯ à®‰à®¤à®µà®¿",
-        "Other": "à®®à®±à¯à®±à®µà¯ˆ",
-      },
-    };
-
-    const MESSAGE_LABELS = {
-      zh: {
-        "Please call me regarding the class time.": "è¯·æ‹¨ç”µè¯å‘Šè¯‰æˆ‘è¯¾ç¨‹çš„æ—¶é—´ã€‚",
-        "I would like a lift to the Tea and Chit-Chat session on Thursday.": "è¯·å¸®æˆ‘é¢„çº¦æ˜ŸæœŸå››å–èŒ¶èŠå¤©çš„æŽ¥é€æœåŠ¡ã€‚",
-        "Please advise on how to join the Phone Skills Class?": "è¯·é—®æœ‰äººèƒ½è¯´æ˜Žå¦‚ä½•å‚åŠ æ‰‹æœºæŠ€èƒ½ç­å—ï¼Ÿ",
-        "My Porch light needs a new bulb.": "æˆ‘çš„èµ°å»Šçš„ç¯æ³¡éœ€è¦æ¢æ–°ã€‚",
-        "Is there a quieter seat near the front at the Karaoke room?": "å¯ä»¥å¸®æˆ‘å®‰æŽ’ä¸€ä¸ªæ¯”è¾ƒå®‰é™çš„å¡æ‹‰OKå‰æŽ’åº§ä½å—ï¼Ÿ",
-        "I need a wheelchair space in the Walking club bus.": "æˆ‘éœ€è¦è½®æ¤…ç©ºé—´åœ¨è¡Œèµ°ä¿±ä¹éƒ¨çš„å·´å£«ä¸Šã€‚",
-        "I would like to change my booking.": "æ›´æ”¹é¢„çº¦ã€‚",
-        "Please send someone to look at a loose handrail.": "æ‰¶æ‰‹æœ‰ç‚¹æ¾äº†, è¯·æ´¾äººè¿‡æ¥æ£€æŸ¥ã€‚",
-        "Thank you for the Tai Chi class. It was lovely.": "å¤ªæžè¯¾å¤ªæ£’äº†ï¼Œè°¢è°¢ã€‚",
-        "Please remind me about next week's schedule.": "è¯·æé†’æˆ‘ä¸‹å‘¨çš„è¡Œç¨‹å®‰æŽ’ã€‚",
-      },
-      ms: {
-        "Please call me regarding the class time.": "Sila hubungi saya mengenai waktu kelas.",
-        "I would like a lift to the Tea and Chit-Chat session on Thursday.": "Saya ingin menumpang ke sesi minum teh dan bual pada hari Khamis.",
-        "Could someone explain how to join the Phone Skills Class?": "Boleh sesiapa jelaskan cara menyertai kelas kemahiran telefon?",
-        "My Porch light needs a new bulb.": "Lampu anjung saya memerlukan mentol baharu.",
-        "Is there a quieter seat near the front at the Karaoke room?": "Ada tempat duduk yang tenang berhampiran hadapan di karaoke?",
-        "I need a wheelchair space in the Walking club bus.": "Saya memerlukan ruang kerusi roda di bas kelab berjalan.",
-        "I would like to change my booking.": "Saya ingin menukar tempahan saya.",
-        "Please send someone to look at a loose handrail.": "Sila hantar seseorang untuk memeriksa susur tangan yang longgar.",
-        "Thank you for the Tai Chi class. It was lovely.": "Terima kasih atas kelas tai chi. Memang menyeronokkan.",
-        "Please remind me about next week's schedule.": "Sila ingatkan saya tentang jadual minggu depan.",
-      },
-      ta: {
-        "Please call me regarding the class time.": "à®µà®•à¯à®ªà¯à®ªà¯ à®¨à¯‡à®°à®®à¯ à®•à¯à®±à®¿à®¤à¯à®¤à¯ à®Žà®©à®•à¯à®•à¯ à®…à®´à¯ˆà®•à¯à®•à®µà¯à®®à¯.",
-        "I would like a lift to the Tea and Chit-Chat session on Thursday.": "à®µà®¿à®¯à®¾à®´à®•à¯à®•à®¿à®´à®®à¯ˆ à®¤à¯‡à®¨à¯€à®°à¯ à®®à®±à¯à®±à¯à®®à¯ à®‰à®°à¯ˆà®¯à®¾à®Ÿà®²à¯ à®¨à®¿à®•à®´à¯à®µà¯à®•à¯à®•à¯ à®Žà®©à®•à¯à®•à¯ à®µà®¾à®•à®©à®®à¯ à®¤à¯‡à®µà¯ˆ.",
-        "Could someone explain how to join the Phone Skills Class?": "à®•à¯ˆà®ªà¯‡à®šà®¿ à®¤à®¿à®±à®©à¯ à®µà®•à¯à®ªà¯à®ªà®¿à®²à¯ à®Žà®µà¯à®µà®¾à®±à¯ à®šà¯‡à®°à¯à®µà®¤à¯ à®Žà®© à®µà®¿à®³à®•à¯à®• à®®à¯à®Ÿà®¿à®¯à¯à®®à®¾?",
-        "My Porch light needs a new bulb.": "à®Žà®©à¯ à®®à¯à®±à¯à®±à®¤à¯à®¤à¯ à®µà®¿à®³à®•à¯à®•à¯à®•à¯à®•à¯ à®ªà¯à®¤à®¿à®¯ à®ªà®²à¯à®ªà¯ à®¤à¯‡à®µà¯ˆ.",
-        "Is there a quieter seat near the front at the Karaoke room?": "à®•à®°à¯‹à®•à¯à®•à¯‡à®¯à®¿à®²à¯ à®®à¯à®©à¯à®ªà®•à¯à®¤à®¿à®•à¯à®•à¯ à®…à®°à¯à®•à®¿à®²à¯ à®…à®®à¯ˆà®¤à®¿à®¯à®¾à®© à®‡à®°à¯à®•à¯à®•à¯ˆ à®‰à®³à¯à®³à®¤à®¾?",
-        "I need a wheelchair space in the Walking club bus.": "à®¨à®Ÿà¯ˆà®ªà¯à®ªà®¯à®¿à®±à¯à®šà®¿ à®®à®©à¯à®±à®ªà¯ à®ªà¯‡à®°à¯à®¨à¯à®¤à®¿à®²à¯ à®šà®•à¯à®•à®° à®¨à®¾à®±à¯à®•à®¾à®²à®¿ à®‡à®Ÿà®®à¯ à®¤à¯‡à®µà¯ˆ.",
-        "I would like to change my booking.": "à®Žà®©à®¤à¯ à®®à¯à®©à¯à®ªà®¤à®¿à®µà¯ˆ à®®à®¾à®±à¯à®± à®µà®¿à®°à¯à®®à¯à®ªà¯à®•à®¿à®±à¯‡à®©à¯.",
-        "Please send someone to look at a loose handrail.": "à®¤à®³à®°à¯à®µà®¾à®© à®•à¯ˆà®ªà¯à®ªà®¿à®Ÿà®¿à®¯à¯ˆà®ªà¯ à¦ªà®¾à®°à¯à®•à¯à®• à®’à®°à¯à®µà®°à¯ˆ à°…à®©à¯à®ªà¯à®ªà®µà¯à®®à¯.",
-        "Thank you for the Tai Chi class. It was lovely.": "à®¤à¯ˆ à®šà®¿ à®µà®•à¯à®ªà¯à®ªà¯à®•à¯à®•à¯ à®¨à®©à¯à®±à®¿. à®®à®¿à®•à®µà¯à®®à¯ à®…à®°à¯à®®à¯ˆà®¯à®¾à®• à®‡à®°à¯à®¨à¯à®¤à®¤à¯.",
-        "Please remind me about next week's schedule.": "à®…à®Ÿà¯à®¤à¯à®¤ à®µà®¾à®° à®…à®Ÿà¯à®Ÿà®µà®£à¯ˆà®¯à¯ˆ à®Žà®©à®•à¯à®•à¯ à®¨à®¿à®©à¯ˆà®µà¯‚à®Ÿà¯à®Ÿà®µà¯à®®à¯.",
-      },
-    };
-
-    const getLang = () => {
-      const globalLang = window.__LANG__ || window.LANG || window.currentLang;
-      if (typeof globalLang === "string" && globalLang.trim()) {
-        return globalLang.trim().slice(0, 2).toLowerCase();
-      }
-      const cookieMatch = document.cookie.match(/(?:^|;\s*)(?:lang|locale)=([^;]+)/i);
-      if (cookieMatch) {
-        return decodeURIComponent(cookieMatch[1]).slice(0, 2).toLowerCase();
-      }
-      return (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
-    };
-
-    const applyCareTranslations = () => {
-      const lang = getLang();
-      const statusMap = STATUS_LABELS[lang];
-      const typeMap = TYPE_LABELS[lang];
-      const msgMap = MESSAGE_LABELS[lang];
-
-      document.querySelectorAll("[data-care-status]").forEach((el) => {
-        const key = el.dataset.careStatus;
-        el.textContent = (statusMap && statusMap[key]) || key;
-      });
-
-      document.querySelectorAll("[data-care-type]").forEach((el) => {
-        const key = el.dataset.careType;
-        el.textContent = (typeMap && typeMap[key]) || key;
-      });
-
-      document.querySelectorAll("[data-care-message]").forEach((el) => {
-        const key = el.dataset.careMessage;
-        el.textContent = (msgMap && msgMap[key]) || key;
-      });
-    };
-
-    applyCareTranslations();
-    document.addEventListener("DOMContentLoaded", applyCareTranslations);
-    new MutationObserver(applyCareTranslations).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang"],
-    });
-  })();
-</script>
 {% endblock %}
