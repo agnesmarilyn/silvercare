@@ -51,17 +51,20 @@ function formatDateTime(value, options) {
 }
 
 function setLanguage(newLanguage) {
-  document.documentElement.lang = PAGE_LANGUAGES[newLanguage];
+  const dict = translations[newLanguage];
+  if (!dict) return;
+
+  document.documentElement.lang = PAGE_LANGUAGES[newLanguage] || newLanguage;
   document.querySelectorAll("[data-i]").forEach((element) => {
     const key = element.dataset.i;
-    let value = translations[newLanguage][key];
+    let value = Object.hasOwn(dict, key) ? dict[key] : undefined;
     if (value === undefined) {
       return;
     }
     if (element.dataset.n !== undefined) {
       const singular = `${key}One`;
-      if (element.dataset.n === "1" && Object.hasOwn(translations[newLanguage], singular)) {
-        value = translations[newLanguage][singular];
+      if (element.dataset.n === "1" && Object.hasOwn(dict, singular)) {
+        value = dict[singular];
       }
     }
     element.textContent = fillTemplate(value, element);
