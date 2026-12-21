@@ -213,7 +213,7 @@ h1[tabindex="-1"]:focus {
   width: calc(100% + 56px);
   max-width: none;
   height: auto;
-  margin: -36px -28px 34px;
+  margin: -0px -28px 34px;
 }
 
 .today h1 {
@@ -1381,7 +1381,7 @@ img[src*="silvercare-banner"] {
   width: calc(100% + 48px) !important;     /* 48 = 2 x card padding (24px) */
   max-width: none !important;
   height: auto !important;
-  max-height: 160px !important;            /* make the banner taller/shorter here */
+  max-height: none !important;            /* make the banner taller/shorter here */
   margin-left: -24px !important;
   margin-right: -24px !important;
   object-fit: cover !important;
