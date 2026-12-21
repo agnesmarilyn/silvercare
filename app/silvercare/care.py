@@ -1,7 +1,7 @@
 """Care requests: a senior asks the care centre for help and follows what happens.
 
 A request is a type (call me, a ride, help at home, other) and a short message.
-A senior sees only their own requests, and can cancel one that nobody has started
+A senior sees only their own requests,code app/silvercare/templates/care/mine.html and can cancel one that nobody has started
 on yet. Staff handling the requests is a separate feature (the admin screens).
 """
 

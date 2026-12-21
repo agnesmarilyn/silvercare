@@ -17,7 +17,7 @@
     <fieldset>
       <legend data-i="careHeading">{{ translations.en.careHeading }}</legend>
       {% for option in types %}
-      <label class="care-choice"><input type="radio" name="type" value="{{ option }}"{% if option == kind %} checked{% endif %}> {{ option }}</label>
+      <label class="care-choice"><input type="radio" name="type" value="{{ option }}"{% if option == kind %} checked{% endif %}> <span data-care-type="{{ option }}">{{ option }}</span></label>
       {% endfor %}
     </fieldset>
     <label for="message" data-i="careMessageLabel">{{ translations.en.careMessageLabel }}</label>
@@ -42,7 +42,7 @@
     <article class="today-event">
       <div>
         <span class="tag">{{ item.status }}</span>
-        <h3>{{ item.type }}</h3>
+        <h3 data-care-type="{{ item.type }}">{{ item.type }}</h3>
         <p>{{ item.message }}</p>
         <p><span data-i="sent">{{ translations.en.sent }}</span> <time data-datetime="{{ item.created_at_iso }}">{{ item.when }}</time></p>
       </div>
@@ -59,4 +59,59 @@
   <p data-i="noCare">{{ translations.en.noCare }}</p>
   {% endif %}
 </section>
+
+<script>
+  (() => {
+    const CARE_TYPE_LABELS = {
+      zh: {
+        "Call me": "联系我",
+        "Ride": "接送",
+        "Home help": "居家协助",
+        "Other": "其他",
+      },
+      ms: {
+        "Call me": "Hubungi saya",
+        "Ride": "Pengangkutan",
+        "Home help": "Bantuan di rumah",
+        "Other": "Lain-lain",
+      },
+      ta: {
+        "Call me": "என்னை அழையுங்கள்",
+        "Ride": "பயணம்",
+        "Home help": "வீட்டு உதவி",
+        "Other": "மற்றவை",
+      },
+    };
+
+    const getLang = () => {
+      const globalLang = window.__LANG__ || window.LANG || window.currentLang;
+      if (typeof globalLang === "string" && globalLang.trim()) {
+        return globalLang.trim().slice(0, 2).toLowerCase();
+      }
+      const cookieMatch = document.cookie.match(/(?:^|;\s*)(?:lang|locale)=([^;]+)/i);
+      if (cookieMatch) {
+        return decodeURIComponent(cookieMatch[1]).slice(0, 2).toLowerCase();
+      }
+      return (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
+    };
+
+    const applyCareTypeTranslations = () => {
+      const lang = getLang();
+      const dict = CARE_TYPE_LABELS[lang];
+      document.querySelectorAll("[data-care-type]").forEach((el) => {
+        const key = el.dataset.careType;
+        el.textContent = (dict && dict[key]) || key;
+      });
+    };
+
+    applyCareTypeTranslations();
+    document.addEventListener("DOMContentLoaded", applyCareTypeTranslations);
+
+    const langAttrObserver = new MutationObserver(applyCareTypeTranslations);
+    langAttrObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+  })();
+</script>
 {% endblock %}
