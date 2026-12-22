@@ -141,7 +141,7 @@ def test_a_senior_can_book_and_sees_it_listed(browser):
     assert response.status_code == 302 and response.headers["Location"].endswith("/bookings")
     html = text(browser.get("/bookings"))
     assert "Craft hour" in html and "Thu 17 Dec, 2:00 pm" in html and "Community Club, Room 2" in html
-    assert "You are booked" in html
+    assert "Your place has been booked" in html
     assert 'data-datetime="2026-12-17T06:00:00+00:00"' in html
 
 
@@ -151,7 +151,7 @@ def test_the_activities_page_shows_a_book_button_then_you_are_booked(browser):
     book(browser, 1)
     html = text(browser.get("/activities?category=social"))
     assert 'action="/activities/1/book"' not in html
-    assert "You are booked" in html
+    assert "Your place has been booked" in html
 
 
 def test_booking_twice_says_so_and_keeps_one_booking(browser, bookings):
@@ -315,7 +315,7 @@ def test_a_booked_activity_hides_places_left_and_offers_cancel(browser):
     browser.login("rani")
     book(browser, 1)
     html = text(browser.get("/activities?category=social"))
-    assert "You are booked" in html
+    assert "Your place has been booked" in html
     card = html.split("<article")[1].split("</article>")[0]
     assert "places left" not in card
     assert "/activities?category=social&amp;cancel=1" in card

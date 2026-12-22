@@ -1546,7 +1546,9 @@ img[src*="Caregivers"] {
 .weather-strip {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  font-size: 16px;
+  white-space: nowrap;
   gap: 0.5rem;
   margin: 0.75rem 0 1rem;
   padding: 0.75rem 1rem;
@@ -1566,7 +1568,9 @@ img[src*="Caregivers"] {
 .weather-strip {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  font-size: 16px;
+  white-space: nowrap;
   gap: 0.5rem;
   margin: 0.75rem 0 1rem;
   padding: 0.75rem 1rem;
@@ -1624,4 +1628,12 @@ form[action*="/care"] button[type="submit"]:focus-visible,
 form[action*="/care"] input[type="submit"]:focus-visible {
   outline: 3px solid #6fa388;
   outline-offset: 2px;
+}
+
+/* Keep each radio button attached to its label */
+form label:has(input[type="radio"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
 }
