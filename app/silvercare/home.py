@@ -11,6 +11,7 @@ ICONS = (
     ("kampung", "kampung-makan.png"),
     ("makan", "kampung-makan.png"),
     ("paint", "watercolour-palette.png"),
+    ("garden", "sunflower.png"),
 )
 MAX_BOOKINGS = 2
 
