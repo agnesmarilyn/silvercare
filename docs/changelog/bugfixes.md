@@ -10,8 +10,9 @@
   about 17 minutes after each use, and opening the sign-in page was enough to wake it.
 - **Fix:** the website moves to a second free database, `silvercare2`, and the sign-in
   page no longer wakes the database when it opens.
-- **Regression risk:** medium. `silvercare2` can run out in the same way. Until it is
-  set up after the deployment, sign-in keeps failing. Signing in waits longer
+- **Verified live:** on 2026-12-22 the earlier data was copied to `silvercare2` from a
+  restored backup, every row matched, and the owner signed in on the live site.
+- **Regression risk:** medium. `silvercare2` can run out in the same way. Signing in waits longer
   after a quiet spell, which card 50 had improved; the waiting message from card 51 covers it.
   Running out still shows the bare error page, because that message is not treated as a
   waking database.

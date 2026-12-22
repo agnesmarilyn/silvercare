@@ -11,10 +11,12 @@ Newest date first.
     paused until 2027-01-01, so nobody could sign in. Each free database has its own
     allowance.
   - Behavior: the website uses `silvercare2`. `silvercare` is kept unchanged.
-  - Constraints: it starts empty and must be set up by the administrator after the
-    deployment (`docs/stage2-database-setup.md`, section 8). Accounts, bookings and care
-    requests in `silvercare` are not copied. It also pauses at its free limit, so it is
-    never billed.
+  - Constraints: it also pauses at its free limit, so it is never billed, and it can run
+    out in the same way.
+  - Data: all 408 rows in `silvercare` were copied to it on 2026-12-22 from a restored
+    backup, with their original ID numbers, and every row was compared. AndrewL and AgnesT are
+    database owners, as before. See `docs/stage2-database-setup.md`, section 8. (This entry
+    first said the data would not be copied.)
 
 ### Changed
 
