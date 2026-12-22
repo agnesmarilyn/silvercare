@@ -92,6 +92,9 @@ Costs are US list-price estimates from the design, checked on 2026-12-11.
   minute to wake. The Azure setting reads 60 minutes, but the billing history
   shows it pausing 17 to 37 minutes after it woke today, so expect a pause after
   only a few minutes without visits. The site shows a waking page and moves on by itself.
+- The free database allows about 42 hours awake a month. The first one ran out on
+  2026-12-22, so the website uses a second free database, `silvercare2`; the first is
+  kept, paused until 2027-01-01.
 - Group members other than the Entra administrator are database owners inside
   the database (created by hand, not in Terraform); the firewall has only the
   Azure services rule, and the owner opens a temporary rule for anything else.

@@ -1,5 +1,21 @@
 # Bug fixes
 
+## 2026-12-22: nobody could sign in because the free database allowance ran out
+
+- **Problem:** signing in showed "Internal Server Error" from 2026-12-22 15:27
+  Singapore time. The public pages still loaded.
+- **Cause:** the database had used its 100,000 free vCore seconds for December, so
+  Azure paused it until 2027-01-01. Every error in the log said so; no code change
+  caused it. The database uses about 40 vCore seconds for each minute awake and stays awake
+  about 17 minutes after each use, and opening the sign-in page was enough to wake it.
+- **Fix:** the website moves to a second free database, `silvercare2`, and the sign-in
+  page no longer wakes the database when it opens.
+- **Regression risk:** medium. `silvercare2` can run out in the same way. Until it is
+  set up after the deployment, sign-in keeps failing. Signing in waits longer
+  after a quiet spell, which card 50 had improved; the waiting message from card 51 covers it.
+  Running out still shows the bare error page, because that message is not treated as a
+  waking database.
+
 ## 2026-12-18: seeding would have put bus directions in activity titles (PR 97, not released)
 
 - **Problem:** PR 97's CI failed 6 tests. Four were `KeyError: 'Craft hour'` in the

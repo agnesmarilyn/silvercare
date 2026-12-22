@@ -42,8 +42,8 @@ Details worth explaining:
   care-request changes and admin edits are written to an audit table with who
   and what, never a password or a typed message.
 - **Paused-database handling.** The free database pauses when the site is quiet.
-  The sign-in page wakes it while the visitor types, and if it is still waking,
-  the page checks by itself every few seconds and carries on when ready.
+  Pressing Sign in wakes it, and the page checks by itself every few seconds and
+  carries on when ready.
 - **Accessibility and safety.** Forms carry CSRF tokens, session cookies are
   HTTPS-only, passwords are hashed, five failed sign-ins lock an account for 15
   minutes, and every page sends security headers.

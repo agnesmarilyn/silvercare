@@ -2,7 +2,9 @@
 # Entra only, so no SQL password exists anywhere. The website signs in with its
 # own managed identity (see main.tf).
 locals {
-  sql_database_name = "silvercare"
+  # The database the website uses. Taken from the resource, so the website is only
+  # switched over once the new database exists.
+  sql_database_name = azapi_resource.sql_database_2.name
 }
 
 resource "azurerm_mssql_server" "main" {
@@ -43,9 +45,42 @@ resource "azurerm_mssql_firewall_rule" "azure_services" {
 # useFreeLimit with AutoPause means the database pauses when the monthly free
 # allowance runs out, so it can never be billed. "BillOverUsage" would charge
 # and cannot be undone, so it must never be used here.
+#
+# The first database. Its December 2026 allowance ran out on 2026-12-22, so it is
+# paused until 2027-01-01. The website no longer uses it, but it holds the earlier data.
 resource "azapi_resource" "sql_database" {
   type      = "Microsoft.Sql/servers/databases@2023-08-01"
-  name      = local.sql_database_name
+  name      = "silvercare"
+  parent_id = azurerm_mssql_server.main.id
+  location  = data.azurerm_resource_group.main.location
+
+  body = {
+    sku = {
+      name     = "GP_S_Gen5"
+      tier     = "GeneralPurpose"
+      family   = "Gen5"
+      capacity = 2
+    }
+    properties = {
+      createMode                       = "Default"
+      maxSizeBytes                     = 34359738368
+      requestedBackupStorageRedundancy = "Local"
+      useFreeLimit                     = true
+      freeLimitExhaustionBehavior      = "AutoPause"
+    }
+  }
+
+  lifecycle {
+    # Replacing it would delete the data, so a person must decide that.
+    prevent_destroy = true
+  }
+}
+
+# The database the website uses. Each free database has its own monthly allowance.
+# It pauses at the limit for the same reason as the first one: it must never be billed.
+resource "azapi_resource" "sql_database_2" {
+  type      = "Microsoft.Sql/servers/databases@2023-08-01"
+  name      = "silvercare2"
   parent_id = azurerm_mssql_server.main.id
   location  = data.azurerm_resource_group.main.location
 
