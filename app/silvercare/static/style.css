@@ -1,0 +1,8 @@
+
+/* Keep each radio button attached to its label */
+form label:has(input[type="radio"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+}
