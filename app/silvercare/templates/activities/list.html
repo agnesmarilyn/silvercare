@@ -4,8 +4,7 @@
   <section class="today">
     {% if not chosen and can_book %}
       <h1 data-i="activities">{{ translations.en.activities }}</h1>
-      <p class="category-hint" data-i="whatToDo">{{ translations.en.whatToDo }}</p>
-      <nav class="tiles category-tiles" aria-label="Activity categories">
+<nav class="tiles category-tiles" aria-label="Activity categories">
         {% for card in categories %}
           <a class="tile" href="/activities?category={{ card.key }}">
             {% if card.booked %}<span class="category-badge"
