@@ -1530,9 +1530,9 @@ img[src*="Caregivers"] {
   margin: 0.75rem 0 1rem;
   padding: 0.75rem 1rem;
   border-radius: 12px;
-  border: 1px solid #4f7d64;
-  background: #172b21;
-  color: #f4f7f5;
+  border: 1px solid #d7e2db;
+  background: #ffffff;
+  color: #172b21;
   font-weight: 700;
 }
 .weather-icon {
