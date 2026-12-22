@@ -240,7 +240,17 @@
     "statusOpen": "Open",
     "statusInProgress": "In progress",
     "statusDone": "Done",
-    "statusClosed": "Closed"
+    "statusClosed": "Closed",
+    "gt:Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT station": "Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT station",
+    "gt:Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT station": "Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT station",
+    "gt:Take Bus 130 to the Library: 3 minutes away from the stop": "Take Bus 130 to the Library: 3 minutes away from the stop",
+    "gt:Alight at Ang Mo Kio MRT station: 4-minute walk": "Alight at Ang Mo Kio MRT station: 4-minute walk",
+    "gt:Take Bus 52 to the Riverside: meet at Gate 2": "Take Bus 52 to the Riverside: meet at Gate 2",
+    "gt:Alight at Ang Mo Kio MRT station: 2-minute walk": "Alight at Ang Mo Kio MRT station: 2-minute walk",
+    "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "Take Bus 71 to Ang Mo Kio: Take lift to Room 1",
+    "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "Alight at Ang Mo Kio MRT station: Take lift to the rooftop",
+    "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "Take Bus 71 to Ang Mo Kio: Hall B is on level 1",
+    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "Alight at Bishan MRT Station Exit B: Cross over to the Park entrance"
   },
   "zh": {
     "needHelp": "需要协助吗?",
@@ -483,7 +493,17 @@
     "statusOpen": "待处理",
     "statusInProgress": "处理中",
     "statusDone": "已完成",
-    "statusClosed": "已关闭"
+    "statusClosed": "已关闭",
+    "gt:Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT station": "乘搭71或133号巴士前往宏茂桥：距离宏茂桥地铁站5分钟",
+    "gt:Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT station": "乘搭71号巴士前往宏茂桥：靠近宏茂桥地铁站",
+    "gt:Take Bus 130 to the Library: 3 minutes away from the stop": "乘搭130号巴士前往图书馆：距离车站3分钟",
+    "gt:Alight at Ang Mo Kio MRT station: 4-minute walk": "在宏茂桥地铁站下车：步行4分钟",
+    "gt:Take Bus 52 to the Riverside: meet at Gate 2": "乘搭52号巴士剀往河畔：在2号门集合",
+    "gt:Alight at Ang Mo Kio MRT station: 2-minute walk": "在宏茂桥地铁站下车：步行2分钟",
+    "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "乘搭71号巴士前往宏茂桥：乘电梯到1号房",
+    "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "在宏茂桥地铁站下车：乘电梯到屋顶",
+    "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "乘搭71号巴士前往宏茂桥：B礼堂在1楼",
+    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "在碧山地铁站B出口下车：过马路到公园入口"
   },
   "ms": {
     "needHelp": "Perlukan Bantuan",
@@ -726,7 +746,17 @@
     "statusOpen": "Dibuka",
     "statusInProgress": "Sedang diproses",
     "statusDone": "Selesai",
-    "statusClosed": "Ditutup"
+    "statusClosed": "Ditutup",
+    "gt:Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT station": "Naiki Bas 71 atau 133 ke Ang Mo Kio: 5 minit dari stesen MRT Ang Mo Kio",
+    "gt:Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT station": "Naiki Bas 71 ke Ang Mo Kio: Berhampiran stesen MRT Ang Mo Kio",
+    "gt:Take Bus 130 to the Library: 3 minutes away from the stop": "Naiki Bas 130 ke Perpustakaan: 3 minit dari perhentian bas",
+    "gt:Alight at Ang Mo Kio MRT station: 4-minute walk": "Turun di stesen MRT Ang Mo Kio: 4 minit berjalan kaki",
+    "gt:Take Bus 52 to the Riverside: meet at Gate 2": "Naiki Bas 52 ke Tepi Sungai: berkumpul di Pintu 2",
+    "gt:Alight at Ang Mo Kio MRT station: 2-minute walk": "Turun di stesen MRT Ang Mo Kio: 2 minit berjalan kaki",
+    "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "Naiki Bas 71 ke Ang Mo Kio: Naik lif ke Bilik 1",
+    "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "Turun di stesen MRT Ang Mo Kio: Naik lif ke bumbung",
+    "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "Naiki Bas 71 ke Ang Mo Kio: Dewan B di aras 1",
+    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "Turun di Stesen MRT Bishan Pintu Keluar B: Melintas ke pintu masuk taman"
   },
   "ta": {
     "needHelp": "உதவி வேண்டுமா",
@@ -969,6 +999,16 @@
     "statusOpen": "நிலுவையில்",
     "statusInProgress": "செயல்பாட்டில்",
     "statusDone": "முடிந்தது",
-    "statusClosed": "மூடப்பட்டது"
+    "statusClosed": "மூடப்பட்டது",
+    "gt:Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT station": "அங் மோ கியோ செல்ல பேருந்து 71 அல்லது 133 ஏறவும்: அங் மோ கியோ MRT நிலையத்திலிருந்து 5 நிமிடங்கள்",
+    "gt:Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT station": "அங் மோ கியோ செல்ல பேருந்து 71 ஏறவும்: அங் மோ கியோ MRT நிலையத்திற்கு அருகில்",
+    "gt:Take Bus 130 to the Library: 3 minutes away from the stop": "நூலகத்திற்கு செல்ல பேருந்து 130 ஏறவும்: பேருந்து நிறுத்தத்திலிருந்து 3 நிமிடங்கள்",
+    "gt:Alight at Ang Mo Kio MRT station: 4-minute walk": "அங் மோ கியோ MRT நிலையத்தில் இறங்கவும்: 4 நிமிட நடை",
+    "gt:Take Bus 52 to the Riverside: meet at Gate 2": "ஆற்றோரம் செல்ல பேருந்து 52 ஏறவும்: வாயில் 2 இல் சந்திக்கவும்",
+    "gt:Alight at Ang Mo Kio MRT station: 2-minute walk": "அங் மோ கியோ MRT நிலையத்தில் இறங்கவும்: 2 நிமிட நடை",
+    "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "அங் மோ கியோ செல்ல பேருந்து 71 ஏறவும்: மின்தூக்கி மூலம் அறை 1 க்குச் செல்லவும்",
+    "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "அங் மோ கியோ MRT நிலையத்தில் இறங்கவும்: மின்தூக்கி மூலம் மொட்டை மாடிக்குச் செல்லவும்",
+    "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "அங் மோ கியோ செல்ல பேருந்து 71 ஏறவும்: அரங்கு B தளம் 1 இல் உள்ளது",
+    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "பிஷான் MRT நிலையம் வெளியேற்றம் B இல் இறங்கவும்: பூங்கா நுழைவாயிலுக்கு கடக்கவும்"
   }
 }
