@@ -96,6 +96,7 @@ function setLanguage(newLanguage) {
       weekday: "long",
       day: "numeric",
       month: "short",
+      year: "numeric",
       hour: "numeric",
       minute: "2-digit",
     });
@@ -105,6 +106,7 @@ function setLanguage(newLanguage) {
       weekday: "long",
       day: "numeric",
       month: "short",
+      year: "numeric",
     });
   });
   document.querySelectorAll("[data-time]").forEach((element) => {
