@@ -35,7 +35,11 @@
             <article class="today-event{% if activity.full and not activity.booked_by_me %} is-full{% endif %}">
               {% if activity.booked_by_me and can_book and confirm_id == activity.id %}
                 <div>
-                  <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
+                  {% if activity.icon %}
+                  <img class="activity-icon" alt=""
+                       src="{{ url_for('static', filename='art/' + activity.icon) }}">
+                {% endif %}
+                <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
                   <p>
                     <time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time>
                     <br>
@@ -73,7 +77,11 @@
                           data-i="placesLeft"
                           data-n="{{ activity.places_count }}">{{ activity.places }}</span>
                   {% endif %}
-                  <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
+                  {% if activity.icon %}
+                  <img class="activity-icon" alt=""
+                       src="{{ url_for('static', filename='art/' + activity.icon) }}">
+                {% endif %}
+                <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
                   <p>
                     <time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time>
                     <br>

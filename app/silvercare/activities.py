@@ -25,6 +25,25 @@ CATEGORIES = (
 )
 CATEGORY_KEYS = tuple(key for key, _name, _picture in CATEGORIES)
 DEFAULT_CATEGORY = "social"
+# The picture for an activity, chosen from its title.
+ICONS = (
+    ("yoga", "Yoga.png"),
+    ("board game", "BG.png"),
+    ("walk", "walk.png"),
+    ("tea and chat", "TCC.png"),
+    ("teatime", "TCC.png"),
+    ("tai chi", "Taichi.png"),
+    ("garden", "sunflower.png"),
+    ("karaoke", "ktv.png"),
+    ("sing", "ktv.png"),
+    ("kampung", "kampung-makan.png"),
+    ("makan", "kampung-makan.png"),
+    ("paint", "watercolour-palette.png"),
+)
+
+def activity_icon(title):
+    lowered = title.lower()
+    return next((file for word, file in ICONS if word in lowered), None)
 
 bp = Blueprint("activities", __name__)
 
@@ -109,6 +128,7 @@ def list_activities():
             "id": row["id"],
             "booked_by_me": row["id"] in mine,
             "title": row["title"],
+            "icon": activity_icon(row["title"]),
             "place": row["place"],
             "starts_at_iso": utc_iso(row["starts_at"]),
             "when": when(row["starts_at"]),

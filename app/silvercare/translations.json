@@ -155,7 +155,7 @@
     "catLearning": "Learning",
     "catSocial": "Social & Food",
     "catArts": "Arts & Music",
-    "act:Craft hour": "Craft hour",
+    "act:Craft hour": "Craft Hour",
     "act:Tai chi in the park": "Tai Chi in the Park",
     "act:Tea and chat": "Teatime and Chit-Chat Session",
     "act:Phone skills class": "Phone Skills Class",
@@ -199,7 +199,7 @@
     "contactHint": "Fill in all three fields, or you may leave them blank.",
     "notGiven": "Not given",
     "privacyNote": "Only you and the Care Centre staff can view these details.",
-    "demoDetailsNote": "This is a demo. Please use made-up details.",
+    "demoDetailsNote": "",
     "languageAndText": "Language and Text size",
     "thisDeviceOnly": "This information is retained on this device only.",
     "detailsSaved": "Your details have been saved.",
@@ -250,7 +250,10 @@
     "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "Take Bus 71 to Ang Mo Kio: Take lift to Room 1",
     "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "Alight at Ang Mo Kio MRT station: Take lift to the rooftop",
     "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "Take Bus 71 to Ang Mo Kio: Hall B is on level 1",
-    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "Alight at Bishan MRT Station Exit B: Cross over to the Park entrance"
+    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "Alight at Bishan MRT Station Exit B: Cross over to the Park entrance",
+    "seniorNameLabel": "Your Name",
+    "seniorPhoneLabel": "Phone Number",
+    "seniorHelpLabel": "What help do you need"
   },
   "zh": {
     "needHelp": "协助",
@@ -452,7 +455,7 @@
     "contactHint": "填写全部三项，或留空。",
     "notGiven": "未填写",
     "privacyNote": "只有您和护理协助人员可查看的资料。",
-    "demoDetailsNote": "这是演示网站。请使用虚构的资料。",
+    "demoDetailsNote": "",
     "languageAndText": "语言和文字大小",
     "thisDeviceOnly": "设置只保存在这台设备上",
     "detailsSaved": "资料已保存。",
@@ -503,7 +506,10 @@
     "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "乘搭71号巴士前往宏茂桥：乘电梯到1号房",
     "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "在宏茂桥地铁站下车：乘电梯到屋顶",
     "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "乘搭71号巴士前往宏茂桥：B礼堂在1楼",
-    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "在碧山地铁站B出口下车：过马路到公园入口"
+    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "在碧山地铁站B出口下车：过马路到公园入口",
+    "seniorNameLabel": "????",
+    "seniorPhoneLabel": "????",
+    "seniorHelpLabel": "????????"
   },
   "ms": {
     "needHelp": "Dapatkan Bantuan",
@@ -593,7 +599,7 @@
     "loginWakingSlow": "Ia mengambil masa lebih lama daripada biasa. Sila tekan Log masuk untuk cuba lagi, atau datang semula dalam beberapa minit.",
     "navHome": "Laman Utama",
     "navMessages": "Mesej",
-    "messageCancelled": "Acara dibatalkan",
+    "messageCancelled": "Acara Dibatalkan",
     "messageReason": "Sebab:",
     "cancelReasonRoom": "Bilik tidak tersedia.",
     "cancelReasonWeather": "Cuaca buruk",
@@ -756,7 +762,10 @@
     "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "Naiki Bas 71 ke Ang Mo Kio: Naik lif ke Bilik 1",
     "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "Turun di stesen MRT Ang Mo Kio: Naik lif ke bumbung",
     "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "Naiki Bas 71 ke Ang Mo Kio: Dewan B di aras 1",
-    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "Turun di Stesen MRT Bishan Pintu Keluar B: Melintas ke pintu masuk taman"
+    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "Turun di Stesen MRT Bishan Pintu Keluar B: Melintas ke pintu masuk taman",
+    "seniorNameLabel": "Nama Anda",
+    "seniorPhoneLabel": "Nombor Telefon",
+    "seniorHelpLabel": "Apakah bantuan yang anda perlukan?"
   },
   "ta": {
     "needHelp": "உதவி பெறுக",
@@ -958,7 +967,7 @@
     "contactHint": "மூன்றையும் நிரப்பவும், அல்லது மூன்றையும் காலியாக விடவும்.",
     "notGiven": "கொடுக்கப்படவில்லை",
     "privacyNote": "நீங்களும் பராமரிப்பு நிலைய ஊழியர்களும் மட்டுமே இந்த விவரங்களைப் பார்க்க முடியும்.",
-    "demoDetailsNote": "நீங்களும் பராமரிப்பு நிலைய ஊழியர்களும் மட்டுமே இந்த விவரங்களைப் பார்க்க முடியும்.",
+    "demoDetailsNote": "",
     "languageAndText": "மொழி மற்றும் எழுத்து அளவு",
     "thisDeviceOnly": "இது இந்தச் சாதனத்தில் மட்டுமே நினைவில் வைக்கப்படும்.",
     "detailsSaved": "உங்கள் விவரங்கள் சேமிக்கப்பட்டன.",
@@ -1009,6 +1018,9 @@
     "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "அங் மோ கியோ செல்ல பேருந்து 71 ஏறவும்: மின்தூக்கி மூலம் அறை 1 க்குச் செல்லவும்",
     "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "அங் மோ கியோ MRT நிலையத்தில் இறங்கவும்: மின்தூக்கி மூலம் மொட்டை மாடிக்குச் செல்லவும்",
     "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "அங் மோ கியோ செல்ல பேருந்து 71 ஏறவும்: அரங்கு B தளம் 1 இல் உள்ளது",
-    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "பிஷான் MRT நிலையம் வெளியேற்றம் B இல் இறங்கவும்: பூங்கா நுழைவாயிலுக்கு கடக்கவும்"
+    "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "பிஷான் MRT நிலையம் வெளியேற்றம் B இல் இறங்கவும்: பூங்கா நுழைவாயிலுக்கு கடக்கவும்",
+    "seniorNameLabel": "?????? ?????",
+    "seniorPhoneLabel": "???????? ???",
+    "seniorHelpLabel": "?????????? ???? ???? ?????"
   }
 }

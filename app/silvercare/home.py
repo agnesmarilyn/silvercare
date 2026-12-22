@@ -1,4 +1,4 @@
-"""What the signed-in senior's home page shows: the next bookings and the next reminder."""
+﻿"""What the signed-in senior's home page shows: the next bookings and the next reminder."""
 
 from datetime import UTC
 
@@ -6,9 +6,10 @@ from silvercare.activities import SINGAPORE, utc_iso, when
 
 # The picture for an activity, chosen from its title. Others get no picture.
 ICONS = (
-    ("yoga", "chair-yoga-seniors.png"),
+    ("yoga", "Yoga.png"),
     ("board game", "BG.png"),
     ("walk", "walk.png"),
+    ("tea and chat", "TCC.png"),
     ("teatime", "TCC.png"),
     ("tai chi", "Taichi.png"),
     ("garden", "sunflower.png"),
@@ -65,3 +66,5 @@ def next_reminder(rows):
                 "pill": "medic" in title.lower(),
             }
     return None
+
+
