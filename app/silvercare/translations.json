@@ -1,6 +1,6 @@
 {
   "en": {
-    "needHelp": "Need Help?",
+    "needHelp": "Need Help",
     "today": "Today",
     "todayMedTitle": "Medication Reminder",
     "todayMedTime": "Today · 2:00 pm · Afternoon",
@@ -486,7 +486,7 @@
     "statusClosed": "已关闭"
   },
   "ms": {
-    "needHelp": "Perlukan bantuan?",
+    "needHelp": "Perlukan Bantuan",
     "today": "Hari ini",
     "todayMedTitle": "Peringatan ubat",
     "todayMedTime": "Hari ini · 2:00 petang",
@@ -500,7 +500,7 @@
     "caregivers": "Penjaga saya",
     "help": "Dapatkan Bantuan",
     "language": "Bahasa · Melayu",
-    "home": "Laman utama",
+    "home": "Laman Utama",
     "yoga": "Yoga kerusi",
     "yogaTime": "10:00 pagi · Kelab Masyarakat Ang Mo Kio",
     "kampung": "Kampung makan session",
@@ -568,10 +568,10 @@
     "comingSoon": "Akan datang",
     "noPlans": "Belum ada rancangan",
     "noPlansBody": "Pilih Cari aktiviti untuk menyertai sesuatu.",
-    "yourAccount": "Akaun anda",
+    "yourAccount": "Akaun Anda",
     "loginWaking": "Sistem sedang dihidupkan. Ini mungkin mengambil masa kira-kira satu minit. Sila biarkan halaman ini terbuka dan anda akan dilog masuk secara automatik.",
     "loginWakingSlow": "Ia mengambil masa lebih lama daripada biasa. Sila tekan Log masuk untuk cuba lagi, atau datang semula dalam beberapa minit.",
-    "navHome": "Laman utama",
+    "navHome": "Laman Utama",
     "navMessages": "Mesej",
     "messageCancelled": "Acara dibatalkan",
     "messageReason": "Sebab:",
