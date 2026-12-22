@@ -93,7 +93,7 @@ function setLanguage(newLanguage) {
   });
   document.querySelectorAll("[data-datetime]").forEach((element) => {
     element.textContent = formatDateTime(element.dataset.datetime, {
-      weekday: "short",
+      weekday: "long",
       day: "numeric",
       month: "short",
       hour: "numeric",
@@ -102,7 +102,7 @@ function setLanguage(newLanguage) {
   });
   document.querySelectorAll("[data-date]").forEach((element) => {
     element.textContent = formatDateTime(element.dataset.date, {
-      weekday: "short",
+      weekday: "long",
       day: "numeric",
       month: "short",
     });
