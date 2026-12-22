@@ -6,10 +6,58 @@ const WEATHER_ICONS = {
 };
 
 const WEATHER_LABELS = {
-  en: { rainy: "Rainy", cloudy: "Partly Cloudy", partlySunny: "Partly Sunny", sunny: "Sunny", clear: "Clear", singapore: "Singapore" },
-  zh: { rainy: "??", cloudy: "??", partlySunny: "????", sunny: "??", clear: "??", singapore: "???" },
-  ms: { rainy: "Hujan", cloudy: "Sebahagian Mendung", partlySunny: "Sebahagian Cerah", sunny: "Cerah", clear: "Cerah", singapore: "Singapura" },
-  ta: { rainy: "???", cloudy: "????? ??????????", partlySunny: "????? ??????", sunny: "??????", clear: "??????? ?????", singapore: "???????????" }
+  en: {
+    clear: "Clear",
+    mainlyClear: "Mainly clear",
+    partlyCloudy: "Partly cloudy",
+    overcast: "Overcast",
+    fog: "Fog",
+    drizzle: "Drizzle",
+    rain: "Rain",
+    snow: "Snow",
+    showers: "Showers",
+    thunder: "Thunderstorm",
+    singapore: "Singapore",
+  },
+  zh: {
+    clear: "\u6674\u6717",
+    mainlyClear: "\u5927\u90e8\u5206\u6674\u6717",
+    partlyCloudy: "\u591a\u4e91",
+    overcast: "\u9634\u5929",
+    fog: "\u96fe",
+    drizzle: "\u6bdb\u6bdb\u96e8",
+    rain: "\u96e8",
+    snow: "\u96ea",
+    showers: "\u9635\u96e8",
+    thunder: "\u96f7\u9635\u96e8",
+    singapore: "\u65b0\u52a0\u5761",
+  },
+  ms: {
+    clear: "Cerah",
+    mainlyClear: "Sebahagian besar cerah",
+    partlyCloudy: "Separa mendung",
+    overcast: "Mendung",
+    fog: "Berkabus",
+    drizzle: "Gerimis",
+    rain: "Hujan",
+    snow: "Salji",
+    showers: "Hujan lebat",
+    thunder: "Ribut petir",
+    singapore: "Singapura",
+  },
+  ta: {
+    clear: "\u0ba4\u0bc6\u0bb3\u0bbf\u0bb5\u0bbe\u0ba9\u0ba4\u0bc1",
+    mainlyClear: "\u0baa\u0bc6\u0bb0\u0bc1\u0bae\u0bcd\u0baa\u0bbe\u0bb2\u0bc1\u0bae\u0bcd \u0ba4\u0bc6\u0bb3\u0bbf\u0bb5\u0bbe\u0ba9\u0ba4\u0bc1",
+    partlyCloudy: "\u0baa\u0bbe\u0ba4\u0bbf \u0bae\u0bc7\u0b95\u0bae\u0bc2\u0b9f\u0bcd\u0b9f\u0bae\u0bcd",
+    overcast: "\u0bae\u0bc7\u0b95\u0bae\u0bc2\u0b9f\u0bcd\u0b9f\u0bae\u0bcd",
+    fog: "\u0bae\u0bc2\u0b9f\u0bc1\u0baa\u0ba9\u0bbf",
+    drizzle: "\u0ba4\u0bc2\u0bb1\u0bb2\u0bcd",
+    rain: "\u0bae\u0bb4\u0bc8",
+    snow: "\u0baa\u0ba9\u0bbf",
+    showers: "\u0b9a\u0bbe\u0bb0\u0bb2\u0bcd",
+    thunder: "\u0b87\u0b9f\u0bbf \u0bae\u0bb4\u0bc8",
+    singapore: "\u0b9a\u0bbf\u0b99\u0bcd\u0b95\u0baa\u0bcd\u0baa\u0bc2\u0bb0\u0bcd",
+  },
 };
 
 const DEFAULT_COORDS = { latitude: 1.3343, longitude: 103.8563, isDefault: true };
