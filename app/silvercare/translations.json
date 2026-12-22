@@ -452,7 +452,7 @@
     "contactHint": "填写全部三项，或留空。",
     "notGiven": "未填写",
     "privacyNote": "只有您和护理协助人员可查看的资料。",
-    "demoDetailsNote": "这是演示网站。请使用虚构的资料。",
+    "demoDetailsNote": "",
     "languageAndText": "语言和文字大小",
     "thisDeviceOnly": "设置只保存在这台设备上",
     "detailsSaved": "资料已保存。",
