@@ -80,9 +80,9 @@ function updateDateTime() {
 
   dateEl.textContent = new Intl.DateTimeFormat(lang, {
     timeZone: "Asia/Singapore",
-    weekday: "long",
+    weekday: "short",
     day: "numeric",
-    month: "long",
+    month: "short",
     year: "numeric"
   }).format(now);
 
