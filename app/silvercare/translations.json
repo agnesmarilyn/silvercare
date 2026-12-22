@@ -223,7 +223,7 @@
     "passwordsDiffer": "These new passwords are not the same.",
     "wrongCurrentPassword": "Your current password is incorrect.",
     "tooManyTries": "Too many wrong tries. Please wait for 15 minutes.",
-    "myCareRequests": "My Care Request",
+    "myCareRequests": "Get Help",
     "helpKindPrompt": "What help do you need?",
     "helpCallMe": "Call me",
     "helpRide": "Ride",
