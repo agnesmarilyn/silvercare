@@ -217,7 +217,7 @@ def create_app(*, store=None, details_store=None, activity_store=None, booking_s
     def add_security_headers(response):
         # Only this site's own files may load, so injected code cannot run.
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'none'; "
+            "default-src 'self'; connect-src 'self' https://api.open-meteo.com https://api.bigdatacloud.net; object-src 'none'; base-uri 'none'; "
             "form-action 'self'; frame-ancestors 'none'"
         )
         response.headers["X-Content-Type-Options"] = "nosniff"

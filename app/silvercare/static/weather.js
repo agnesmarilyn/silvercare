@@ -120,7 +120,7 @@ async function updateWeather() {
               ? labels.sunny
               : labels.clear;
 
-      infoEl.textContent = `${temp}?C ? ${label} ? ${country}`;
+      infoEl.textContent = `${temp}\u00b0C \u00b7 ${label} \u00b7 ${country}`;
       sepEl.hidden = false;
     })
     .catch(() => {
