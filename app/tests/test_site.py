@@ -90,7 +90,7 @@ def test_security_headers(client):
 def test_pages_only_load_their_own_files(client, path):
     response = client.get(path)
     assert response.headers["Content-Security-Policy"] == (
-        "default-src 'self'; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'none'; "
+        "default-src 'self'; connect-src 'self' https://api.open-meteo.com https://api.bigdatacloud.net; object-src 'none'; base-uri 'none'; "
         "form-action 'self'; frame-ancestors 'none'"
     )
     # The rule above blocks styles and scripts written into the page.
