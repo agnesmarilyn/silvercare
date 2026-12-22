@@ -236,7 +236,11 @@
     "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT",
     "Bus 71 to Ang Mo Kio; lift to Room 1": "Bus 71 to Ang Mo Kio; lift to Room 1",
     "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT",
-    "Ang Mo Kio MRT; 4-minute walk": "Ang Mo Kio MRT; 4-minute walk"
+    "Ang Mo Kio MRT; 4-minute walk": "Ang Mo Kio MRT; 4-minute walk",
+    "statusOpen": "Open",
+    "statusInProgress": "In progress",
+    "statusDone": "Done",
+    "statusClosed": "Closed"
   },
   "zh": {
     "needHelp": "需要协助吗？",
@@ -475,7 +479,11 @@
     "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "乘 71 号巴士前往宏茂桥，靠近宏茂桥地铁站",
     "Bus 71 to Ang Mo Kio; lift to Room 1": "乘 71 号巴士前往宏茂桥，乘电梯至 1 号房",
     "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "乘 71 或 133 号巴士前往宏茂桥，距宏茂桥地铁站步行 5 分钟",
-    "Ang Mo Kio MRT; 4-minute walk": "宏茂桥地铁站，步行 4 分钟"
+    "Ang Mo Kio MRT; 4-minute walk": "宏茂桥地铁站，步行 4 分钟",
+    "statusOpen": "待处理",
+    "statusInProgress": "处理中",
+    "statusDone": "已完成",
+    "statusClosed": "已关闭"
   },
   "ms": {
     "needHelp": "Perlukan bantuan?",
@@ -714,7 +722,11 @@
     "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "Bas 71 ke Ang Mo Kio; berhampiran MRT Ang Mo Kio",
     "Bus 71 to Ang Mo Kio; lift to Room 1": "Bas 71 ke Ang Mo Kio; naik lif ke Bilik 1",
     "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "Bas 71 atau 133 ke Ang Mo Kio; 5 minit dari MRT Ang Mo Kio",
-    "Ang Mo Kio MRT; 4-minute walk": "MRT Ang Mo Kio; 4 minit berjalan kaki"
+    "Ang Mo Kio MRT; 4-minute walk": "MRT Ang Mo Kio; 4 minit berjalan kaki",
+    "statusOpen": "Dibuka",
+    "statusInProgress": "Sedang diproses",
+    "statusDone": "Selesai",
+    "statusClosed": "Ditutup"
   },
   "ta": {
     "needHelp": "உதவி வேண்டுமா?",
@@ -953,6 +965,10 @@
     "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "ஆங் மோ கியோவுக்கு பேருந்து 71; ஆங் மோ கியோ MRT அருகில்",
     "Bus 71 to Ang Mo Kio; lift to Room 1": "ஆஙமோ கியோவுக்கு பேருந்து 71; அறை 1-க்கு மின்தூக்கியில் செல்லவும்",
     "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "ஆங் மோ கியோவுக்கு பேருந்து 71 அல்லது 133; ஆங் மோ கியோ MRT-இலிருந்து 5 நிமிடம்",
-    "Ang Mo Kio MRT; 4-minute walk": "ஆங் மோ கியோ MRT; 4 நிமிட நடை"
+    "Ang Mo Kio MRT; 4-minute walk": "ஆங் மோ கியோ MRT; 4 நிமிட நடை",
+    "statusOpen": "நிலுவையில்",
+    "statusInProgress": "செயல்பாட்டில்",
+    "statusDone": "முடிந்தது",
+    "statusClosed": "மூடப்பட்டது"
   }
 }
