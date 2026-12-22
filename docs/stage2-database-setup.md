@@ -257,24 +257,37 @@ Run new lines the same way before the change that needs them deploys.
    to run again.
 3. Remove the firewall rule (section 3, step 4).
 
-## 8. Set up the second database (`silvercare2`)
+## 8. The second database (`silvercare2`)
 
 The first database, `silvercare`, used up its free allowance on 2026-12-22 and is
-paused until 2027-01-01. The website now uses `silvercare2`, which starts empty.
-The Entra administrator does this once, after the deployment that creates it. Until
-then the public pages work but nobody can sign in.
+paused until 2027-01-01. The website has used `silvercare2` since that day. It was set
+up on 2026-12-22, so nothing here needs doing again unless another database is added.
 
-**Do not start before 23:30 Singapore time on 2026-12-22.** A sign-in lasts up to 8 hours and
-its cookie holds the account's number. The new database numbers accounts afresh, so an
-old cookie could open someone else's account. The last sign-ins were before 15:27, so
-by 23:30 they have all ended. To start sooner, change the session key first (section 5),
-which signs everyone out.
+**What was done.** The earlier data was copied, not recreated with the demo data script:
 
-1. Open a temporary firewall rule for your computer (section 3, step 1).
-2. From the `app` folder of an up-to-date `main`, in a virtual environment with
-   `mssql-python` and Flask, create the tables, the website's user and its limited
-   role. The website never gets the broad `db_datareader` and `db_datawriter` roles
-   here, so section 6 is not needed:
+1. The administrator restored the backup of `silvercare` from 2026-12-22 07:25 UTC as
+   `silvercare-temp`. This works while the free database is paused at its limit, but
+   the restored copy cannot be free, so it is billed until it is deleted:
+
+```powershell
+az sql db restore -g rg-gen-capstone -s <sql_server_name> -n silvercare --dest-name silvercare-temp --time "2026-12-22T07:25:00" --edition GeneralPurpose --family Gen5 --capacity 1 --compute-model Serverless --min-capacity 0.5 --auto-pause-delay 60 --backup-storage-redundancy Local --zone-redundant false
+```
+
+2. The tables, the website's user and its limited role were created in `silvercare2`
+   (snippet below).
+3. All 408 rows in the 8 tables were copied with their original ID numbers, and every
+   row was compared with the backup. Keeping the numbers matters: a sign-in cookie
+   holds the account's number, so new numbers could open someone else's account.
+4. AndrewL and AgnesT were added as database owners (section 4).
+5. Sign-in was checked on the live site, then `silvercare-temp` and the temporary
+   firewall rule were deleted.
+
+`silvercare` is kept unchanged. It does not have anything added to `silvercare2` since.
+
+**To set up another empty database,** open a temporary firewall rule (section 3, step 1),
+then run this from the `app` folder of an up-to-date `main`, in a virtual environment with
+`mssql-python` and Flask. The website never gets the broad `db_datareader` and
+`db_datawriter` roles here, so section 6 is not needed:
 
 ```python
 from silvercare import db
@@ -283,7 +296,7 @@ APP = "<app_name>"
 
 conn = db.connect({
     "SILVERCARE_SQL_SERVER": "<sql_server_name>.database.windows.net",
-    "SILVERCARE_SQL_DATABASE": "silvercare2",
+    "SILVERCARE_SQL_DATABASE": "<database_name>",
     "SILVERCARE_SQL_AUTH": "ActiveDirectoryDefault",
 })
 db.apply_schema(conn)
@@ -295,13 +308,8 @@ conn.commit()
 print("tables, role and website user created")
 ```
 
-3. Fill it with demo data: follow the header of `app/seed_demo.py`, with
-   `SILVERCARE_SQL_DATABASE` set to `silvercare2`.
-4. Add the other database owners (section 4), connected to `silvercare2`.
-5. Sign in on the live site, then remove the firewall rule (section 3, step 4).
-
-Accounts, bookings and care requests made in `silvercare` are not copied: a paused
-database cannot be read. It is kept, so they can be read again from 2027-01-01.
+If it is filled with demo data instead of a copy, accounts get new numbers. Change the
+session key first (section 5), or wait 8 hours after the last sign-in.
 
 ## Things to know
 
