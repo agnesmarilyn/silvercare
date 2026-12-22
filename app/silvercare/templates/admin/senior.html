@@ -1,4 +1,4 @@
-{% extends "site_page.html" %}
+﻿{% extends "site_page.html" %}
 {% block title %}{{ senior.display_name }}{% endblock %}
 {% macro given(value) %}{% if value %}{{ value }}{% else %}Not given{% endif %}{% endmacro %}
 {% block body %}
@@ -18,8 +18,22 @@
       <div>
         <h2>Details</h2>
         <dl class="account-facts">
-          <div><dt>Phone number</dt><dd>{{ given(phone) }}</dd></div>
-          <div><dt>What helps</dt>{% for need in needs %}<dd>{{ need }}</dd>{% else %}<dd>Not given</dd>{% endfor %}</div>
+          <div>
+            <dt data-i="seniorNameLabel">{{ translations.en.seniorNameLabel }}</dt>
+            <dd>{{ senior.display_name or "Not given" }}</dd>
+          </div>
+          <div>
+            <dt data-i="seniorPhoneLabel">{{ translations.en.seniorPhoneLabel }}</dt>
+            <dd>{{ given(phone) }}</dd>
+          </div>
+          <div>
+            <dt data-i="seniorHelpLabel">{{ translations.en.seniorHelpLabel }}</dt>
+            {% for need in needs %}
+              <dd>{{ need }}</dd>
+            {% else %}
+              <dd>Not given</dd>
+            {% endfor %}
+          </div>
         </dl>
       </div>
     </article>
@@ -74,3 +88,5 @@
   {% else %}<p>No upcoming bookings.</p>{% endif %}
 </section>
 {% endblock %}
+
+
