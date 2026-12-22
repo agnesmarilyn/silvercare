@@ -81,6 +81,16 @@ function setLanguage(newLanguage) {
     const leadingSpace = original.match(/^\s*/)[0];
     element.textContent = value === undefined ? original : leadingSpace + value;
   });
+  document.querySelectorAll("[data-getting-there]").forEach((element) => {
+    const target = element.querySelector(".getting-there-text");
+    if (!target) return;
+    if (element.dataset.originalGt === undefined) {
+      element.dataset.originalGt = target.textContent;
+    }
+    const key = "gt:" + element.dataset.gettingThere;
+    const value = translations[newLanguage][key];
+    target.textContent = value === undefined ? element.dataset.originalGt : value;
+  });
   document.querySelectorAll("[data-datetime]").forEach((element) => {
     element.textContent = formatDateTime(element.dataset.datetime, {
       weekday: "short",
