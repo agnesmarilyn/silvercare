@@ -8,10 +8,14 @@ from silvercare.activities import SINGAPORE, utc_iso, when
 ICONS = (
     ("yoga", "chair-yoga-seniors.png"),
     ("garden", "sunflower.png"),
+    ("karaoke", "ktv.png"),
+    ("sing", "ktv.png"),
     ("kampung", "kampung-makan.png"),
     ("makan", "kampung-makan.png"),
     ("paint", "watercolour-palette.png"),
     ("garden", "sunflower.png"),
+    ("karaoke", "ktv.png"),
+    ("sing", "ktv.png"),
 )
 MAX_BOOKINGS = 2
 
