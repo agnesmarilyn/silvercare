@@ -203,7 +203,7 @@ def cancel(activity_id):
     now = current_app.config["CLOCK"]()
     if current_app.config["BOOKING_STORE"].cancel(user["id"], activity_id, now):
         _audit(user, "booking.cancel", activity_id)
-        flash("Your booking is cancelled.")
+        flash("Your booking has been cancelled.")
     else:
         flash("That booking could not be cancelled.", "error")
     return _back("/bookings")
