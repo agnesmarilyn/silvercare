@@ -243,7 +243,7 @@
     "statusClosed": "Closed"
   },
   "zh": {
-    "needHelp": "需要协助吗？",
+    "needHelp": "需要协助吗",
     "today": "今天",
     "todayMedTitle": "服药提醒",
     "todayMedTime": "今天 · 下午2点",
@@ -273,7 +273,7 @@
     "daughter": "女儿",
     "consent": "可代表家人查看并预约活动。取消预约必须提前2小时。",
     "accessActivities": "查看活动",
-    "helpTitle": "需要协助吗？",
+    "helpTitle": "需要协助吗",
     "noSpeech": "点击选项或输入文字。",
     "ride": "护送服务",
     "booking": "协助报名",
@@ -359,7 +359,7 @@
     "noBookingsYet": "没有任何预约。",
     "findActivity": "寻找活动",
     "toJoin": "报名参加。",
-    "careHeading": "需要协助吗？",
+    "careHeading": "需要协助吗",
     "careMessageLabel": "留言",
     "yourRequests": "请求",
     "sent": "已发送",
