@@ -6,9 +6,7 @@
 {% set type_keys = {"Call me": "helpCallMe", "Ride": "helpRide", "Home help": "helpHomeHelp", "Other": "helpOther"} %}
 {% set status_keys = {"Open": "statusOpen", "In progress": "statusInProgress", "Done": "statusDone", "Closed": "statusClosed"} %}
 <section class="today">
-
   <h1 data-i="myCareRequests">My Care Request</h1>
-
   {% if problems %}
   <div class="alert" role="alert">
     <ul>
@@ -64,6 +62,5 @@
       <a class="phrase" href="https://www.youtube.com/"><img class="reminder-icon" src="{{ url_for('static', filename='art/youtube.png') }}" alt="" width="28" height="28"> <span data-i="youTube">YouTube</span></a>
     </div>
   </section>
-
 </section>
 {% endblock %}

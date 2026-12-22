@@ -4,7 +4,7 @@
   <section class="today">
     {% if not chosen and can_book %}
       <h1 data-i="activities">{{ translations.en.activities }}</h1>
-<nav class="tiles category-tiles" aria-label="Activity categories">
+      <nav class="tiles category-tiles" aria-label="Activity categories">
         {% for card in categories %}
           <a class="tile" href="/activities?category={{ card.key }}">
             {% if card.booked %}<span class="category-badge"
@@ -84,7 +84,7 @@
                   {% if activity.getting_there %}
                     <p class="getting-there"
                        data-getting-there="{{ activity.getting_there }}">
-                      <span data-i="gettingThere">{{ translations.en.gettingThere }}</span>: 
+                      <span data-i="gettingThere">{{ translations.en.gettingThere }}</span>:
                       <span class="getting-there-text">{{ activity.getting_there }}</span>
                     </p>
                   {% endif %}
@@ -100,10 +100,11 @@
                     <form method="post" action="/activities/{{ activity.id }}/book">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                       <input type="hidden" name="return_to" value="activities">
-                      <input type="hidden"
-                             name="category"
-                             value="{{ chosen.key if chosen else '' }}">
-                      <button class="page-button" type="submit"><span data-i="bookButton">{{ translations.en.bookButton }}</span><span class="visually-hidden" data-db="act:{{ activity.title }}"> {{ activity.title }}</span></button>
+                      <input type="hidden" name="category" value="{{ chosen.key if chosen else '' }}">
+                      <button class="page-button" type="submit">
+                        <span data-i="bookButton">{{ translations.en.bookButton }}</span>
+                        <span class="visually-hidden" data-db="act:{{ activity.title }}"> {{ activity.title }}</span>
+                      </button>
                     </form>
                   {% endif %}
                 {% endif %}

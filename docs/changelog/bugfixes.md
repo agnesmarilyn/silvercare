@@ -16,6 +16,19 @@
   Running out still shows the bare error page, because that message is not treated as a
   waking database.
 
+## 2026-12-22: self-help links used inline styles blocked by the site policy
+
+- **Problem:** internet banking, grocery shopping and medical plan links set
+  presentation with inline `style` attributes, which the site's content security
+  policy blocks.
+- **Cause:** these templates added inline declarations instead of using the
+  existing external stylesheet.
+- **Fix:** removed the inline attributes and added named styling rules to
+  `site.css` for bank logos and medical links/icons. Link and image layout
+  remains defined by the stylesheet.
+- **Regression risk:** low. The changes preserve the previous values; automated
+  validation was not run because Azure CLI is unavailable in this environment.
+
 ## 2026-12-18: seeding would have put bus directions in activity titles (PR 97, not released)
 
 - **Problem:** PR 97's CI failed 6 tests. Four were `KeyError: 'Craft hour'` in the
@@ -93,6 +106,7 @@
 - **Regression risk:** a new look must not replace a page's data. Do not weaken a
   test to make a change pass; the home and activities tests check real bookings,
   names and the Book form.
+
 ## 2026-12-17: deleting an activity with a cancelled booking gave a server error
 
 - **Problem:** an administrator deleting an activity that someone had booked and
@@ -165,10 +179,10 @@
   afterwards, which replaced the whole page.
 - **Fix:** `login-wait.js` checks `/health/database` before sending the form. If the
   database is asleep it shows a waiting message on the same page, keeps the typed
-  details in the form, and sends the form when the database is ready. If the check
-  fails, the form is sent anyway so the server decides (fail safe).
-- **Regression risk:** low to medium, because it changes how the sign-in form is
-  sent. Tests cover the page, the script and the translations. Checked by hand in
+  details in the form, and sends the form when the database is ready. If the
+  check fails, the form is sent anyway so the server decides (fail safe).
+- **Regression risk:** low to medium, because it changes how the sign-in form
+  is sent. Tests cover the page, the script and the translations. Checked by hand in
   a browser with a fake database that wakes after 12 seconds: the page waited,
   checked every 5 seconds, then signed in with a single `POST /login`. Not yet
   checked against the real paused database.
