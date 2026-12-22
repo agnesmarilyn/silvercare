@@ -183,7 +183,7 @@ def book(activity_id):
     result = current_app.config["BOOKING_STORE"].book(user["id"], activity_id, now)
     if result == BOOKED:
         _audit(user, "booking.create", activity_id)
-        flash("You are booked. See you there!")
+        flash("Your place has been booked.")
         return _back("/bookings")
     flash(
         {
