@@ -22,7 +22,7 @@
   <form method="post" action="/care" class="care-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <fieldset>
-      <legend data-i="careHeading">What help do you need?</legend>
+      <legend data-i="careHeading">What help do you need</legend>
       {% for kind_option in types %}
       <label>
         <input type="radio" name="type" value="{{ kind_option }}" {% if kind == kind_option %}checked{% endif %}>
