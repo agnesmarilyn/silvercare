@@ -158,15 +158,20 @@ async function updateWeather() {
         iconEl.innerHTML = isDay ? WEATHER_ICONS.sun : WEATHER_ICONS.moon;
       }
 
-      const label = isRain
-        ? labels.rainy
-        : isCloudy
-          ? labels.cloudy
-          : isPartlySunny
-            ? labels.partlySunny
-            : isDay
-              ? labels.sunny
-              : labels.clear;
+      let label;
+
+      if (code === 0) label = labels.clear;
+      else if (code === 1) label = labels.mainlyClear;
+      else if (code === 2) label = labels.partlyCloudy;
+      else if (code === 3) label = labels.overcast;
+      else if (code === 45 || code === 48) label = labels.fog;
+      else if (code >= 51 && code <= 57) label = labels.drizzle;
+      else if (code >= 61 && code <= 67) label = labels.rain;
+      else if (code >= 71 && code <= 77) label = labels.snow;
+      else if (code >= 80 && code <= 82) label = labels.showers;
+      else if (code >= 85 && code <= 86) label = labels.snow;
+      else if (code >= 95) label = labels.thunder;
+      else label = labels.clear;
 
       infoEl.textContent = `${temp}\u00b0C \u00b7 ${label} \u00b7 ${country}`;
       sepEl.hidden = false;
