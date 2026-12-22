@@ -67,6 +67,5 @@
   </div>
 </section>
 {% endblock %}
-{% block more_links %}<a class="language" href="/account" data-i="yourAccount">{{ translations.en.yourAccount }}</a>{% endblock %}
-
-<script src="{{ url_for('static', filename='weather.js') }}" defer></script>
+{% block more_links %}<a class="language" href="/account" data-i="yourAccount">{{ translations.en.yourAccount }}</a><script src="{{ url_for('static', filename='weather.js') }}" defer></script>
+{% endblock %}
