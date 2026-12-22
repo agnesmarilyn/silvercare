@@ -1,5 +1,5 @@
 {% extends "site_page.html" %}
-{% block title %}Your account{% endblock %}
+{% block title %}Your Account{% endblock %}
 {% macro given(value) %}{% if value %}{{ value }}{% else %}<span data-i="notGiven">{{ translations.en.notGiven }}</span>{% endif %}{% endmacro %}
 {% macro change(page, what) %}<a class="page-button" href="{{ page }}"><span data-i="changeButton">{{ translations.en.changeButton }}</span><span class="visually-hidden">: <span data-i="{{ what }}">{{ translations.en[what] }}</span></span></a>{% endmacro %}
 {% block body %}
