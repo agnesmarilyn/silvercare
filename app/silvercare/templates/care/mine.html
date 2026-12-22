@@ -3,9 +3,11 @@
 {% block title %}My Care Request{% endblock %}
 
 {% block body %}
+{% set type_keys = {"Call me": "helpCallMe", "Ride": "helpRide", "Home help": "helpHomeHelp", "Other": "helpOther"} %}
+{% set status_keys = {"Open": "statusOpen", "In progress": "statusInProgress", "Done": "statusDone", "Closed": "statusClosed"} %}
 <section class="today">
 
-  <h1 data-en="My Care Request" data-zh="我的申请" data-ms="Permintaan Penjagaan Saya" data-ta="எனது பராமரிப்பு கோரிக்கை">My Care Request</h1>
+  <h1 data-i="myCareRequests">My Care Request</h1>
 
   {% if problems %}
   <div class="alert" role="alert">
@@ -20,28 +22,18 @@
   <form method="post" action="/care" class="care-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <fieldset>
-      <legend data-en="What help do you need?" data-zh="您需要什么协助？" data-ms="Apakah bantuan yang anda perlukan?" data-ta="உங்களுக்கு என்ன உதவி தேவை?">What help do you need?</legend>
+      <legend data-i="careHeading">What help do you need?</legend>
       {% for kind_option in types %}
       <label>
         <input type="radio" name="type" value="{{ kind_option }}" {% if kind == kind_option %}checked{% endif %}>
-        {% if kind_option == "Call me" %}
-        <span data-en="Call me" data-zh="拨电话给我" data-ms="Telefon saya" data-ta="என்னை அழையுங்கள்">Call me</span>
-        {% elif kind_option == "Ride" %}
-        <span data-en="Ride" data-zh="接送服务" data-ms="Tumpangan" data-ta="வாகன உதவி">Ride</span>
-        {% elif kind_option == "Home help" %}
-        <span data-en="Home help" data-zh="居家协助" data-ms="Bantuan di rumah" data-ta="வீட்டு உதவி">Home help</span>
-        {% elif kind_option == "Other" %}
-        <span data-en="Other" data-zh="其他" data-ms="Lain-lain" data-ta="மற்றவை">Other</span>
-        {% else %}
-        <span>{{ kind_option }}</span>
-        {% endif %}
+        <span data-i="{{ type_keys.get(kind_option, '') }}">{{ kind_option }}</span>
       </label>
       {% endfor %}
     </fieldset>
 
-    <label for="care-message" data-en="Message" data-zh="留言" data-ms="Mesej" data-ta="செய்தி">Message</label>
+    <label for="care-message" data-i="careMessageLabel">Message</label>
     <textarea id="care-message" name="message" maxlength="{{ max_message }}">{{ message }}</textarea>
-    <button type="submit" data-en="Send request" data-zh="发送" data-ms="Hantar permintaan" data-ta="கோரிக்கையை அனுப்பு">Send request</button>
+    <button type="submit" data-i="sendRequest">Send request</button>
   </form>
 
   {% if requests %}
@@ -49,67 +41,29 @@
     {% for item in requests %}
     <article class="today-event">
       <div>
-        <span class="tag" data-care-status="{{ item.status }}" data-en="{{ item.status }}" data-zh="{{ item.status }}" data-ms="{{ item.status }}" data-ta="{{ item.status }}">{{ item.status }}</span>
-        <h3 data-care-type="{{ item.type }}" data-en="{{ item.type }}" data-zh="{{ item.type }}" data-ms="{{ item.type }}" data-ta="{{ item.type }}">{{ item.type }}</h3>
-        <p data-care-message="{{ item.message }}">{{ item.message }}</p>
+        <span class="tag" data-i="{{ status_keys.get(item.status, '') }}">{{ item.status }}</span>
+        <h3 data-i="{{ type_keys.get(item.type, '') }}">{{ item.type }}</h3>
+        <p>{{ item.message }}</p>
         <p><span data-i="sent">{{ translations.en.sent }}</span> <time data-datetime="{{ item.created_at_iso }}">{{ item.when }}</time></p>
       </div>
     </article>
     {% endfor %}
   </div>
   {% else %}
-  <p data-en="You have not asked for help yet." data-zh="您没有提出任何要求。" data-ms="Anda belum meminta bantuan." data-ta="நீங்கள் எந்த உதவியும் கோரவில்லை.">You have not asked for help yet.</p>
+  <p data-i="noCare">You have not asked for help yet.</p>
   {% endif %}
 
   <section class="self-help">
-    <h2 data-en="Self Help" data-zh="自助" data-ms="Bantuan Kendiri" data-ta="சுய உதவி">Self Help</h2>
+    <h2 data-i="selfHelp">Self Help</h2>
     <div class="phrasegrid">
-      <a class="phrase" href="https://www.mytransport.sg/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/public-transport.png') }}" alt="" width="28" height="28"> <span data-en="Public Transport" data-zh="公共交通" data-ms="Pengangkutan Awam" data-ta="பொது போக்குவரத்து">Public Transport</span></a>
-      <a class="phrase" href="https://food.grab.com/sg/en/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/food-ordering.png') }}" alt="" width="28" height="28"> <span data-en="Grab Food" data-zh="订餐" data-ms="Pesan Makanan" data-ta="உணவு ஆர்டர் செய்யுங்கள்">Grab Food</span></a>
-      <a class="phrase" href="/grocery-shopping"><img class="reminder-icon" src="{{ url_for('static', filename='art/online-shopping.png') }}" alt="" width="28" height="28"> <span data-en="Grocery Shopping" data-zh="网购" data-ms="Membeli-belah Barangan Runcit" data-ta="மளிகைப் பொருட்கள் வாங்குதல்">Grocery Shopping</span></a>
-      <a class="phrase" href="/internet-banking"><img class="reminder-icon" src="{{ url_for('static', filename='art/internet-banking.png') }}" alt="" width="28" height="28"> <span data-en="Internet Banking" data-zh="网上银行" data-ms="Perbankan Internet" data-ta="இணைய வங்கிச் சேவை">Internet Banking</span></a>
-      <a class="phrase" href="https://www.mewatch.sg/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/mewatch.png') }}" alt="" width="28" height="28"> <span data-en="meWATCH" data-zh="meWATCH" data-ms="meWATCH" data-ta="meWATCH">meWATCH</span></a>
-      <a class="phrase" href="https://www.youtube.com/"><img class="reminder-icon" src="{{ url_for('static', filename='art/youtube.png') }}" alt="" width="28" height="28"> <span data-en="YouTube" data-zh="YouTube" data-ms="YouTube" data-ta="YouTube">YouTube</span></a>
+      <a class="phrase" href="https://www.mytransport.sg/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/public-transport.png') }}" alt="" width="28" height="28"> <span data-i="publicTransport">Public Transport</span></a>
+      <a class="phrase" href="https://food.grab.com/sg/en/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/food-ordering.png') }}" alt="" width="28" height="28"> <span data-i="grabFood">Grab Food</span></a>
+      <a class="phrase" href="/grocery-shopping"><img class="reminder-icon" src="{{ url_for('static', filename='art/online-shopping.png') }}" alt="" width="28" height="28"> <span data-i="groceryShopping">Grocery Shopping</span></a>
+      <a class="phrase" href="/internet-banking"><img class="reminder-icon" src="{{ url_for('static', filename='art/internet-banking.png') }}" alt="" width="28" height="28"> <span data-i="internetBanking">Internet Banking</span></a>
+      <a class="phrase" href="https://www.mewatch.sg/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/mewatch.png') }}" alt="" width="28" height="28"> <span data-i="meWatch">meWATCH</span></a>
+      <a class="phrase" href="https://www.youtube.com/"><img class="reminder-icon" src="{{ url_for('static', filename='art/youtube.png') }}" alt="" width="28" height="28"> <span data-i="youTube">YouTube</span></a>
     </div>
   </section>
 
 </section>
-
-<script>
-(function () {
-  var STATUS = {
-    en: { "Open": "Open", "In progress": "In progress", "Done": "Done", "Closed": "Closed" },
-    zh: { "Open": "???", "In progress": "???", "Done": "???", "Closed": "???" },
-    ms: { "Open": "Dibuka", "In progress": "Sedang diproses", "Done": "Selesai", "Closed": "Ditutup" },
-    ta: { "Open": "????????????", "In progress": "????????? ????????", "Done": "?????????", "Closed": "???????????" }
-  };
-  var TYPE = {
-    en: { "Call me": "Call me", "Ride": "Ride", "Home help": "Home help", "Other": "Other" },
-    zh: { "Call me": "?????", "Ride": "????", "Home help": "????", "Other": "??" },
-    ms: { "Call me": "Telefon saya", "Ride": "Tumpangan", "Home help": "Bantuan di rumah", "Other": "Lain-lain" },
-    ta: { "Call me": "????? ??????????", "Ride": "???? ????", "Home help": "?????? ????", "Other": "??????" }
-  };
-  function currentLang() {
-    var l = (document.documentElement.lang || "en").toLowerCase().slice(0, 2);
-    return ["zh", "ms", "ta"].indexOf(l) >= 0 ? l : "en";
-  }
-  function apply() {
-    var lang = currentLang();
-    document.querySelectorAll("[data-en]").forEach(function (el) {
-      var val = el.getAttribute("data-" + lang);
-      if (val) el.textContent = val;
-    });
-    document.querySelectorAll("[data-care-status]").forEach(function (el) {
-      var key = el.getAttribute("data-care-status");
-      if (STATUS[lang] && STATUS[lang][key]) el.textContent = STATUS[lang][key];
-    });
-    document.querySelectorAll("[data-care-type]").forEach(function (el) {
-      var key = el.getAttribute("data-care-type");
-      if (TYPE[lang] && TYPE[lang][key]) el.textContent = TYPE[lang][key];
-    });
-  }
-  apply();
-  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-})();
-</script>
 {% endblock %}
