@@ -1,71 +1,77 @@
-{% extends "site_public.html" %}
+﻿{% extends "site_public.html" %}
 {% block title %}Home{% endblock %}
 {% block help_link %}/care{% endblock %}
 {% block body %}
-<section class="home">
-  <section class="today">
-    <img class="art-garden" alt="" src="{{ url_for('static', filename='art/silvercare-banner.jpeg') }}">
-    <h1><span data-i="hello">{{ translations.en.hello }}</span> {{ user.display_name }}</h1>
-    <div id="today-weather" class="weather-strip" aria-live="polite">
-      <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
-      <span id="weather-date"></span>
-      <span class="weather-sep"> &middot; </span>
-      <span id="weather-time"></span>
-      <span id="weather-sep-2" hidden> &middot; </span>
-      <span id="weather-info"></span>
-    </div>
-    <div class="today-list">
-      {% set return_home = true %}
-      {% for message in messages %}{% include "messages/_card.html" %}{% endfor %}
-      {% if more_messages %}<p><a class="page-button" href="/messages" data-i="seeAllMessages">{{ translations.en.seeAllMessages }}</a></p>{% endif %}
-      {% for item in bookings %}
-      <article class="today-event">
-        <div>
-          {% if item.today %}
-          <span class="tag" data-i="todayBooking">{{ translations.en.todayBooking }}</span>
-          {% else %}
-          <span class="tag"><span data-i="comingUpLabel">{{ translations.en.comingUpLabel }}</span> · <time data-date="{{ item.starts_at_iso }}">{{ item.date }}</time></span>
-          {% endif %}
-          <div class="activity-title">
-            <h2 data-db="act:{{ item.title }}">{{ item.title }}</h2>
-            {% if item.icon %}<img class="activity-icon" alt="" src="{{ url_for('static', filename='art/' + item.icon) }}">{% endif %}
-          </div>
-          <p><time data-time="{{ item.starts_at_iso }}">{{ item.time }}</time> · <span data-db="plc:{{ item.place }}">{{ item.place }}</span></p>
-        </div>
-      </article>
-      {% else %}
-      <article class="today-event">
-        <div>
-          <h2 data-i="noPlans">{{ translations.en.noPlans }}</h2>
-          <p data-i="noPlansBody">{{ translations.en.noPlansBody }}</p>
-        </div>
-      </article>
-      {% endfor %}
-      {% if reminder %}
-      <a class="today-event today-medication" href="/reminders">
-        <div class="today-medication-copy">
-          <span class="tag" data-i="reminderLabel">{{ translations.en.reminderLabel }}</span>
-          <h2>{{ reminder.title }}</h2>
-          <p class="today-medication-schedule"><time data-datetime="{{ reminder.remind_at_iso }}">{{ reminder.when }}</time></p>
-        </div>
-        {% if reminder.pill %}
-        <span class="art-pill-wrap" aria-hidden="true">
-          <img class="art-pill" alt="" src="{{ url_for('static', filename='art/pill.svg') }}">
-        </span>
+  <section class="home">
+    <section class="today">
+      <img class="art-garden" alt="" src="{{ url_for('static', filename='art/silvercare-banner.jpeg') }}">
+      <h1><span data-i="hello">{{ translations.en.hello }}</span> {{ user.display_name }}</h1>
+      <div id="today-weather" class="weather-strip" aria-live="polite">
+        <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
+        <span id="weather-date"></span>
+        <span class="weather-sep">·</span>
+        <span id="weather-time"></span>
+        <span id="weather-sep-2" hidden>·</span>
+        <span id="weather-info"></span>
+      </div>
+      <div class="today-list">
+        {% set return_home = true %}
+        {% for message in messages %}
+          {% include "messages/_card.html" %}
+        {% endfor %}
+        {% if more_messages %}
+          <p><a class="page-button" href="/messages" data-i="seeAllMessages">{{ translations.en.seeAllMessages }}</a></p>
         {% endif %}
-        <span class="home-medication-chevron" aria-hidden="true">›</span>
-      </a>
-      {% endif %}
+        {% for item in bookings %}
+          <article class="today-event">
+            <div>
+              {% if item.today %}
+                <span class="tag" data-i="todayBooking">{{ translations.en.todayBooking }}</span>
+              {% else %}
+                <span class="tag"><span data-i="comingUpLabel">{{ translations.en.comingUpLabel }}</span> · <time data-date="{{ item.starts_at_iso }}">{{ item.date }}</time></span>
+              {% endif %}
+              <div class="activity-title">
+                <h2 data-db="act:{{ item.title }}">{{ item.title }}</h2>
+                {% if item.icon %}
+                  <img class="activity-icon" alt="" src="{{ url_for('static', filename='art/' + item.icon) }}">
+                {% endif %}
+              </div>
+              <p><time data-time="{{ item.starts_at_iso }}">{{ item.time }}</time> · <span data-db="plc:{{ item.place }}">{{ item.place }}</span></p>
+            </div>
+          </article>
+        {% else %}
+          <article class="today-event">
+            <div>
+              <h2 data-i="noPlans">{{ translations.en.noPlans }}</h2>
+              <p data-i="noPlansBody">{{ translations.en.noPlansBody }}</p>
+            </div>
+          </article>
+        {% endfor %}
+        {% if reminder %}
+          <a class="today-event today-medication" href="/reminders">
+            <div class="today-medication-copy">
+              <span class="tag" data-i="reminderLabel">{{ translations.en.reminderLabel }}</span>
+              <h2>{{ reminder.title }}</h2>
+              <p class="today-medication-schedule"><time data-datetime="{{ reminder.remind_at_iso }}">{{ reminder.when }}</time></p>
+            </div>
+            {% if reminder.pill %}
+              <span class="art-pill-wrap" aria-hidden="true">
+                <img class="art-pill" alt="" src="{{ url_for('static', filename='art/pill.svg') }}">
+              </span>
+            {% endif %}
+            <span class="home-medication-chevron" aria-hidden="true">›</span>
+          </a>
+        {% endif %}
+      </div>
+    </section>
+    <div class="tiles">
+      <a class="tile tile-with-icon" href="/bookings"><img data-tile-icon alt="" src="{{ url_for('static', filename='My Plan.png') }}"><span data-i="plans">{{ translations.en.plans }}</span></a>
+      <a class="tile tile-with-icon" href="/activities"><img data-tile-icon alt="" src="{{ url_for('static', filename='Glass.png') }}"><span data-i="activities">{{ translations.en.activities }}</span></a>
+      <span class="tile tile-soon tile-with-icon" aria-disabled="true"><img data-tile-icon alt="" src="{{ url_for('static', filename='Caregivers.png') }}"><span><span data-i="caregivers">{{ translations.en.caregivers }}</span><small data-i="comingSoon">{{ translations.en.comingSoon }}</small></span></span>
+      <a class="tile tile-with-icon" href="/reminders"><img data-tile-icon alt="" src="{{ url_for('static', filename='Medical Plan.png') }}"><span data-i="medicationTab">{{ translations.en.medicationTab }}</span></a>
+      <a class="tile tile-with-icon" href="/care"><img data-tile-icon alt="" src="{{ url_for('static', filename='Float.png') }}"><span data-i="help">{{ translations.en.help }}</span></a>
     </div>
   </section>
-  <div class="tiles">
-    <a class="tile tile-with-icon" href="/bookings"><img data-tile-icon alt="" src="{{ url_for('static', filename='My Plan.png') }}"><span data-i="plans">{{ translations.en.plans }}</span></a>
-    <a class="tile tile-with-icon" href="/activities"><img data-tile-icon alt="" src="{{ url_for('static', filename='Glass.png') }}"><span data-i="activities">{{ translations.en.activities }}</span></a>
-    <span class="tile tile-soon tile-with-icon" aria-disabled="true"><img data-tile-icon alt="" src="{{ url_for('static', filename='Caregivers.png') }}"><span><span data-i="caregivers">{{ translations.en.caregivers }}</span><small data-i="comingSoon">{{ translations.en.comingSoon }}</small></span></span>
-    <a class="tile tile-with-icon" href="/reminders"><img data-tile-icon alt="" src="{{ url_for('static', filename='Medical Plan.png') }}"><span data-i="medicationTab">{{ translations.en.medicationTab }}</span></a>
-    <a class="tile tile-with-icon" href="/care"><img data-tile-icon alt="" src="{{ url_for('static', filename='Float.png') }}"><span data-i="help">{{ translations.en.help }}</span></a>
-  </div>
-</section>
 {% endblock %}
 {% block more_links %}<a class="language" href="/account" data-i="yourAccount">{{ translations.en.yourAccount }}</a><script src="{{ url_for('static', filename='weather.js') }}" defer></script>
 {% endblock %}

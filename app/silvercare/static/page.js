@@ -93,18 +93,20 @@ function setLanguage(newLanguage) {
   });
   document.querySelectorAll("[data-datetime]").forEach((element) => {
     element.textContent = formatDateTime(element.dataset.datetime, {
-      weekday: "short",
+      weekday: "long",
       day: "numeric",
       month: "short",
+      year: "numeric",
       hour: "numeric",
       minute: "2-digit",
     });
   });
   document.querySelectorAll("[data-date]").forEach((element) => {
     element.textContent = formatDateTime(element.dataset.date, {
-      weekday: "short",
+      weekday: "long",
       day: "numeric",
       month: "short",
+      year: "numeric",
     });
   });
   document.querySelectorAll("[data-time]").forEach((element) => {
