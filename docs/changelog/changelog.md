@@ -2,6 +2,31 @@
 
 Newest date first.
 
+## 2026-12-22
+
+### Added
+
+- A second free database, `silvercare2`, on the same server.
+  - Purpose: `silvercare` used up its December free allowance on 2026-12-22 and is
+    paused until 2027-01-01, so nobody could sign in. Each free database has its own
+    allowance.
+  - Behavior: the website uses `silvercare2`. `silvercare` is kept unchanged.
+  - Constraints: it starts empty and must be set up by the administrator after the
+    deployment (`docs/stage2-database-setup.md`, section 8). Accounts, bookings and care
+    requests in `silvercare` are not copied. It also pauses at its free limit, so it is
+    never billed.
+
+### Changed
+
+- The database now wakes only when someone presses Sign in, not when the sign-in page
+  opens. This reverses card 50 (2026-12-17) to save the allowance: each wake-up costs
+  about 17 minutes of it. Signing in after a quiet spell can take about a minute; the page
+  shows "The system is waking up" and signs the visitor in by itself, as before (card 51).
+
+### Removed
+
+- `static/wake.js`, which woke the database when the sign-in page opened.
+
 ## 2026-12-19 (part 3)
 
 ### Added

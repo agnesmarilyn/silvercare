@@ -683,21 +683,16 @@ def test_the_waking_page_checks_by_itself_and_goes_to_sign_in(clock):
     assert "/health/database" in script and "/login" in script
 
 
-def test_the_sign_in_page_wakes_the_database_while_the_visitor_types(clock):
+def test_opening_a_public_page_does_not_wake_the_database(clock):
+    # Every wake-up uses about 17 minutes of the small free allowance, so only pressing
+    # Sign in may ask the database anything.
     app = create_app(store=FakeStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
     client = app.test_client()
-    for address in ("/login", "/"):
-        assert "wake.js" in client.get(address).get_data(as_text=True)
-    script = client.get("/static/wake.js").get_data(as_text=True)
-    assert "/health/database" in script
-    assert "sessionStorage" in script, "ask once per while, not on every reload"
-
-
-def test_other_pages_do_not_wake_the_database(clock):
-    app = create_app(store=FakeStore(), clock=clock, environ={"SILVERCARE_SECRET_KEY": KEY})
-    client = app.test_client()
-    assert "wake.js" not in client.get("/register").get_data(as_text=True)
-    assert "wake.js" not in client.get("/help").get_data(as_text=True)
+    for address in ("/", "/login", "/register", "/help"):
+        assert "wake.js" not in client.get(address).get_data(as_text=True)
+    script = client.get("/static/login-wait.js").get_data(as_text=True)
+    before_submit = script[: script.index('addEventListener("submit"')]
+    assert before_submit.count("databaseIsAwake(") == 1, "defined, but not called on opening"
 
 
 def test_the_sign_in_form_waits_for_a_waking_database_and_then_sends_itself(clock):

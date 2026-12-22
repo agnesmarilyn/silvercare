@@ -257,14 +257,65 @@ Run new lines the same way before the change that needs them deploys.
    to run again.
 3. Remove the firewall rule (section 3, step 4).
 
+## 8. Set up the second database (`silvercare2`)
+
+The first database, `silvercare`, used up its free allowance on 2026-12-22 and is
+paused until 2027-01-01. The website now uses `silvercare2`, which starts empty.
+The Entra administrator does this once, after the deployment that creates it. Until
+then the public pages work but nobody can sign in.
+
+**Do not start before 23:30 Singapore time on 2026-12-22.** A sign-in lasts up to 8 hours and
+its cookie holds the account's number. The new database numbers accounts afresh, so an
+old cookie could open someone else's account. The last sign-ins were before 15:27, so
+by 23:30 they have all ended. To start sooner, change the session key first (section 5),
+which signs everyone out.
+
+1. Open a temporary firewall rule for your computer (section 3, step 1).
+2. From the `app` folder of an up-to-date `main`, in a virtual environment with
+   `mssql-python` and Flask, create the tables, the website's user and its limited
+   role. The website never gets the broad `db_datareader` and `db_datawriter` roles
+   here, so section 6 is not needed:
+
+```python
+from silvercare import db
+
+APP = "<app_name>"
+
+conn = db.connect({
+    "SILVERCARE_SQL_SERVER": "<sql_server_name>.database.windows.net",
+    "SILVERCARE_SQL_DATABASE": "silvercare2",
+    "SILVERCARE_SQL_AUTH": "ActiveDirectoryDefault",
+})
+db.apply_schema(conn)
+db.apply_grants(conn)
+cursor = conn.cursor()
+cursor.execute(f"CREATE USER [{APP}] FROM EXTERNAL PROVIDER")
+cursor.execute(f"ALTER ROLE silvercare_app ADD MEMBER [{APP}]")
+conn.commit()
+print("tables, role and website user created")
+```
+
+3. Fill it with demo data: follow the header of `app/seed_demo.py`, with
+   `SILVERCARE_SQL_DATABASE` set to `silvercare2`.
+4. Add the other database owners (section 4), connected to `silvercare2`.
+5. Sign in on the live site, then remove the firewall rule (section 3, step 4).
+
+Accounts, bookings and care requests made in `silvercare` are not copied: a paused
+database cannot be read. It is kept, so they can be read again from 2027-01-01.
+
 ## Things to know
+
+- Each free database gets 100,000 vCore seconds a month. Awake, ours uses about 40 a
+  minute, so that is about 42 hours. One short visit costs about 690, because the
+  database stays awake for about 17 minutes afterwards. Do live checks in one
+  sitting, and test on your own computer where you can.
 
 - The database pauses soon after the site goes quiet. The Azure setting reads 60
   minutes, but it was seen pausing about 20 to 40 minutes after waking, so
   expect a pause after only a few minutes without visits. The first request afterwards waits
   for it to wake; `app/silvercare/db.py` retries for about two minutes.
-- The database has `prevent_destroy`, so Terraform will refuse to delete or
-  replace it. A person has to decide that.
+- Both databases have `prevent_destroy`, so Terraform will refuse to delete or
+  replace them. A person has to decide that.
 - The server allows "Azure services" through its firewall because the free plan's
   address is not fixed. Entra-only sign-in and TLS 1.2 are the protection.
 - Until section 6 is done, the app's database user can read and write every
