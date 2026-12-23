@@ -30,7 +30,7 @@
         <h1 data-i="activities">{{ translations.en.activities }}</h1>
       {% endif %}
       {% if activities %}
-        <div class="today-list{% if chosen and chosen.key in ["arts", "exercise", "social"] %} activity-icon-stack{% endif %}">
+        <div class="today-list">
           {% for activity in activities %}
             <article class="today-event{% if activity.full and not activity.booked_by_me %} is-full{% endif %}">
               {% if activity.booked_by_me and can_book and confirm_id == activity.id %}
