@@ -1851,3 +1851,71 @@ html[lang^="ta"] .self-help .phrase > span {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+
+/* Activities category tiles: Tamil-friendly icon and text layout */
+.category-tiles > .tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 180px;
+  height: auto;
+  line-height: 1.3;
+}
+
+.category-tiles > .tile > .category-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+
+.category-tiles > .tile > img[data-tile-icon] {
+  display: block;
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  min-height: 64px !important;
+  flex: 0 0 64px;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+}
+
+.category-tiles > .tile > span:not(.category-badge) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.category-tiles > .tile > span:not(.category-badge) > span {
+  display: block;
+}
+
+.category-tiles > .tile small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78em;
+  line-height: 1.25;
+}
+
+@media (max-width: 640px) {
+  .category-tiles > .tile {
+    min-height: 170px;
+    padding: 12px 9px;
+    gap: 8px;
+  }
+
+  .category-tiles > .tile > img[data-tile-icon] {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+    flex-basis: 56px;
+  }
+}
