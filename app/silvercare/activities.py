@@ -18,31 +18,31 @@ KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category", "
 
 # key, English name, picture. The key is what the database stores.
 CATEGORIES = (
-    ("exercise", "Exercise", "art/chair-yoga-seniors.png"),
+    ("exercise", "Exercise", "art/silvercare_icons-new/Cheerful Senior Chair Yoga Stretch-1.png"),
     ("learning", "Learning", "art/reading.png"),
-    ("social", "Social & Food", "art/kampung-makan.png"),
-    ("arts", "Arts & Music", "art/watercolour-palette.png"),
+    ("social", "Social & Food", "art/silvercare_icons-new/kampung-makan.png"),
+    ("arts", "Arts & Music", "art/silvercare_icons-new/watercolour-palette.png"),
 )
 CATEGORY_KEYS = tuple(key for key, _name, _picture in CATEGORIES)
 DEFAULT_CATEGORY = "social"
 # The picture for an activity, chosen from its title.
 ICONS = (
-    ("movie", "MM.png"),
-    ("phone", "PSC.png"),
-    ("craft", "watercolour-palette.png"),
-    ("chair yoga", "Cheerful Senior Chair Yoga Stretch-1.png"),
-    ("yoga", "Yoga.png"),
-    ("board game", "BG.png"),
-    ("walk", "walk.png"),
-    ("tea and chat", "TCC.png"),
-    ("teatime", "TCC.png"),
-    ("tai chi", "Taichi.png"),
-    ("garden", "sunflower.png"),
-    ("karaoke", "ktv.png"),
-    ("sing", "ktv.png"),
-    ("kampung", "kampung-makan.png"),
-    ("makan", "kampung-makan.png"),
-    ("paint", "watercolour-palette.png"),
+    ("movie", "silvercare_icons-new/MM.png"),
+    ("phone", "silvercare_icons-new/PSC.png"),
+    ("craft", "silvercare_icons-new/watercolour-palette.png"),
+    ("chair yoga", "silvercare_icons-new/Cheerful Senior Chair Yoga Stretch-1.png"),
+    ("yoga", "silvercare_icons-new/Yoga.png"),
+    ("board game", "silvercare_icons-new/BG.png"),
+    ("walk", "silvercare_icons-new/walk.png"),
+    ("tea and chat", "silvercare_icons-new/TCC.png"),
+    ("teatime", "silvercare_icons-new/TCC.png"),
+    ("tai chi", "silvercare_icons-new/Taichi.png"),
+    ("garden", "silvercare_icons-new/sunflower.png"),
+    ("karaoke", "silvercare_icons-new/ktv.png"),
+    ("sing", "silvercare_icons-new/ktv.png"),
+    ("kampung", "silvercare_icons-new/kampung-makan.png"),
+    ("makan", "silvercare_icons-new/kampung-makan.png"),
+    ("paint", "silvercare_icons-new/watercolour-palette.png"),
 )
 
 def activity_icon(title):

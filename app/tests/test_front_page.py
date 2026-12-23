@@ -266,7 +266,7 @@ def test_each_home_tile_has_its_icon(browser):
     browser.login()
     html = text(browser.get("/"))
     for icon in ("My%20Plan.png", "Glass.png", "Caregivers.png", "Medical%20Plan.png", "Float.png"):
-        assert f"/static/{icon}" in html
+        assert f"/static/art/silvercare_icons-new/{icon}" in html
 
 
 def test_the_display_panel_has_light_and_dark_mode_buttons(browser):
