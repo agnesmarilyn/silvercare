@@ -19,7 +19,7 @@ from flask import (
 )
 
 from silvercare import auth
-from silvercare.activities import CATEGORY_KEYS, utc_iso, when
+from silvercare.activities import CATEGORY_KEYS, activity_icon, utc_iso, when
 from silvercare.auth import current_user, login_required
 
 BOOKED, ALREADY, FULL, CLOSED = "booked", "already", "full", "closed"
@@ -164,6 +164,7 @@ def my_bookings():
         {
             "id": r["activity_id"],
             "title": r["title"],
+            "icon": activity_icon(r["title"]),
             "place": r["place"],
             "starts_at_iso": utc_iso(r["starts_at"]),
             "when": when(r["starts_at"]),

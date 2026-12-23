@@ -7,7 +7,8 @@
   <div class="today-list">
     {% for booking in bookings %}
     <article class="today-event">
-      <div>
+      <div class="my-plan-activity">
+        {% if booking.icon %}<img class="activity-icon" alt="" src="{{ url_for('static', filename='art/' + booking.icon) }}">{% endif %}
         <h2 data-db="act:{{ booking.title }}">{{ booking.title }}</h2>
         <p><time data-datetime="{{ booking.starts_at_iso }}">{{ booking.when }}</time><br><span data-db="plc:{{ booking.place }}">{{ booking.place }}</span></p>
       </div>
