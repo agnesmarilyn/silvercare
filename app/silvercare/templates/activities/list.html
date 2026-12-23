@@ -69,14 +69,6 @@
                 </div>
               {% else %}
                 <div>
-                  {% if activity.booked_by_me %}
-                  {% elif activity.full %}
-                    <span class="tag" data-i="full">{{ translations.en.full }}</span>
-                  {% else %}
-                    <span class="tag"
-                          data-i="placesLeft"
-                          data-n="{{ activity.places_count }}">{{ activity.places }}</span>
-                  {% endif %}
                   {% if activity.icon %}
                   <img class="activity-icon" alt=""
                        src="{{ url_for('static', filename='art/' + activity.icon) }}">
@@ -97,25 +89,26 @@
                     </p>
                   {% endif %}
                 </div>
-                {% if can_book %}
-                  {% if activity.booked_by_me %}
-                    <div class="card-actions">
-                      <span class="tag" data-i="youAreBooked">{{ translations.en.youAreBooked }}</span>
-                      <a class="page-button"
-                         href="/activities?category={{ chosen.key if chosen else activity.category }}&amp;cancel={{ activity.id }}"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden" data-db="act:{{ activity.title }}"> {{ activity.title }}</span></a>
-                    </div>
-                  {% elif not activity.full %}
-                    <form method="post" action="/activities/{{ activity.id }}/book">
-                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                      <input type="hidden" name="return_to" value="activities">
-                      <input type="hidden" name="category" value="{{ chosen.key if chosen else '' }}">
-                      <button class="page-button" type="submit">
-                        <span data-i="bookButton">{{ translations.en.bookButton }}</span>
-                        <span class="visually-hidden" data-db="act:{{ activity.title }}"> {{ activity.title }}</span>
-                      </button>
-                    </form>
-                  {% endif %}
-                {% endif %}
+                <div class="card-actions">
+  {% if activity.booked_by_me %}
+    {% if can_book %}
+      <span class="tag" data-i="youAreBooked">{{ translations.en.youAreBooked }}</span>
+      <a class="page-button" href="/activities?category={{ chosen.key if chosen else activity.category }}&amp;cancel={{ activity.id }}"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden" data-db="act:{{ activity.title }}"> {{ activity.title }}</span></a>
+    {% endif %}
+  {% elif activity.full %}
+    <span class="tag" data-i="full">{{ translations.en.full }}</span>
+  {% else %}
+    <span class="tag" data-i="placesLeft" data-n="{{ activity.places_count }}">{{ activity.places }}</span>
+    {% if can_book %}
+      <form method="post" action="/activities/{{ activity.id }}/book">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="return_to" value="activities">
+        <input type="hidden" name="category" value="{{ chosen.key if chosen else '' }}">
+        <button class="page-button" type="submit"><span data-i="bookButton">{{ translations.en.bookButton }}</span><span class="visually-hidden" data-db="act:{{ activity.title }}"> {{ activity.title }}</span></button>
+      </form>
+    {% endif %}
+  {% endif %}
+</div>
               {% endif %}
             </article>
           {% endfor %}
@@ -131,7 +124,7 @@
     en: {
       "Bishan MRT exit B: cross to the park entrance": "Bishan MRT Station Exit B: Cross over to the Park entrance",
       "Bishan MRT exit B; cross to the park entrance": "Bishan MRT Station Exit B: Cross over to the Park entrance",
-      "Bus 52 to the riverside; meet at Gate 2": "Naik Bas 52 ke Laluan Tepi Sungai: Berkumpul di Pintu 2",
+      "Bus 52 to the riverside; meet at Gate 2": "Take Bus 52 to the riverside: Meet at Gate 2",
       "Ang Mo Kio MRT; 2-minute walk": "Ang Mo Kio MRT Station: 2-minute walk",
       "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT Station",
       "Bus 71 to Ang Mo Kio; lift to Room 1": "Take Bus 71 to Ang Mo Kio: Take lift to Room 1",
