@@ -181,10 +181,12 @@ def test_places_left_never_goes_below_zero(browser, activities):
     activities.rows = [{**CRAFT, "booked": 9}]
     browser.login("rani")
     html = page(browser)
-    card = html.split("<article")[1]
-    before_title = card.split("Craft hour")[0]
-    places = before_title.split('<span class="tag"')[1].split(">", 1)[1].split("</span>")[0]
-    assert places.strip() == "Full"
+    title = '<h2 data-db="act:Craft hour">'
+    title_position = html.index(title)
+    card_start = html.rfind("<article", 0, title_position)
+    card_end = html.index("</article>", title_position)
+    card = html[card_start:card_end]
+    assert '<span class="tag" data-i="full">Full</span>' in card
 
 
 def test_it_asks_only_for_activities_from_now_on(browser, activities):
