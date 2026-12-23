@@ -642,3 +642,5 @@ body.dark .page-button--danger:hover {
 }
 
 .account-facts dt { font-weight: 700; }
+
+.account-facts dd { font-weight: 400; }
