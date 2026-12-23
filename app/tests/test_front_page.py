@@ -146,7 +146,7 @@ def test_the_home_cards_show_the_next_unseen_reminder(browser):
     assert "Take afternoon medicine" in html
     assert "Old reminder" not in html
     assert 'href="/reminders"' in html
-    assert "/static/art/pill.svg" in html
+    assert "/static/art/silvercare_icons-new/pill.png" in html
 
 
 def test_a_senior_with_no_bookings_or_reminders_sees_friendly_text():
