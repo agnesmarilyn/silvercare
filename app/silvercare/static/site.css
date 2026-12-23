@@ -1948,3 +1948,20 @@ html[lang^="ta"] .self-help .phrase > span {
 .today-event > .my-plan-activity .my-plan-details p {
   text-align: left !important;
 }
+
+/* Messages: "Find another activity" on the right, vertically centred */
+@media (min-width: 701px) {
+  .today-event.message:has(a[data-i="findAnother"]) {
+    position: relative !important;
+    padding-right: 280px !important;
+  }
+  .today-event.message a[data-i="findAnother"] {
+    position: absolute !important;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%) !important;
+    max-width: 232px;
+    margin: 0 !important;
+    text-align: center;
+  }
+}
