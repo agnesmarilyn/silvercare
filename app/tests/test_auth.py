@@ -648,7 +648,7 @@ def test_a_paused_database_shows_a_friendly_page_not_a_crash(clock):
     page = response.get_data(as_text=True)
     assert response.status_code == 503
     assert response.headers["Retry-After"] == "30"
-    assert "waking up" in page
+    assert "starting up" in page
     assert "Traceback" not in page and "not currently available" not in page
 
 
