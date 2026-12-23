@@ -1,6 +1,7 @@
 <article class="today-event message{% if not message.read %} is-new{% endif %}">
   <div>
     {% if message.read %}<span class="tag" data-i="messageRead">{{ translations.en.messageRead }}</span>{% else %}<span class="tag" data-i="messageNew">{{ translations.en.messageNew }}</span>{% endif %}
+    {% if message.icon %}<img class="activity-icon" alt="" src="{{ url_for('static', filename='art/' + message.icon) }}">{% endif %}
     <h2 data-i="messageCancelled">{{ translations.en.messageCancelled }}</h2>
     <p class="message-event"><strong data-db="act:{{ message.title }}">{{ message.title }}</strong><br>
       <time data-datetime="{{ message.starts_at_iso }}">{{ message.when }}</time><br>

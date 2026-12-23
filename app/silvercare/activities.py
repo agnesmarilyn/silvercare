@@ -30,6 +30,7 @@ ICONS = (
     ("movie", "MM.png"),
     ("phone", "PSC.png"),
     ("craft", "watercolour-palette.png"),
+    ("chair yoga", "Cheerful Senior Chair Yoga Stretch-1.png"),
     ("yoga", "Yoga.png"),
     ("board game", "BG.png"),
     ("walk", "walk.png"),

@@ -256,7 +256,18 @@
     "seniorHelpLabel": "What help do you need",
     "act:Yoga": "Yoga",
     "act:Tai Chi in the park": "Tai Chi in the Park",
-    "act:Tea and Chit-Chat session": "Tea and Chit-Chat Session"
+    "act:Tea and Chit-Chat session": "Tea and Chit-Chat Session",
+    "act:Teatime and Chit-Chat Session": "Teatime and Chit-Chat Session",
+    "act:Craft Hour": "Craft Hour",
+    "act:Tai Chi in the Park": "Tai Chi in the Park",
+    "act:Tea and Chit-Chat Session": "Tea and Chit-Chat Session",
+    "act:Phone Skills Class": "Phone Skills Class",
+    "act:Karaoke Afternoon": "Karaoke Afternoon",
+    "act:Walking Club": "Walking Club",
+    "act:Chair Yoga": "Chair Yoga",
+    "act:Board Games": "Board Games",
+    "act:Gardening Morning": "Gardening Morning",
+    "act:Movie Matinee": "Movie Matinee"
   },
   "zh": {
     "needHelp": "协助",
@@ -375,7 +386,7 @@
     "noBookingsYet": "没有任何预约。",
     "findActivity": "寻找活动",
     "toJoin": "报名参加。",
-    "careHeading": "您需要什么帮助",
+    "careHeading": "您需要什么协助",
     "careMessageLabel": "留言",
     "yourRequests": "请求",
     "sent": "已发送",
@@ -483,7 +494,7 @@
     "wrongCurrentPassword": "密码不正确。",
     "tooManyTries": "错误次数过多。请稍等15分钟。",
     "myCareRequests": "协助",
-    "helpKindPrompt": "您需要什么协助？",
+    "helpKindPrompt": "您需要什么协助",
     "helpCallMe": "拨电话给我",
     "helpRide": "接送服务",
     "helpHomeHelp": "居家协助",
@@ -515,7 +526,18 @@
     "seniorHelpLabel": "????????",
     "act:Yoga": "瑜伽",
     "act:Tai Chi in the park": "公园太极",
-    "act:Tea and Chit-Chat session": "品茶聊天活动"
+    "act:Tea and Chit-Chat session": "品茶聊天活动",
+    "act:Craft Hour": "手工艺活动",
+    "act:Tai Chi in the Park": "公园太极",
+    "act:Tea and Chit-Chat Session": "品茶聊天活动",
+    "act:Phone Skills Class": "手机技能课程",
+    "act:Karaoke Afternoon": "卡拉OK歌唱活动",
+    "act:Walking Club": "健步小组",
+    "act:Chair Yoga": "椅子瑜伽",
+    "act:Board Games": "桌上游戏",
+    "act:Gardening Morning": "晨间园艺活动",
+    "act:Movie Matinee": "午后电影放映",
+    "act:Teatime and Chit-Chat Session": "品茶聊天活动"
   },
   "ms": {
     "needHelp": "Dapatkan Bantuan",
@@ -774,7 +796,18 @@
     "seniorHelpLabel": "Apakah bantuan yang anda perlukan?",
     "act:Yoga": "Yoga",
     "act:Tai Chi in the park": "Tai Chi di Taman",
-    "act:Tea and Chit-Chat session": "Sesi Minum Teh dan Berbual"
+    "act:Tea and Chit-Chat session": "Sesi Minum Teh dan Berbual",
+    "act:Craft Hour": "Waktu Kraf Tangan",
+    "act:Tai Chi in the Park": "Tai Chi Di Taman",
+    "act:Tea and Chit-Chat Session": "Sesi Minum Teh dan Berbual",
+    "act:Phone Skills Class": "Kelas Kemahiran Telefon",
+    "act:Karaoke Afternoon": "Aktiviti Nyanyian Karaoke",
+    "act:Walking Club": "Kelab Berjalan Kaki",
+    "act:Chair Yoga": "Yoga Kerusi",
+    "act:Board Games": "Permainan Papan",
+    "act:Gardening Morning": "Aktiviti Berkebun pada Waktu Pagi",
+    "act:Movie Matinee": "Tayangan Filem pada Waktu Siang",
+    "act:Teatime and Chit-Chat Session": "Sesi Minum Teh dan Berbual"
   },
   "ta": {
     "needHelp": "உதவி பெறுக",
@@ -1033,6 +1066,17 @@
     "seniorHelpLabel": "?????????? ???? ???? ?????",
     "act:Yoga": "யோகா",
     "act:Tai Chi in the park": "பூங்காவில் தாய் சி",
-    "act:Tea and Chit-Chat session": "தேநீர் அருந்தி உரையாடும் நிகழ்வு"
+    "act:Tea and Chit-Chat session": "தேநீர் அருந்தி உரையாடும் நிகழ்வு",
+    "act:Craft Hour": "கைவினை நேரம்",
+    "act:Tai Chi in the Park": "பூங்காவில் தாய் சி",
+    "act:Tea and Chit-Chat Session": "தேநீர் அருந்தி உரையாடும் நிகழ்வு",
+    "act:Phone Skills Class": "கைப்பேசி திறன் வகுப்பு",
+    "act:Karaoke Afternoon": "கரோக்கி பாடல் நிகழ்ச்சி",
+    "act:Walking Club": "நடைப்பயிற்சிக் குழு",
+    "act:Chair Yoga": "நாற்காலி யோகா",
+    "act:Board Games": "பலகை விளையாட்டுகள்",
+    "act:Gardening Morning": "காலை நேரத் தோட்டக்கலை",
+    "act:Movie Matinee": "பகல் நேரத் திரைப்படக் காட்சி",
+    "act:Teatime and Chit-Chat Session": "தேநீர் அருந்தி உரையாடும் நிகழ்வு"
   }
 }
