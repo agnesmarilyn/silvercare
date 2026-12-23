@@ -2121,3 +2121,71 @@ html[lang="ta-SG"] .category-tiles > .tile > .category-badge {
     min-height: 56px !important;
   }
 }
+
+/* === DRY SilverCare Card Alignment (en, ms, zh, ta | web & mobile) === */
+:is(html[lang^="ta"], html[lang^="zh"]) :is(.category-tiles > .tile, .today-event, .message) {
+  line-height: 1.5;
+}
+
+.category-tiles > .tile {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  min-height: 180px;
+  height: auto !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+}
+
+.category-tiles > .tile > .category-badge {
+  position: static !important;
+  align-self: flex-end !important;
+  min-height: 24px;
+  margin: 0 0 2px auto !important;
+}
+
+.category-tiles > .tile > img[data-tile-icon] {
+  width: 64px !important;
+  height: 64px !important;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+}
+
+:is(.activity-icon-stack > .today-event, .today-event:has(> .my-plan-activity)) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+}
+
+.today-event > .my-plan-activity,
+.message .message-body {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 14px !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left !important;
+}
+
+:is(.today-event, .message .message-body) > .activity-icon {
+  width: 64px !important;
+  height: 64px !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 640px) {
+  :is(.activity-icon-stack > .today-event, .today-event:has(> .my-plan-activity), .message .message-body) {
+    flex-wrap: wrap;
+  }
+  :is(.category-tiles > .tile > img[data-tile-icon], .today-event .activity-icon, .message .message-body > .activity-icon) {
+    width: 56px !important;
+    height: 56px !important;
+  }
+}
