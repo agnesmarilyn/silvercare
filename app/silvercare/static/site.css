@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --ink: #173c35;
   --green: #1d6454;
   --green-strong: #1d6454;
@@ -1656,143 +1656,152 @@ body img[src*="public-transport.png"][src], body img[src*="food-ordering.png"][s
 }
 
 /* === SILVERCARE UI ALIGNMENT (EN/MS/ZH/TA, WEB & MOBILE) === */
-/* Request 1: Self Help ? equal icon slot, proportional Internet Banking & YouTube, aligned first word */
-:is(.self-help-grid, .self-help-list, [class*="self-help"] :is(ul, div)) > :is(a, button, li, .self-help-card, .self-help-item) {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  height: auto;
-  min-height: 4.5rem;
-  overflow: hidden;
-  text-align: left;
+
+/* --- Request 1: Activities category cards (/activities) --- */
+.category-card,
+.activity-category {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
 }
 
-:is(.self-help-grid, .self-help-list, .self-help-card, .self-help-item, [class*="self-help"]) img {
-  flex: 0 0 3.5rem;
-  width: 3.5rem;
-  height: 2.5rem;
-  object-fit: contain;
-  display: block;
-  margin: 0;
-}
-
-:is(.self-help-grid, .self-help-list, .self-help-card, .self-help-item, [class*="self-help"]) :is(span, strong, .label, .title) {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  line-height: 1.3;
-}
-
-/* Request 2: Activities category cards ? keep status pill out of the icon */
 .category-card .tag,
 .activity-category .tag,
 [class*="category"] .tag {
-  position: static !important;
-  margin-bottom: 0.5rem;
-  display: inline-block;
-}
-
-/* Request 3: Messages ? icon on the left in both Web and Mobile, badge above heading */
-.message .message-body {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 0.9rem;
-  width: 100%;
-}
-
-.message .activity-icon {
-  order: -1;
+  position: absolute !important;
+  top: 0.75rem !important;
+  right: 0.75rem !important;
+  margin: 0 !important;
   float: none !important;
-  margin: 0 0.25rem 0 0 !important;
-  flex: 0 0 3.5rem;
-  width: 3.5rem;
-  height: 2.5rem;
-  object-fit: contain;
-  display: block;
+  z-index: 2;
 }
 
-.message .message-content {
-  flex: 1;
+.category-card img,
+.category-card .activity-icon,
+.category-card .category-icon,
+.activity-category img,
+.activity-category .activity-icon {
+  display: block !important;
+  width: 4rem !important;
+  height: 4rem !important;
+  min-width: 4rem !important;
+  min-height: 4rem !important;
+  object-fit: contain !important;
+  margin: 0 auto 0.6rem !important;
+  flex-shrink: 0 !important;
+}
+
+/* --- Request 2: Messages handphone icon (/messages) --- */
+.message .message-body {
+  flex: 1 1 auto;
   min-width: 0;
-  text-align: left;
 }
 
-.message .message-content .tag {
-  display: inline-block;
-  margin-bottom: 0.35rem;
+.message img,
+.message .message-icon,
+.message .activity-icon {
+  width: 3.5rem !important;
+  height: 3.5rem !important;
+  min-width: 3.5rem !important;
+  min-height: 3.5rem !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
 }
 
-/* My Plan & cross-language alignment (EN, MS, ZH, TA) */
-.today-event {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+/* --- Request 3: Care / Self Help cards (/care) - equal icons & same-row text alignment --- */
+.my-plan-activity,
+.self-help-card,
+.self-help-item,
+.help-card,
+.care-card,
+.shortcut-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 1rem !important;
+  text-align: left !important;
 }
 
-.my-plan-activity {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  flex: 1;
-  min-width: 0;
-  text-align: left;
+.my-plan-activity .activity-icon,
+.my-plan-activity img,
+.self-help-card img,
+.self-help-item img,
+.help-card img,
+.care-card img,
+.shortcut-card img,
+.self-help-card .icon,
+.self-help-item .icon,
+.help-card .icon,
+.care-card .icon,
+.shortcut-card .icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 3.5rem !important;
+  height: 3.5rem !important;
+  min-width: 3.5rem !important;
+  min-height: 3.5rem !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
 }
 
 .my-plan-activity .my-plan-details {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
-  text-align: left;
 }
 
 .my-plan-activity .my-plan-details h2,
 .my-plan-activity .my-plan-details p {
-  margin: 0;
-  text-align: left;
+  margin-left: 0;
+  margin-right: 0;
 }
 
-:is([lang="en"], [lang="ms"], [lang^="zh"], [lang="ta"]) :is(
-  .my-plan-activity,
-  .my-plan-details,
-  .message .message-body,
-  .message .message-content,
-  [class*="self-help"]
-) {
-  text-align: left;
-}
-
-:is([lang="ta"]) :is(.self-help-grid, .self-help-list, .self-help-card, .self-help-item, [class*="self-help"]) :is(span, strong, .label, .title) {
-  font-size: 0.95rem;
-  line-height: 1.35;
-}
-
+/* --- Responsive: Mobile (<= 640px) --- */
 @media (max-width: 640px) {
-  .today-event:not(.message) {
-    flex-direction: column;
-    align-items: stretch;
+  .category-card img,
+  .category-card .activity-icon,
+  .category-card .category-icon,
+  .activity-category img,
+  .activity-category .activity-icon {
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    min-width: 3.25rem !important;
+    min-height: 3.25rem !important;
   }
 
-  .my-plan-activity {
-    gap: 0.7rem;
-  }
-
-  .message .message-body {
-    gap: 0.75rem;
-  }
-
+  .message img,
+  .message .message-icon,
   .message .activity-icon,
-  :is(.self-help-grid, .self-help-list, .self-help-card, .self-help-item, [class*="self-help"]) img {
-    flex: 0 0 2.85rem;
-    width: 2.85rem;
-    height: 2.15rem;
+  .my-plan-activity .activity-icon,
+  .my-plan-activity img,
+  .self-help-card img,
+  .self-help-item img,
+  .help-card img,
+  .care-card img,
+  .shortcut-card img,
+  .self-help-card .icon,
+  .self-help-item .icon,
+  .help-card .icon,
+  .care-card .icon,
+  .shortcut-card .icon {
+    width: 3rem !important;
+    height: 3rem !important;
+    min-width: 3rem !important;
+    min-height: 3rem !important;
   }
 
-  :is([lang="ta"]) :is(.self-help-grid, .self-help-list, .self-help-card, .self-help-item, [class*="self-help"]) :is(span, strong, .label, .title) {
-    font-size: 0.88rem;
-    line-height: 1.32;
+  .my-plan-activity,
+  .self-help-card,
+  .self-help-item,
+  .help-card,
+  .care-card,
+  .shortcut-card {
+    gap: 0.75rem !important;
   }
 }
+
 /* === END SILVERCARE UI ALIGNMENT === */
