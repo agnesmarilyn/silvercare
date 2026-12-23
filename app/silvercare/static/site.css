@@ -1919,3 +1919,32 @@ html[lang^="ta"] .self-help .phrase > span {
     flex-basis: 56px;
   }
 }
+
+
+/* Bookings: stack icon above left-aligned activity details */
+.today-event > .my-plan-activity {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  text-align: left !important;
+}
+
+.today-event > .my-plan-activity .activity-icon {
+  display: block !important;
+  align-self: flex-start !important;
+  margin: 0 0 4px 0 !important;
+  object-fit: contain !important;
+}
+
+.today-event > .my-plan-activity .my-plan-details {
+  width: 100%;
+  min-width: 0;
+  text-align: left !important;
+}
+
+.today-event > .my-plan-activity .my-plan-details h2,
+.today-event > .my-plan-activity .my-plan-details p {
+  text-align: left !important;
+}
