@@ -19,7 +19,7 @@ KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category", "
 # key, English name, picture. The key is what the database stores.
 CATEGORIES = (
     ("exercise", "Exercise", "art/silvercare_icons-new/Cheerful Senior Chair Yoga Stretch-1.png"),
-    ("learning", "Learning", "art/reading.png"),
+    ("learning", "Learning", "art/silvercare_icons-new/Reading.png"),
     ("social", "Social & Food", "art/silvercare_icons-new/kampung-makan.png"),
     ("arts", "Arts & Music", "art/silvercare_icons-new/watercolour-palette.png"),
 )
