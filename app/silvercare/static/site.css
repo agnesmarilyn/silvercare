@@ -657,9 +657,9 @@ html[lang^=ta] .today h1 {
 }
 
 .phrase {
-  height: 72px;
-  box-sizing: border-box;
   min-height: 72px;
+  height: auto;
+  box-sizing: border-box;
   padding: 14px;
   border: 2px solid var(--line);
   border-radius: 17px;
@@ -668,6 +668,15 @@ html[lang^=ta] .today h1 {
   font-weight: 800;
   text-align: left;
   cursor: pointer;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.phrase > span {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
 }
 
 .bank-logo {
@@ -1639,7 +1648,7 @@ form label:has(input[type="radio"]) {
 }
 
 @media (max-width: 600px) { .weather-strip { display: flex !important; flex-wrap: wrap !important; height: auto !important; max-width: 100% !important; box-sizing: border-box; overflow: hidden; row-gap: 4px; justify-content: center; } .weather-strip > span { white-space: normal !important; min-width: 0; max-width: 100%; overflow-wrap: break-word; } }
-body img[src*="public-transport.png"][src], body img[src*="food-ordering.png"][src], body img[src*="online-shopping.png"][src] { width: 68px !important; height: 68px !important; max-width: none !important; max-height: none !important; object-fit: contain; flex-shrink: 0; } body img[src*="mewatch.png"][src] { width: 84px !important; height: 84px !important; max-width: none !important; max-height: none !important; object-fit: contain; flex-shrink: 0; } body img[src*="/DBS.png"][src], body img[src*="/UOB.png"][src], body img[src*="/OCBC.png"][src], body img[src*="/FP.png"][src], body img[src*="/CS.png"][src], body img[src*="/SS.png"][src] { width: 100px !important; height: 44px !important; max-width: none !important; max-height: none !important; object-fit: contain; flex-shrink: 0; } @media (max-width: 600px) { body img[src*="public-transport.png"][src], body img[src*="food-ordering.png"][src], body img[src*="online-shopping.png"][src] { width: 48px !important; height: 48px !important; } body img[src*="mewatch.png"][src] { width: 60px !important; height: 60px !important; } body img[src*="/DBS.png"][src], body img[src*="/UOB.png"][src], body img[src*="/OCBC.png"][src], body img[src*="/FP.png"][src], body img[src*="/CS.png"][src], body img[src*="/SS.png"][src] { width: 76px !important; height: 34px !important; } }
+body img[src*="public-transport.png"][src], body img[src*="food-ordering.png"][src], body img[src*="online-shopping.png"][src] { width: 68px !important; height: 68px !important; max-width: none !important; max-height: none !important; object-fit: contain; flex-shrink: 0; } body img[src*="mw.png"][src] { width: 84px !important; height: 84px !important; max-width: none !important; max-height: none !important; object-fit: contain; flex-shrink: 0; } body img[src*="/DBS.png"][src], body img[src*="/UOB.png"][src], body img[src*="/OCBC.png"][src], body img[src*="/FP.png"][src], body img[src*="/CS.png"][src], body img[src*="/SS.png"][src] { width: 100px !important; height: 44px !important; max-width: none !important; max-height: none !important; object-fit: contain; flex-shrink: 0; } @media (max-width: 600px) { body img[src*="public-transport.png"][src], body img[src*="food-ordering.png"][src], body img[src*="online-shopping.png"][src] { width: 48px !important; height: 48px !important; } body img[src*="mw.png"][src] { width: 60px !important; height: 60px !important; } body img[src*="/DBS.png"][src], body img[src*="/UOB.png"][src], body img[src*="/OCBC.png"][src], body img[src*="/FP.png"][src], body img[src*="/CS.png"][src], body img[src*="/SS.png"][src] { width: 76px !important; height: 34px !important; } }
 
 /* My Plan: show the activity's own icon above its name. */
 .my-plan-activity .activity-icon {
@@ -1805,3 +1814,40 @@ body img[src*="public-transport.png"][src], body img[src*="food-ordering.png"][s
 }
 
 /* === END SILVERCARE UI ALIGNMENT === */
+
+/* Align all Self Help icons consistently */
+.self-help .phrase .reminder-icon {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+
+/* Tamil Self Help: keep all six boxes equal */
+html[lang^="ta"] .self-help .phrasegrid {
+  grid-auto-rows: 92px;
+}
+
+html[lang^="ta"] .self-help a.phrase {
+  height: 92px !important;
+  min-height: 92px !important;
+  max-height: 92px !important;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  gap: 12px;
+  align-items: center;
+}
+
+html[lang^="ta"] .self-help .phrase > span {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

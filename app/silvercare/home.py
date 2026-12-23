@@ -6,21 +6,21 @@ from silvercare.activities import SINGAPORE, utc_iso, when
 
 # The picture for an activity, chosen from its title. Others get no picture.
 ICONS = (
-    ("yoga", "Yoga.png"),
-    ("board game", "BG.png"),
-    ("walk", "walk.png"),
-    ("tea and chat", "TCC.png"),
-    ("teatime", "TCC.png"),
-    ("tai chi", "Taichi.png"),
-    ("garden", "sunflower.png"),
-    ("karaoke", "ktv.png"),
-    ("sing", "ktv.png"),
-    ("kampung", "kampung-makan.png"),
-    ("makan", "kampung-makan.png"),
-    ("paint", "watercolour-palette.png"),
-    ("garden", "sunflower.png"),
-    ("karaoke", "ktv.png"),
-    ("sing", "ktv.png"),
+    ("yoga", "silvercare_icons-new/Yoga.png"),
+    ("board game", "silvercare_icons-new/BG.png"),
+    ("walk", "silvercare_icons-new/walk.png"),
+    ("tea and chat", "silvercare_icons-new/TCC.png"),
+    ("teatime", "silvercare_icons-new/TCC.png"),
+    ("tai chi", "silvercare_icons-new/Taichi.png"),
+    ("garden", "silvercare_icons-new/sunflower.png"),
+    ("karaoke", "silvercare_icons-new/ktv.png"),
+    ("sing", "silvercare_icons-new/ktv.png"),
+    ("kampung", "silvercare_icons-new/kampung-makan.png"),
+    ("makan", "silvercare_icons-new/kampung-makan.png"),
+    ("paint", "silvercare_icons-new/watercolour-palette.png"),
+    ("garden", "silvercare_icons-new/sunflower.png"),
+    ("karaoke", "silvercare_icons-new/ktv.png"),
+    ("sing", "silvercare_icons-new/ktv.png"),
 )
 MAX_BOOKINGS = 2
 
