@@ -11,7 +11,7 @@ from datetime import UTC
 from flask import Blueprint, abort, current_app, redirect, render_template, request
 
 from silvercare import auth
-from silvercare.activities import SINGAPORE, utc_iso, when
+from silvercare.activities import SINGAPORE, activity_icon, utc_iso, when
 from silvercare.auth import current_user, login_required
 
 HOME_LIMIT = 2
@@ -123,6 +123,7 @@ def message_cards(rows):
         {
             "id": row["id"],
             "title": row["title"],
+            "icon": activity_icon(row["title"]),
             "place": row["place"],
             "when": when(row["starts_at"]),
             "starts_at_iso": utc_iso(row["starts_at"]),
