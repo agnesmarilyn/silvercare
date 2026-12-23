@@ -27,6 +27,8 @@ CATEGORY_KEYS = tuple(key for key, _name, _picture in CATEGORIES)
 DEFAULT_CATEGORY = "social"
 # The picture for an activity, chosen from its title.
 ICONS = (
+    ("movie", "MM.png"),
+    ("phone", "PSC.png"),
     ("craft", "watercolour-palette.png"),
     ("yoga", "Yoga.png"),
     ("board game", "BG.png"),
