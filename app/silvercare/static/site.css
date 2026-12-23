@@ -1973,7 +1973,7 @@ html[lang^="ta"] .self-help .phrase > span {
   text-align: left !important;
 }
 
-/* All activity categories: icon directly above and aligned with the activity title. */
+/* Exercise, Social and Arts: icon directly above the activity title. */
 .activity-icon-stack > .today-event > div:first-child:not(.my-plan-activity) {
   display: flex !important;
   flex-direction: column !important;
@@ -1983,141 +1983,12 @@ html[lang^="ta"] .self-help .phrase > span {
 
 .activity-icon-stack > .today-event > div:first-child:not(.my-plan-activity) > .activity-icon {
   display: block !important;
-  order: 0 !important;
   align-self: flex-start !important;
   margin: 0 0 8px 0 !important;
 }
 
-.activity-icon-stack > .today-event > div:first-child:not(.my-plan-activity) > h2 {
-  width: 100%;
-  margin-top: 0 !important;
-  text-align: left !important;
-}
-
+.activity-icon-stack > .today-event > div:first-child:not(.my-plan-activity) > h2,
 .activity-icon-stack > .today-event > div:first-child:not(.my-plan-activity) > p {
   width: 100%;
   text-align: left !important;
-}
-
-/* Tamil only: keep the booking badge in its own space above the icon. */
-html[lang="ta-SG"] .category-tiles > .tile > .category-badge {
-  position: static !important;
-  align-self: flex-end !important;
-  max-width: 100%;
-  box-sizing: border-box;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  margin: 0 0 2px auto;
-}
-
-/* Web activity listings: follow the approved mobile layout */
-@media (min-width: 641px) {
-  .activity-icon-stack > .today-event {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: flex-start !important;
-    gap: 12px !important;
-  }
-
-  .activity-icon-stack > .today-event > div:first-child:not(.my-plan-activity) {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    text-align: left !important;
-  }
-
-  .activity-icon-stack > .today-event .activity-icon {
-    order: 0 !important;
-    align-self: flex-start !important;
-    margin: 0 0 8px 0 !important;
-  }
-
-  .activity-icon-stack > .today-event h2,
-  .activity-icon-stack > .today-event p {
-    width: 100% !important;
-    text-align: left !important;
-  }
-
-  .activity-icon-stack > .today-event h2 {
-    margin: 0 0 6px !important;
-  }
-
-  .activity-icon-stack > .today-event > .card-actions {
-    width: 100% !important;
-  }
-}
-/* Activity category tabs: original icon sizes with text wrapping and no overlap */
-.category-tiles > .tile {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  justify-content: flex-start !important;
-  height: auto !important;
-  min-height: 180px;
-  box-sizing: border-box !important;
-  padding: 12px !important;
-  gap: 8px !important;
-  overflow: visible !important;
-}
-
-.category-tiles > .tile > .category-badge {
-  position: static !important;
-  align-self: flex-end !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-  white-space: normal !important;
-  overflow-wrap: anywhere !important;
-  margin: 0 0 2px auto !important;
-}
-
-.category-tiles > .tile > img[data-tile-icon] {
-  width: 64px !important;
-  height: 64px !important;
-  min-width: 64px !important;
-  min-height: 64px !important;
-  max-width: 100% !important;
-  object-fit: contain !important;
-  flex: none !important;
-}
-
-.category-tiles > .tile > span:not(.category-badge) {
-  display: block !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  text-align: left !important;
-  white-space: normal !important;
-  overflow-wrap: anywhere !important;
-  word-break: normal !important;
-  line-height: 1.25 !important;
-}
-
-.category-tiles > .tile > span:not(.category-badge) > span {
-  font-size: 16px !important;
-  line-height: 1.25 !important;
-  overflow-wrap: anywhere !important;
-}
-
-.category-tiles > .tile > span:not(.category-badge) > small {
-  display: block !important;
-  font-size: 12px !important;
-  line-height: 1.25 !important;
-  white-space: normal !important;
-  overflow-wrap: anywhere !important;
-}
-
-@media (max-width: 640px) {
-  .category-tiles > .tile {
-    min-height: 170px;
-    padding: 10px 8px !important;
-  }
-
-  .category-tiles > .tile > img[data-tile-icon] {
-    width: 56px !important;
-    height: 56px !important;
-    min-width: 56px !important;
-    min-height: 56px !important;
-  }
 }
