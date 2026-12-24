@@ -194,3 +194,23 @@ new MutationObserver(refreshAll).observe(document.documentElement, {
   attributes: true,
   attributeFilter: ["lang"]
 });
+
+// Fit weather bar: shrink text, wrap only if 13px is still too wide
+(function () {
+  const strip = document.getElementById("today-weather");
+  if (!strip) return;
+  function fit() {
+    strip.classList.remove("weather-wrap");
+    let size = 18;
+    strip.style.setProperty("font-size", size + "px", "important");
+    while (size > 13 && strip.scrollWidth > strip.clientWidth) {
+      size -= 0.5;
+      strip.style.setProperty("font-size", size + "px", "important");
+    }
+    if (strip.scrollWidth > strip.clientWidth) strip.classList.add("weather-wrap");
+  }
+  new MutationObserver(fit).observe(strip, { childList: true, subtree: true, characterData: true });
+  window.addEventListener("resize", fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+  fit();
+})();
