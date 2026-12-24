@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --ink: #173c35;
   --green: #1d6454;
   --green-strong: #1d6454;
@@ -1974,4 +1974,20 @@ html[lang^="ta"] .category-tiles > .tile > .category-badge {
   font-size: calc(var(--base, 20px) * 0.6) !important;
   line-height: 1.3 !important;
   padding: 2px 8px !important;
+}
+
+.bank-grid .phrase {
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 12px !important;
+}
+.bank-grid .phrase > span {
+  flex: 0 1 auto !important;
+}
+
+
+/* Centre banking and grocery logos with their text */
+.phrasegrid .phrase {
+  justify-content: center !important;
+  text-align: center !important;
 }

@@ -5,13 +5,13 @@
 <section class="today">
   <h1 data-i="navReminders">{{ translations.en.navReminders }}</h1>
   <div class="phrasegrid medical-links">
-    <a class="phrase medical-link" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer">
+    <a class="phrase medical-link" style="justify-content: center !important; text-align: center;" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer">
       <img src="{{ url_for('static', filename='art/silvercare_icons-new/pill.png') }}" alt="" class="reminder-icon">
-      <span data-i="medicationRefill">{{ translations.en.medicationRefill }}</span>
+      <span style="flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere;" data-i="medicationRefill">{{ translations.en.medicationRefill }}</span>
     </a>
-    <a class="phrase medical-link" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer">
+    <a class="phrase medical-link" style="justify-content: center !important; text-align: center;" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer">
       <img src="{{ url_for('static', filename='art/silvercare_icons-new/clinic-appointment.png') }}" alt="" class="reminder-icon">
-      <span data-i="bookMedicalAppointments">{{ translations.en.bookMedicalAppointments }}</span>
+      <span style="flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere;" data-i="bookMedicalAppointments">{{ translations.en.bookMedicalAppointments }}</span>
     </a>
   </div>
   {% if reminders %}

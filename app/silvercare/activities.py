@@ -18,7 +18,7 @@ KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category", "
 
 # key, English name, picture. The key is what the database stores.
 CATEGORIES = (
-    ("exercise", "Exercise", "art/silvercare_icons-new/Cheerful Senior Chair Yoga Stretch-1.png"),
+    ("exercise", "Exercise", "art/silvercare_icons-new/Cheerful_Senior_Chair_Yoga_Stretch-1.png"),
     ("learning", "Learning", "art/silvercare_icons-new/Reading.png"),
     ("social", "Social & Food", "art/silvercare_icons-new/kampung-makan.png"),
     ("arts", "Arts & Music", "art/silvercare_icons-new/watercolour-palette.png"),
@@ -30,7 +30,7 @@ ICONS = (
     ("movie", "silvercare_icons-new/MM.png"),
     ("phone", "silvercare_icons-new/PSC.png"),
     ("craft", "silvercare_icons-new/watercolour-palette.png"),
-    ("chair yoga", "silvercare_icons-new/Cheerful Senior Chair Yoga Stretch-1.png"),
+    ("chair yoga", "silvercare_icons-new/Cheerful_Senior_Chair_Yoga_Stretch-1.png"),
     ("yoga", "silvercare_icons-new/Yoga.png"),
     ("board game", "silvercare_icons-new/BG.png"),
     ("walk", "silvercare_icons-new/walk.png"),
