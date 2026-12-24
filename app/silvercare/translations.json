@@ -1,4 +1,4 @@
-{
+﻿{
   "en": {
     "needHelp": "Get Help",
     "today": "Today",
@@ -220,7 +220,7 @@
     "changePassword": "Change your password",
     "currentPassword": "Current password",
     "newPassword": "New password",
-    "newPasswordAgain": "New password again",
+    "newPasswordAgain": "Enter the new password again",
     "passwordHint": "At least 12 characters are required. Consider using three or four words together that are easier to remember.",
     "otherDevicesNote": "Your other devices will be signed out.",
     "passwordChanged": "Your password has been changed. Your other devices will be signed out.",
@@ -768,7 +768,7 @@
     "changePassword": "Tukar kata laluan anda",
     "currentPassword": "Kata laluan semasa",
     "newPassword": "Kata laluan baharu",
-    "newPasswordAgain": "Kata laluan baharu sekali lagi",
+    "newPasswordAgain": "Masukkan kata laluan baharu sekali lagi",
     "passwordHint": "Sekurang-kurangnya 12 aksara. Tiga atau empat perkataan bersama lebih mudah diingati.",
     "otherDevicesNote": "Peranti anda yang lain akan dilog keluar.",
     "passwordChanged": "Kata laluan anda telah ditukar. Peranti anda yang lain telah dilog keluar.",
@@ -1042,7 +1042,7 @@
     "changePassword": "உங்கள் கடவுச்சொல்லை மாற்றவும்",
     "currentPassword": "தற்போதைய கடவுச்சொல்",
     "newPassword": "புதிய கடவுச்சொல்",
-    "newPasswordAgain": "புதிய கடவுச்சொல் மீண்டும்",
+    "newPasswordAgain": "புதிய கடவுச்சொல்லை மீண்டும் உள்ளிடவும்",
     "passwordHint": "குறைந்தது 12 எழுத்துகள். மூன்று அல்லது நான்கு சொற்களைச் சேர்த்தால் நினைவில் வைப்பது எளிது.",
     "otherDevicesNote": "உங்கள் மற்ற சாதனங்கள் வெளியேற்றப்படும்.",
     "passwordChanged": "உங்கள் கடவுச்சொல் மாற்றப்பட்டது. உங்கள் மற்ற சாதனங்கள் வெளியேற்றப்பட்டன.",
