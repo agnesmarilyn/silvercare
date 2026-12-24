@@ -2,7 +2,9 @@ const WEATHER_ICONS = {
   sun: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="#facc15"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
   moon: `<svg viewBox="0 0 24 24" width="28" height="28" fill="#e2e8f0"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`,
   cloud: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a5 5 0 1 1 1.2-9.85A4 4 0 0 1 18 11a3 3 0 0 1-.5 8z" fill="#cbd5e1"/></svg>`,
-  rain: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a5 5 0 1 1 1.2-9.85A4 4 0 0 1 18 11a3 3 0 0 1-.5 8z" fill="#94a3b8" stroke="#cbd5e1"/><path d="M9 19l-1 3M13 19l-1 3M17 19l-1 3" stroke="#60a5fa"/></svg>`
+  rain: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a5 5 0 1 1 1.2-9.85A4 4 0 0 1 18 11a3 3 0 0 1-.5 8z" fill="#94a3b8" stroke="#cbd5e1"/><path d="M9 19l-1 3M13 19l-1 3M17 19l-1 3" stroke="#60a5fa"/></svg>`,
+  snow: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><path d="M17.5 15H9a5 5 0 1 1 1.2-9.85A4 4 0 0 1 18 7a3 3 0 0 1-.5 8z" fill="#cbd5e1" stroke="#94a3b8"/><path d="M8 18v4M6.3 19l3.4 2M9.7 19l-3.4 2M16 18v4M14.3 19l3.4 2M17.7 19l-3.4 2"/></svg>`,
+  thunder: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 15H9a5 5 0 1 1 1.2-9.85A4 4 0 0 1 18 7a3 3 0 0 1-.5 8z" fill="#94a3b8" stroke="#64748b"/><path d="m13 14-3 5h3l-1 4 5-7h-3l1-2z" fill="#475569" stroke="#475569"/></svg>`
 };
 
 const WEATHER_LABELS = {
@@ -145,14 +147,21 @@ async function updateWeather() {
       const c = data.current;
       const code = c.weather_code;
       const temp = Math.round(c.temperature_2m);
-      const isRain = code >= 51;
-      const isCloudy = !isRain && code >= 3;
-      const isPartlySunny = !isRain && code === 2;
       const isDay = c.is_day === 1;
 
-      if (isRain) {
+      if (code >= 95 && code <= 99) {
+        iconEl.innerHTML = WEATHER_ICONS.thunder;
+      } else if (
+        (code >= 71 && code <= 77) ||
+        (code >= 85 && code <= 86)
+      ) {
+        iconEl.innerHTML = WEATHER_ICONS.snow;
+      } else if (
+        (code >= 51 && code <= 67) ||
+        (code >= 80 && code <= 82)
+      ) {
         iconEl.innerHTML = WEATHER_ICONS.rain;
-      } else if (isCloudy) {
+      } else if (code === 2 || code === 3 || code === 45 || code === 48) {
         iconEl.innerHTML = WEATHER_ICONS.cloud;
       } else {
         iconEl.innerHTML = isDay ? WEATHER_ICONS.sun : WEATHER_ICONS.moon;
@@ -195,21 +204,27 @@ new MutationObserver(refreshAll).observe(document.documentElement, {
   attributeFilter: ["lang"]
 });
 
-// Fit weather bar: shrink text, wrap only if 13px is still too wide
+// Keep the weather text at 18px and wrap when the bar is too narrow.
 (function () {
   const strip = document.getElementById("today-weather");
   if (!strip) return;
+
   function fit() {
+    const content = strip.querySelector(".weather-content");
+    if (!content) return;
+
     strip.classList.remove("weather-wrap");
-    let size = 18;
-    strip.style.setProperty("font-size", size + "px", "important");
-    while (size > 13 && strip.scrollWidth > strip.clientWidth) {
-      size -= 0.5;
-      strip.style.setProperty("font-size", size + "px", "important");
+    if (content.scrollWidth > content.clientWidth) {
+      strip.classList.add("weather-wrap");
     }
-    if (strip.scrollWidth > strip.clientWidth) strip.classList.add("weather-wrap");
   }
-  new MutationObserver(fit).observe(strip, { childList: true, subtree: true, characterData: true });
+
+  new MutationObserver(fit).observe(strip, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+
   window.addEventListener("resize", fit);
   if (document.fonts) document.fonts.ready.then(fit);
   fit();
