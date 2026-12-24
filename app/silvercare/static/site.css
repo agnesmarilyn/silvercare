@@ -1991,3 +1991,12 @@ html[lang^="ta"] .category-tiles > .tile > .category-badge {
   justify-content: center !important;
   text-align: center !important;
 }
+
+/* Bank and supermarket logos: no empty space beside narrow logos */
+body img.phrase-logo[src][alt] {
+  width: auto !important;
+  max-width: 100px !important;
+}
+@media (max-width: 600px) {
+  body img.phrase-logo[src][alt] { max-width: 76px !important; }
+}
