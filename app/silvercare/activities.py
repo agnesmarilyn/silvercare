@@ -20,7 +20,7 @@ KEYS = ("id", "title", "place", "starts_at", "capacity", "booked", "category", "
 CATEGORIES = (
     ("exercise", "Exercise", "art/silvercare_icons-new/Cheerful_Senior_Chair_Yoga_Stretch-1.png"),
     ("learning", "Learning", "art/silvercare_icons-new/Reading.png"),
-    ("social", "Social & Food", "art/silvercare_icons-new/kampung-makan.png"),
+    ("social", "Social & Leisure", "art/silvercare_icons-new/kampung-makan.png"),
     ("arts", "Arts & Music", "art/silvercare_icons-new/watercolour-palette.png"),
 )
 CATEGORY_KEYS = tuple(key for key, _name, _picture in CATEGORIES)

@@ -1992,6 +1992,27 @@ html[lang^="ta"] .category-tiles > .tile > .category-badge {
   text-align: center !important;
 }
 
+/* English only: Find another activity on one line */
+html:lang(en) a[data-i="findAnother"] {
+  white-space: nowrap !important;
+  width: max-content !important;
+  max-width: 100% !important;
+}
+@media (max-width: 600px) {
+  html:lang(en) a[data-i="findAnother"] { font-size: clamp(14px, 4.2vw, 18px) !important; }
+}
+/* Weather bar: centred, one line */
+#today-weather {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: safe center !important;
+  align-items: center !important;
+  column-gap: 0.4em !important;
+  white-space: nowrap !important;
+  text-align: center;
+}
+#today-weather > span { font-size: inherit !important; margin: 0 !important; }
+#today-weather.weather-wrap { flex-wrap: wrap !important; }
 /* Bank and supermarket logos: no empty space beside narrow logos */
 body img.phrase-logo[src][alt] {
   width: auto !important;

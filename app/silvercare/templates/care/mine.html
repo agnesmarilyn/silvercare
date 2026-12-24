@@ -52,7 +52,47 @@
   {% endif %}
 
   <section class="self-help">
-    <h2 data-i="selfHelp">Self Help</h2>
+    <style>
+  /* Malay only: Self Help tiles use the full width */
+  html:lang(ms) .phrasegrid:has(a[target="_blank"]) { grid-template-columns: 1fr !important; }
+
+  /* Web: keep each label on one line */
+  @media (min-width: 601px) {
+    html:lang(ms) .phrasegrid a[target="_blank"] span { white-space: nowrap; }
+  }
+
+  /* Mobile: slightly smaller text so it fits better */
+  @media (max-width: 600px) {
+    html:lang(ms) .phrasegrid a[target="_blank"] span {
+      font-size: clamp(14px, 4.2vw, 18px) !important;
+      letter-spacing: 0;
+    }
+  }
+</style>
+<style>
+  /* All languages: keep icon beside its text, centred together */
+  .phrasegrid a.phrase[target="_blank"] {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+  }
+  .phrasegrid a.phrase[target="_blank"] img {
+    position: static !important;
+    margin: 0 !important;
+    transform: none !important;
+    flex: 0 0 auto !important;
+  }
+  .phrasegrid a.phrase[target="_blank"] span {
+    flex: 0 1 auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    text-align: center;
+  }
+</style>
+<h2 data-i="selfHelp">Self Help</h2>
     <div class="phrasegrid">
       <a class="phrase" style="justify-content: center !important; text-align: center;" href="https://www.mytransport.sg/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/silvercare_icons-new/public-transport.png') }}" alt="" width="28" height="28"> <span style="flex: 0 1 auto;" data-i="publicTransport">Public Transport</span></a>
       <a class="phrase" style="justify-content: center !important; text-align: center;" href="https://food.grab.com/sg/en/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/silvercare_icons-new/food-ordering.png') }}" alt="" width="28" height="28"> <span style="flex: 0 1 auto;" data-i="grabFood">Grab Food</span></a>
