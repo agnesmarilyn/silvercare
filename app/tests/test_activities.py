@@ -91,7 +91,7 @@ def test_signed_in_page_has_language_and_display_controls(browser):
 def test_the_main_page_shows_a_card_for_each_category(browser):
     browser.login("rani")
     html = page(browser, category="")
-    for name in ("Exercise", "Learning", "Social &amp; Food", "Arts &amp; Music"):
+    for name in ("Exercise", "Learning", "Social &amp; Leisure", "Arts &amp; Music"):
         assert name in html
     assert "<h2 data-db=\"act:Craft hour\">" not in html  # activities appear only inside a category
     assert 'href="/activities?category=social"' in html
