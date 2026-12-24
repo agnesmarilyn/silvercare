@@ -8,11 +8,14 @@
       <h1><span data-i="hello">{{ translations.en.hello }}</span> {{ user.display_name }}</h1>
       <div id="today-weather" class="weather-strip" aria-live="polite">
         <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
-        <span id="weather-date"></span>
-        <span class="weather-sep">·</span>
-        <span id="weather-time"></span>
-        <span id="weather-sep-2" hidden>·</span>
-        <span id="weather-info"></span>
+        <div class="weather-content">
+          <span id="weather-date" class="weather-date"></span>
+          <span class="weather-details">
+            <span id="weather-time"></span>
+            <span id="weather-sep-2" hidden>·</span>
+            <span id="weather-info"></span>
+          </span>
+        </div>
       </div>
       <div class="today-list">
         {% set return_home = true %}
