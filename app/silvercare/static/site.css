@@ -1926,7 +1926,7 @@ html[lang^="ta"] .self-help .phrase > span {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
-  justify-content: flex-start !important;
+  justify-content: center !important;
   gap: 8px !important;
   text-align: left !important;
 }
@@ -2018,11 +2018,11 @@ html:lang(en) a[data-i="findAnother"] {
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
-  justify-content: flex-start !important;
+  justify-content: center !important;
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
-  overflow: hidden;
+  overflow-x: clip;
   gap: 0.5rem !important;
   white-space: nowrap !important;
   font-size: 18px !important;
@@ -2073,7 +2073,8 @@ html:lang(en) a[data-i="findAnother"] {
 /* Only switch to two text rows when the content is too wide. */
 #today-weather.weather-wrap .weather-content {
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   white-space: normal;
 }
 
