@@ -265,7 +265,7 @@ def test_the_login_banner_has_square_bottom_corners(browser):
 def test_each_home_tile_has_its_icon(browser):
     browser.login()
     html = text(browser.get("/"))
-    for icon in ("My%20Plan.png", "Glass.png", "Caregivers.png", "Medical%20Plan.png", "Float.png"):
+    for icon in ("My_Plan.png", "Glass.png", "Caregivers.png", "Medical_Plan.png", "Float.png"):
         assert f"/static/art/silvercare_icons-new/{icon}" in html
 
 
