@@ -2113,3 +2113,10 @@ body img.phrase-logo[src][alt] {
 body .phrasegrid .phrase > span {
   flex: 0 1 auto !important;
 }
+
+/* Weather bar: centred; date on top when it needs two lines */
+#today-weather { justify-content: center !important; text-align: center; }
+#today-weather.weather-wrap { flex-wrap: nowrap !important; }
+#today-weather .weather-content { flex: 0 1 auto; justify-content: center; }
+#today-weather.weather-wrap .weather-content { align-items: center; }
+#today-weather.weather-wrap .weather-details { justify-content: center; }
