@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --ink: #173c35;
   --green: #1d6454;
   --green-strong: #1d6454;
@@ -2013,8 +2013,6 @@ html:lang(en) a[data-i="findAnother"] {
 }
 #today-weather > span { font-size: inherit !important; margin: 0 !important; }
 #today-weather.weather-wrap { flex-wrap: wrap !important; }
-<<<<<<< HEAD
-
 /* Weather bar: one line when it fits; two text rows when it needs to wrap. */
 #today-weather {
   display: flex !important;
@@ -2100,7 +2098,7 @@ body .bank-grid img.bank-logo[src] {
   width: auto !important;
   max-width: 100px !important;
 }
-=======
+
 /* Bank and supermarket logos: no empty space beside narrow logos */
 body img.phrase-logo[src][alt] {
   width: auto !important;
@@ -2114,4 +2112,3 @@ body img.phrase-logo[src][alt] {
 body .phrasegrid .phrase > span {
   flex: 0 1 auto !important;
 }
->>>>>>> origin/main
