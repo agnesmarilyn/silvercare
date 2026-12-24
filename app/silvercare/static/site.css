@@ -1991,3 +1991,13 @@ html[lang^="ta"] .category-tiles > .tile > .category-badge {
   justify-content: center !important;
   text-align: center !important;
 }
+
+/* English only: Find another activity on one line */
+html:lang(en) a[data-i="findAnother"] {
+  white-space: nowrap !important;
+  width: max-content !important;
+  max-width: 100% !important;
+}
+@media (max-width: 600px) {
+  html:lang(en) a[data-i="findAnother"] { font-size: clamp(14px, 4.2vw, 18px) !important; }
+}
