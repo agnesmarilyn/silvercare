@@ -2013,3 +2013,11 @@ html:lang(en) a[data-i="findAnother"] {
 }
 #today-weather > span { font-size: inherit !important; margin: 0 !important; }
 #today-weather.weather-wrap { flex-wrap: wrap !important; }
+/* Bank and supermarket logos: no empty space beside narrow logos */
+body img.phrase-logo[src][alt] {
+  width: auto !important;
+  max-width: 100px !important;
+}
+@media (max-width: 600px) {
+  body img.phrase-logo[src][alt] { max-width: 76px !important; }
+}
