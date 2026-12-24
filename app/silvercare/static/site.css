@@ -2013,6 +2013,7 @@ html:lang(en) a[data-i="findAnother"] {
 }
 #today-weather > span { font-size: inherit !important; margin: 0 !important; }
 #today-weather.weather-wrap { flex-wrap: wrap !important; }
+<<<<<<< HEAD
 
 /* Weather bar: one line when it fits; two text rows when it needs to wrap. */
 #today-weather {
@@ -2099,3 +2100,18 @@ body .bank-grid img.bank-logo[src] {
   width: auto !important;
   max-width: 100px !important;
 }
+=======
+/* Bank and supermarket logos: no empty space beside narrow logos */
+body img.phrase-logo[src][alt] {
+  width: auto !important;
+  max-width: 100px !important;
+}
+@media (max-width: 600px) {
+  body img.phrase-logo[src][alt] { max-width: 76px !important; }
+}
+
+/* Self help: keep each icon beside its text, centred together */
+body .phrasegrid .phrase > span {
+  flex: 0 1 auto !important;
+}
+>>>>>>> origin/main
