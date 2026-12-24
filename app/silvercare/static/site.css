@@ -2021,3 +2021,8 @@ body img.phrase-logo[src][alt] {
 @media (max-width: 600px) {
   body img.phrase-logo[src][alt] { max-width: 76px !important; }
 }
+
+/* Self help: keep each icon beside its text, centred together */
+body .phrasegrid .phrase > span {
+  flex: 0 1 auto !important;
+}
