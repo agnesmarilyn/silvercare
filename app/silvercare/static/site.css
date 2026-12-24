@@ -2026,3 +2026,8 @@ body img.phrase-logo[src][alt] {
 body .phrasegrid .phrase > span {
   flex: 0 1 auto !important;
 }
+
+/* Self help: keep each icon beside its text, centred together */
+body .phrasegrid .phrase > span {
+  flex: 0 1 auto !important;
+}
