@@ -2,8 +2,8 @@
 {% block title %}Forgot your password?{% endblock %}
 {% block body %}
 <section class="login-card">
-  <h1>Forgot your password?</h1>
-  <p>Please call or visit the care centre. A staff member will check who you are and give you a one-time code with eight digits. It works once and ends after {{ 15 }} minutes.</p>
+  <h1><span data-i="forgotTitle">{{ translations.en.forgotTitle }}</span></h1>
+  <p><span data-i="forgotBody">{{ translations.en.forgotBody }}</span></p>
   {% if problems %}
   <div class="page-message page-message--error" role="alert">
     {% for problem in problems %}<p>{{ problem }}</p>{% endfor %}
@@ -11,16 +11,16 @@
   {% endif %}
   <form method="post" action="/forgot" data-send-once>
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label class="login-field" for="username">Username</label>
+    <label class="login-field" for="username"><span data-i="forgotUsername">{{ translations.en.forgotUsername }}</span></label>
     <input id="username" name="username" value="{{ username }}" autocomplete="username" maxlength="50" required>
-    <label class="login-field" for="code">One-time code</label>
+    <label class="login-field" for="code"><span data-i="forgotCode">{{ translations.en.forgotCode }}</span></label>
     <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
-    <label class="login-field" for="new_password">New password</label>
+    <label class="login-field" for="new_password"><span data-i="forgotNew">{{ translations.en.forgotNew }}</span></label>
     <input id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
-    <label class="login-field" for="new_password_again">Enter the new password again</label>
+    <label class="login-field" for="new_password_again"><span data-i="forgotAgain">{{ translations.en.forgotAgain }}</span></label>
     <input id="new_password_again" name="new_password_again" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
-    <button class="login-button login-button--plain" type="submit">Change password</button>
+    <button class="login-button login-button--plain" type="submit"><span data-i="forgotButton">{{ translations.en.forgotButton }}</span></button>
   </form>
-  <p class="login-small"><a href="/login">Back to sign in</a></p>
+  <p class="login-small"><a href="/login"><span data-i="forgotBack">{{ translations.en.forgotBack }}</span></a></p>
 </section>
 {% endblock %}
