@@ -7,3 +7,4 @@ input { display: block; width: 100%; box-sizing: border-box; font-size: 1.25rem;
 button { margin-top: 1.5rem; font-size: 1.25rem; padding: 0.7rem 1.4rem; border: 0; border-radius: 0.4rem; background: #1f5f8b; color: #fff; cursor: pointer; }
 a { color: #1f5f8b; }
 .error { color: #8a1c1c; font-weight: 600; }
+.brand img { width: 1.5em; height: 1.5em; vertical-align: middle; }
