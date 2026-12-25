@@ -10,8 +10,29 @@ function setLanguage(language) {
 
   document.querySelectorAll("[data-i]").forEach((element) => {
     const value = words[element.dataset.i];
+
     if (typeof value === "string") {
-      element.textContent = value;
+      if (element.dataset.i === "databaseWakingTitle") {
+        const lineBreaks = {
+          en: ["The system", "is starting up"],
+          ms: ["Sistem sedang", "dimulakan"],
+          ta: ["\u0b95\u0ba3\u0bbf\u0ba9\u0bbf", "\u0ba4\u0bca\u0b9f\u0b99\u0bcd\u0b95\u0bc1\u0b95\u0bbf\u0bb1\u0ba4\u0bc1"]
+        };
+
+        const lines = lineBreaks[language];
+
+        if (lines) {
+          element.replaceChildren(
+            document.createTextNode(lines[0]),
+            document.createElement("br"),
+            document.createTextNode(lines[1])
+          );
+        } else {
+          element.textContent = value;
+        }
+      } else {
+        element.textContent = value;
+      }
     }
   });
 
