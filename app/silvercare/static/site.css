@@ -2197,3 +2197,17 @@ html[lang="ms"] .demo-banner {
 html[lang="zh"] .demo-banner {
   text-align: left !important;
 }
+
+/* Singpass page banner & heading alignment */
+.demo-banner {
+  text-align: left;
+}
+html[lang="ta"] .demo-banner {
+  text-align: center;
+}
+.singpass-title,
+h1[data-i="singpassTitle"],
+h1[data-i*="singpass" i] {
+  font-weight: 700;
+  text-align: center;
+}
