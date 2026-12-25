@@ -2175,7 +2175,7 @@ h1[data-i="forgotTitle"] {
 
 /* Centre My Care Request heading on the Get Help page */
 .today h1[data-i="myCareRequests"] {
-  text-align: center;
+  text-align: left;
 }
 
 /* Centre the public Get Help heading in all languages */
