@@ -1,6 +1,9 @@
 {
   "en": {
     "needHelp": "Get Help",
+    "publicHelpTitle": "Need help?",
+    "publicHelpBody": "If you are unable to sign in, please ask a family member, a caregiver or SilverCare staff to help you create an account.",
+    "publicHelpBack": "Back to sign in",
     "today": "Today",
     "todayMedTitle": "Medication Reminder",
     "todayMedTime": "Today · 2:00 pm · Afternoon",
@@ -275,6 +278,9 @@
   },
   "zh": {
     "needHelp": "协助",
+    "publicHelpTitle": "需要协助吗？",
+    "publicHelpBody": "如果您无法登录，请让家人、看护者或 SilverCare 工作人员协助您注册账户。",
+    "publicHelpBack": "返回登录",
     "today": "今天",
     "todayMedTitle": "服药提醒",
     "todayMedTime": "今天 · 下午2点",
@@ -459,7 +465,7 @@
     "yourName": "姓名",
     "phoneNumber": "电话号码",
     "phoneHint": "请输入8位新加坡电话号码，也可以留空。",
-    "whatHelpsYou": "需要的协助吗",
+    "whatHelpsYou": "需要协助吗",
     "needWheelchair": "轮椅协助",
     "needWalking": "行走协助",
     "needHearing": "听力协助",
@@ -476,7 +482,7 @@
     "askContactFirst": "征求其他人的同意。",
     "contactHint": "填写全部三项，或留空。",
     "notGiven": "未填写",
-    "privacyNote": "只有您和护理协助人员可查看的资料。",
+    "privacyNote": "只有您和SilverCare工作人员可查看资料。",
     "demoDetailsNote": "",
     "languageAndText": "语言和文字大小",
     "thisDeviceOnly": "设置只保存在这台设备上",
@@ -549,6 +555,9 @@
   },
   "ms": {
     "needHelp": "Dapatkan Bantuan",
+    "publicHelpTitle": "Perlukan bantuan?",
+    "publicHelpBody": "Jika anda tidak dapat log masuk, sila minta ahli keluarga, penjaga atau kakitangan SilverCare membantu anda membuat akaun.",
+    "publicHelpBack": "Kembali ke log masuk",
     "today": "Hari ini",
     "todayMedTitle": "Peringatan ubat",
     "todayMedTime": "Hari ini · 2:00 petang",
@@ -823,6 +832,9 @@
   },
   "ta": {
     "needHelp": "உதவி பெறுக",
+    "publicHelpTitle": "உதவி வேண்டுமா?",
+    "publicHelpBody": "உங்களால் உள்நுழைய முடியவில்லை என்றால், கணக்கை உருவாக்க உதவுமாறு குடும்ப உறுப்பினர், பராமரிப்பாளர் அல்லது SilverCare ஊழியரிடம் கேளுங்கள்.",
+    "publicHelpBack": "உள்நுழைவுக்குத் திரும்பு",
     "today": "இன்று",
     "todayMedTitle": "மருந்து நினைவூட்டல்",
     "todayMedTime": "இன்று · பிற்பகல் 2 மணி",
