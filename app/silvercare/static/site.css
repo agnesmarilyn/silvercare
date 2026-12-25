@@ -2157,3 +2157,23 @@ h1:has([data-i="forgotTitle"]),
 [data-i="forgotTitle"] {
   font-weight: 700 !important;
 }
+/* Centre the login welcome heading across all languages */
+.login-card h1[data-i="welcome"] {
+  text-align: center;
+}
+
+/* Centre the forgot password heading across all languages */
+h1:has([data-i="forgotTitle"]),
+h1[data-i="forgotTitle"] {
+  text-align: center;
+}
+
+/* Centre the create account heading across all languages */
+.login-card h1[data-i="registerTitle"] {
+  text-align: center;
+}
+
+/* Centre My Care Request heading on the Get Help page */
+.today h1[data-i="myCareRequests"] {
+  text-align: center;
+}

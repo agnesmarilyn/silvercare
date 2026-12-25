@@ -1,4 +1,4 @@
-{
+﻿{
   "en": {
     "needHelp": "Get Help",
     "publicHelpTitle": "Get Help",
@@ -68,7 +68,7 @@
     "demoSeen": "Demo only: Nothing has been saved.",
     "demoActivityAccess": "Demo only: Activity access is not available.",
     "demoAccess": "Demo only: Access settings are not available.",
-    "notFoundTitle": "Page not found",
+    "notFoundTitle": "Page Not Found",
     "notFoundBody": "Wrong address. Please try again.",
     "notFoundHome": "Home",
     "databaseWakingTitle": "The system is starting up",
