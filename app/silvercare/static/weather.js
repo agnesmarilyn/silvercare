@@ -82,7 +82,7 @@ function updateDateTime() {
 
   dateEl.textContent = new Intl.DateTimeFormat(lang, {
     timeZone: "Asia/Singapore",
-    weekday: "short",
+    weekday: lang.startsWith("zh") ? "long" : "short",
     day: "numeric",
     month: "short",
     year: "numeric"

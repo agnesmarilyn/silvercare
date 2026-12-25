@@ -79,7 +79,7 @@ def test_the_help_page_says_to_call_or_visit_and_has_the_form(browser):
     response = browser.get("/forgot")
     html = text(response)
     assert response.status_code == 200
-    assert "care centre" in html
+    assert "SilverCare centre" in html
     for name in ("username", "code", "new_password", "new_password_again"):
         assert f'name="{name}"' in html
     assert response.headers["Cache-Control"] == "no-store"

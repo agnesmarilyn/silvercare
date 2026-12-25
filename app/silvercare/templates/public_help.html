@@ -2,8 +2,8 @@
 {% block title %}Need help?{% endblock %}
 {% block body %}
 <section class="login-card">
-  <h1>Get Help?</h1>
-  <p>If you cannot sign in, please ask a family member, a caregiver or a SilverCare helper to sit with you. They can help you create an account or try again.</p>
-  <a class="login-button login-button--plain" href="/login">Back to sign in</a>
+  <h1 data-i="publicHelpTitle">{{ translations.en.publicHelpTitle }}</h1>
+  <p data-i="publicHelpBody">{{ translations.en.publicHelpBody }}</p>
+  <a class="login-button login-button--plain" href="/login" data-i="publicHelpBack">{{ translations.en.publicHelpBack }}</a>
 </section>
 {% endblock %}
