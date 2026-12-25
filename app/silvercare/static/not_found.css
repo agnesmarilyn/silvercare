@@ -109,3 +109,66 @@ p,
 [data-i="notFoundBody"] {
   text-align: left !important;
 }
+
+/* silvercare auth & 404 alignment */
+h1,
+.page-title,
+.auth-title,
+.not-found-title {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans SC", "Noto Sans Tamil", sans-serif !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+}
+
+.not-found-body,
+.error-description {
+  text-align: left !important;
+}
+
+header,
+.navbar,
+.topbar,
+.site-header,
+.brand,
+.logo {
+  max-width: 1140px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+  box-sizing: border-box;
+}
+
+/* silvercare table alignment overrides */
+h1,
+.page-title,
+.auth-title,
+.not-found-title,
+[data-i="welcome"],
+[data-i="forgotTitle"],
+[data-i="registerTitle"],
+[data-i="publicHelpTitle"],
+[data-i="helpTitle"],
+[data-i="notFoundTitle"] {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans SC", "Noto Sans Tamil", sans-serif !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+}
+
+p[data-i="notFoundBody"],
+.not-found-body {
+  text-align: left !important;
+}
+
+header,
+.navbar,
+.topbar,
+.site-header,
+.not-found-header {
+  max-width: 1140px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+  box-sizing: border-box;
+}
