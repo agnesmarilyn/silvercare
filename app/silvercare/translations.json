@@ -289,7 +289,11 @@
     "act:Chair Yoga": "Chair Yoga",
     "act:Board Games": "Board Games",
     "act:Gardening Morning": "Gardening Morning",
-    "act:Movie Matinee": "Movie Matinee"
+    "act:Movie Matinee": "Movie Matinee",
+    "singpassComingSoon": "Singpass sign-in is in progress and coming soon. Please return to the sign-in page to log in with your username.",
+    "singpassBackToLogin": "Back to sign in",
+    "singpassMockupBanner": "MOCKUP: This is not the real Singpass QR code.",
+    "singpassQrMockup": "QR CODE (MOCKUP)"
   },
   "zh": {
     "needHelp": "协助",
@@ -581,7 +585,11 @@
     "act:Board Games": "桌上游戏",
     "act:Gardening Morning": "晨间园艺活动",
     "act:Movie Matinee": "午后电影放映",
-    "act:Teatime and Chit-Chat Session": "品茶聊天活动"
+    "act:Teatime and Chit-Chat Session": "品茶聊天活动",
+    "singpassComingSoon": "Singpass 登录功能还在准备中，未来将会上线。请先返回登录页面，使用您的用户名登录。",
+    "singpassBackToLogin": "返回登录",
+    "singpassMockupBanner": "模拟演示：这不是真实的 Singpass 二维码。",
+    "singpassQrMockup": "二维码（模拟）"
   },
   "ms": {
     "needHelp": "Perlukan Bantuan",
@@ -873,7 +881,11 @@
     "act:Board Games": "Permainan Papan",
     "act:Gardening Morning": "Aktiviti Berkebun Pada Waktu Pagi",
     "act:Movie Matinee": "Tayangan Filem pada Waktu Siang",
-    "act:Teatime and Chit-Chat Session": "Sesi Minum Teh Dan Berbual"
+    "act:Teatime and Chit-Chat Session": "Sesi Minum Teh Dan Berbual",
+    "singpassComingSoon": "Log masuk Singpass sedang dibangunkan dan akan datang tidak lama lagi. Sila kembali ke halaman log masuk untuk log masuk menggunakan nama pengguna anda.",
+    "singpassBackToLogin": "Kembali ke log masuk",
+    "singpassMockupBanner": "CONTOH: Ini bukan kod QR Singpass sebenar.",
+    "singpassQrMockup": "KOD QR (CONTOH)"
   },
   "ta": {
     "needHelp": "உதவி தேவை",
@@ -1165,6 +1177,10 @@
     "act:Board Games": "பலகை விளையாட்டுகள்",
     "act:Gardening Morning": "காலை நேரத் தோட்டக்கலை",
     "act:Movie Matinee": "பகல் நேரத் திரைப்படக் காட்சி",
-    "act:Teatime and Chit-Chat Session": "தேநீர் அருந்தி உரையாடும் நிகழ்வு"
+    "act:Teatime and Chit-Chat Session": "தேநீர் அருந்தி உரையாடும் நிகழ்வு",
+    "singpassComingSoon": "Singpass உள்நுழைவு உருவாக்கத்தில் உள்ளது, விரைவில் அறிமுகப்படுத்தப்படும். உங்கள் பயனர்பெயருடன் உள்நுழைய, உள்நுழைவு பக்கத்திற்குத் திரும்பவும்.",
+    "singpassBackToLogin": "உள்நுழைவுக்குத் திரும்புக",
+    "singpassMockupBanner": "மாதிரி: இது உண்மையான Singpass QR குறியீடு அல்ல.",
+    "singpassQrMockup": "QR குறியீடு (மாதிரி)"
   }
 }
