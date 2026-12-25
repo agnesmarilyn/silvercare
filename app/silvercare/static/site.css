@@ -2177,3 +2177,9 @@ h1[data-i="forgotTitle"] {
 .today h1[data-i="myCareRequests"] {
   text-align: center;
 }
+
+/* Centre the public Get Help heading and message in all languages */
+.login-card h1[data-i="publicHelpTitle"],
+.login-card p[data-i="publicHelpBody"] {
+  text-align: center;
+}
