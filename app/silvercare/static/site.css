@@ -2182,3 +2182,18 @@ h1[data-i="forgotTitle"] {
 .login-card h1[data-i="publicHelpTitle"] {
   text-align: center;
 }
+
+/* Left-align Singpass mockup banner in English only */
+html[lang="en"] .demo-banner {
+  text-align: left !important;
+}
+
+/* Left-align Singpass mockup banner in Malay only */
+html[lang="ms"] .demo-banner {
+  text-align: left !important;
+}
+
+/* Left-align Singpass mockup banner in Chinese only */
+html[lang="zh"] .demo-banner {
+  text-align: left !important;
+}
