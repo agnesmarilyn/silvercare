@@ -398,7 +398,7 @@
     "noPlansBody": "点击“寻找活动” 并且参加活动。",
     "yourAccount": "您的账户",
     "loginWaking": "系统正在启动，正在登录。请勿关闭此页面。此过程可能需要大约一分钟。",
-    "loginWakingSlow": "登录时间比平时长。请重新点击“登录”，或几分钟后再试。",
+    "loginWakingSlow": "登录时间比平时长。请重新点击登录，或者几分钟后再试。",
     "navHome": "主页",
     "navMessages": "信息",
     "messageCancelled": "活动已取消",
