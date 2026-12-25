@@ -89,3 +89,12 @@ p {
   background: var(--green);
   color: white;
 }
+
+/* Move SilverCare logo to top-left to match other pages */
+.brand {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  margin: 0;
+  justify-content: flex-start;
+}
