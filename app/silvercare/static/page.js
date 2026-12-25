@@ -41,10 +41,38 @@ function fillTemplate(text, element) {
 function formatDateTime(value, options) {
   const locale = document.documentElement.lang || "en-SG";
   try {
-    return new Intl.DateTimeFormat(locale, {
+    const formatter = new Intl.DateTimeFormat(locale, {
       timeZone: "Asia/Singapore",
       ...options,
-    }).format(new Date(value));
+    });
+
+    const date = new Date(value);
+
+    if (locale.toLowerCase().startsWith("zh") && options.month) {
+      const chineseMonths = [
+        "\u4e00\u6708", "\u4e8c\u6708", "\u4e09\u6708", "\u56db\u6708",
+        "\u4e94\u6708", "\u516d\u6708", "\u4e03\u6708", "\u516b\u6708",
+        "\u4e5d\u6708", "\u5341\u6708", "\u5341\u4e00\u6708", "\u5341\u4e8c\u6708",
+      ];
+
+      const monthNumber = Number(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Singapore",
+          month: "numeric",
+        }).format(date)
+      );
+
+      return formatter.formatToParts(date)
+        .map((part) => {
+          if (part.type === "month") {
+            return chineseMonths[monthNumber - 1];
+          }
+          return part.value;
+        })
+        .join("");
+    }
+
+    return formatter.format(date);
   } catch {
     return value;
   }
