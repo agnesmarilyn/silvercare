@@ -2,7 +2,7 @@
 {% block title %}Create an account{% endblock %}
 {% block body %}
 <section class="login-card">
-  <h1 data-i="registerTitle">{{ translations.en.registerTitle }}</h1>
+  <h1 data-i="registerTitle"><b>{{ translations.en.registerTitle }}</b></h1>
   {% if problems %}
   <div class="page-message page-message--error" role="alert">
     {% for problem in problems %}<p>{{ problem }}</p>{% endfor %}
