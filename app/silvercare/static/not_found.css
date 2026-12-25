@@ -98,3 +98,14 @@ p {
   margin: 0;
   justify-content: flex-start;
 }
+/* 404 header: sans-serif and centered; body: left-aligned */
+h1,
+[data-i="notFoundTitle"] {
+  font-family: inherit !important;
+  text-align: center !important;
+}
+
+p,
+[data-i="notFoundBody"] {
+  text-align: left !important;
+}

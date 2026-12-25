@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --ink: #173c35;
   --green: #1d6454;
   --green-strong: #1d6454;
@@ -2149,5 +2149,11 @@ h1[data-i="registerTitle"],
 h1[data-i="registerTitle"] *,
 h1[data-i="welcome"],
 h1[data-i="welcome"] * {
+  font-weight: 700 !important;
+}
+
+/* Bold /forgot page heading across all languages */
+h1:has([data-i="forgotTitle"]),
+[data-i="forgotTitle"] {
   font-weight: 700 !important;
 }
