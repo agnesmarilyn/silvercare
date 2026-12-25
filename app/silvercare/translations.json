@@ -1,4 +1,4 @@
-{
+﻿{
   "en": {
     "needHelp": "Get Help",
     "publicHelpTitle": "Need help?",
@@ -366,7 +366,7 @@
     "databaseWakingTitle": "系统正在启动",
     "databaseWakingBody": "系统正在启动。系统将自动跳转至登录页面。请不要关闭此页面。此过程可能需要大约一分钟。",
     "databaseWakingStatus": "正在检查…",
-    "databaseWakingBack": "返回登录页面",
+    "databaseWakingBack": "返回登录",
     "welcome": "欢迎使用 SilverCare",
     "singpassLogin": "Singpass 登录",
     "orUsername": "使用 SilverCare 用户名",
