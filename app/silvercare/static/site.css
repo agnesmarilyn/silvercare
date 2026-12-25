@@ -2120,3 +2120,34 @@ body .phrasegrid .phrase > span {
 #today-weather .weather-content { flex: 0 1 auto; justify-content: center; }
 #today-weather.weather-wrap .weather-content { align-items: center; }
 #today-weather.weather-wrap .weather-details { justify-content: center; }
+
+/* Request 1 & 2-4: mobile dark/HC weather background (keep centering) + bold headings */
+@media (max-width: 600px) {
+  body.dark .weather-strip,
+  body.dark #today-weather,
+  html.dark .weather-strip,
+  html.dark #today-weather,
+  [data-theme="dark"] .weather-strip,
+  [data-theme="dark"] #today-weather {
+    background-color: #16221d !important;
+    color: #f3f7f5 !important;
+  }
+
+  body.dark.hc .weather-strip,
+  body.dark.hc #today-weather,
+  body.hc.dark .weather-strip,
+  body.hc.dark #today-weather {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+  }
+}
+
+h1[data-i="publicHelpTitle"],
+h1[data-i="publicHelpTitle"] *,
+h1[data-i="registerTitle"],
+h1[data-i="registerTitle"] *,
+h1[data-i="welcome"],
+h1[data-i="welcome"] * {
+  font-weight: 700 !important;
+}
