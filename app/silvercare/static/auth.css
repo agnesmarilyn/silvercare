@@ -1,6 +1,13 @@
 body { font-family: system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; margin: 0; background: #f7f5f0; color: #1d2a33; }
 main { max-width: 32rem; margin: 0 auto; padding: 1.5rem; }
-.brand { font-weight: 700; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 32px Georgia, serif;
+  letter-spacing: -.6px;
+  margin: 0 0 1rem;
+}
 .brand a { color: inherit; text-decoration: none; }
 label { display: block; margin-top: 1rem; font-weight: 600; }
 input { display: block; width: 100%; box-sizing: border-box; font-size: 1.25rem; padding: 0.6rem; border: 2px solid #5a6b78; border-radius: 0.4rem; }
@@ -80,4 +87,60 @@ html[lang^="ta"] h1[data-i="databaseWakingTitle"] {
 html[lang^="zh"] h1[data-i="databaseWakingTitle"] {
     text-align: center !important;
     font-weight: 700 !important;
+}
+/* Keep wake-up title on one line (en/ms/ta) and match brand typography */
+body:has([data-i="databaseWakingTitle"]) main > h1[data-i="databaseWakingTitle"] {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+@media (min-width: 601px) {
+  :is(html[lang^="en"], html[lang^="ms"], html[lang^="ta"]) h1[data-i="databaseWakingTitle"] {
+    white-space: nowrap !important;
+  }
+}
+
+@media (max-width: 600px) {
+  :is(html[lang^="en"], html[lang^="ms"], html[lang^="ta"]) h1[data-i="databaseWakingTitle"] {
+    white-space: normal !important;
+  }
+}
+
+body:has([data-i="databaseWakingTitle"]) .brand,
+body:has([data-i="databaseWakingTitle"]) .brand a {
+  font-family: Georgia, serif;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Keep /login welcome heading on one line on desktop */
+@media (min-width: 601px) {
+  .login-card h1[data-i="welcome"] {
+    white-space: nowrap;
+  }
+}
+/* Force login page (including login wake-up) to share the exact wake-up & main-menu logo position */
+body:has([data-i="welcome"]) main,
+body:has(#login-waking) main {
+  max-width: 1250px;
+  box-sizing: border-box;
+  padding: 26px clamp(18px, 6vw, 76px) 38px;
+}
+body:has([data-i="welcome"]) .brand,
+body:has(#login-waking) .brand {
+  min-height: 55px;
+}
+body:has([data-i="welcome"]) main > :not(.brand),
+body:has(#login-waking) main > :not(.brand) {
+  max-width: 29rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (max-width: 600px) {
+  body:has([data-i="welcome"]) main,
+  body:has(#login-waking) main {
+    padding: 17px 16px 25px;
+  }
 }
