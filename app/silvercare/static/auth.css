@@ -54,3 +54,15 @@ h1[data-i="databaseWakingTitle"] {
     height: 32px;
   }
 }
+
+/* Starting-up header: left for en, ms, ta; centre for zh */
+h1[data-i="databaseWakingTitle"] { text-align: left !important; }
+html[lang^="zh"] h1[data-i="databaseWakingTitle"] { text-align: center !important; }
+
+/* Starting-up page: logo in the same position as the main menu */
+body:has([data-i="databaseWakingTitle"]) main { max-width: 1250px; box-sizing: border-box; padding: 26px clamp(18px, 6vw, 76px) 38px; }
+body:has([data-i="databaseWakingTitle"]) .brand { min-height: 55px; }
+body:has([data-i="databaseWakingTitle"]) main > :not(.brand) { max-width: 29rem; margin-left: auto; margin-right: auto; }
+@media (max-width: 600px) {
+  body:has([data-i="databaseWakingTitle"]) main { padding: 17px 16px 25px; }
+}
