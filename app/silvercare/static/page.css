@@ -660,3 +660,22 @@ p.demo-banner[data-i="singpassMockupBanner"] + h1 { font-weight: 700 !important;
 p.demo-banner[data-i="singpassMockupBanner"] { text-align: center !important; white-space: pre-line; }
 
 html body .demo-card p.demo-banner[data-i="singpassMockupBanner"] { text-align: center !important; white-space: pre-line; font-size: min(4vw, 22px) !important; }
+
+/* Login Wakeup message: English, Malay and Tamil */
+html[lang^="en"] #login-waking,
+html[lang^="ms"] #login-waking,
+html[lang^="ta"] #login-waking,
+html[lang^="en"] #login-waking-slow,
+html[lang^="ms"] #login-waking-slow,
+html[lang^="ta"] #login-waking-slow {
+    text-align: left !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+}
+
+/* Login Wakeup message: Chinese */
+html[lang^="zh"] #login-waking,
+html[lang^="zh"] #login-waking-slow {
+    text-align: center !important;
+    font-weight: 700 !important;
+}

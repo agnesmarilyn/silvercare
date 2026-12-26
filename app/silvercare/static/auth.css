@@ -66,3 +66,18 @@ body:has([data-i="databaseWakingTitle"]) main > :not(.brand) { max-width: 29rem;
 @media (max-width: 600px) {
   body:has([data-i="databaseWakingTitle"]) main { padding: 17px 16px 25px; }
 }
+
+/* Database Wakeup title: English, Malay and Tamil */
+html[lang^="en"] h1[data-i="databaseWakingTitle"],
+html[lang^="ms"] h1[data-i="databaseWakingTitle"],
+html[lang^="ta"] h1[data-i="databaseWakingTitle"] {
+    text-align: left !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+}
+
+/* Database Wakeup title: Chinese */
+html[lang^="zh"] h1[data-i="databaseWakingTitle"] {
+    text-align: center !important;
+    font-weight: 700 !important;
+}

@@ -299,7 +299,10 @@
     "singpassComingSoon": "Singpass sign-in is in progress and coming soon. Please return to the sign-in page to log in with your username.",
     "singpassBackToLogin": "Back to sign in",
     "singpassMockupBanner": "MOCKUP:\nThis is not the\nreal Singpass QR code.",
-    "singpassQrMockup": "QR CODE (MOCKUP)"
+    "singpassQrMockup": "QR CODE (MOCKUP)",
+    "gt:Take Bus 132 or 165 and alight near Ang Mo Kio Avenue 1.": "Take Bus 132 or 165 and alight near Ang Mo Kio Avenue 1.",
+    "gt:Take Bus 265 and alight near Kebun Baru Community Club.": "Take Bus 265 and alight near Kebun Baru Community Club.",
+    "gt:Take Bus 260 and alight near Ang Mo Kio Street 53.": "Take Bus 260 and alight near Ang Mo Kio Street 53."
   },
   "zh": {
     "needHelp": "协助",
@@ -601,7 +604,10 @@
     "singpassComingSoon": "Singpass 登录功能还在准备中，未来将会上线。请先返回登录页面，使用您的用户名登录。",
     "singpassBackToLogin": "返回登录",
     "singpassMockupBanner": "模拟演示：\n这不是真实的\nSingpass 二维码。",
-    "singpassQrMockup": "二维码（模拟）"
+    "singpassQrMockup": "二维码（模拟）",
+    "gt:Take Bus 132 or 165 and alight near Ang Mo Kio Avenue 1.": "乘搭132号或165号巴士，在宏茂桥一道附近下车。",
+    "gt:Take Bus 265 and alight near Kebun Baru Community Club.": "乘搭265号巴士，在Kebun Baru民众俱乐部附近下车。",
+    "gt:Take Bus 260 and alight near Ang Mo Kio Street 53.": "乘搭260号巴士，在宏茂桥53街附近下车。"
   },
   "ms": {
     "needHelp": "Perlukan Bantuan",
@@ -903,7 +909,10 @@
     "singpassComingSoon": "Log masuk Singpass sedang dibangunkan dan akan datang tidak lama lagi. Sila kembali ke halaman log masuk untuk log masuk menggunakan nama pengguna anda.",
     "singpassBackToLogin": "Kembali ke log masuk",
     "singpassMockupBanner": "CONTOH:\nIni bukan kod\nQR Singpass sebenar.",
-    "singpassQrMockup": "KOD QR (CONTOH)"
+    "singpassQrMockup": "KOD QR (CONTOH)",
+    "gt:Take Bus 132 or 165 and alight near Ang Mo Kio Avenue 1.": "Naik Bas 132 atau 165 dan turun berhampiran Ang Mo Kio Avenue 1.",
+    "gt:Take Bus 265 and alight near Kebun Baru Community Club.": "Naik Bas 265 dan turun berhampiran Kelab Masyarakat Kebun Baru.",
+    "gt:Take Bus 260 and alight near Ang Mo Kio Street 53.": "Naik Bas 260 dan turun berhampiran Ang Mo Kio Street 53."
   },
   "ta": {
     "needHelp": "உதவி தேவை",
@@ -1205,6 +1214,9 @@
     "singpassComingSoon": "Singpass உள்நுழைவு உருவாக்கத்தில் உள்ளது, விரைவில் அறிமுகப்படுத்தப்படும். உங்கள் பயனர்பெயருடன் உள்நுழைய, உள்நுழைவு பக்கத்திற்குத் திரும்பவும்.",
     "singpassBackToLogin": "உள்நுழைவுக்குத் திரும்புக",
     "singpassMockupBanner": "மாதிரி:\nஇது உண்மையான\nSingpass QR குறியீடு அல்ல.",
-    "singpassQrMockup": "QR குறியீடு (மாதிரி)"
+    "singpassQrMockup": "QR குறியீடு (மாதிரி)",
+    "gt:Take Bus 132 or 165 and alight near Ang Mo Kio Avenue 1.": "பேருந்து 132 அல்லது 165-ல் ஏறி, Ang Mo Kio Avenue 1 அருகில் இறங்கவும்.",
+    "gt:Take Bus 265 and alight near Kebun Baru Community Club.": "பேருந்து 265-ல் ஏறி, Kebun Baru சமூக மன்றத்திற்கு அருகில் இறங்கவும்.",
+    "gt:Take Bus 260 and alight near Ang Mo Kio Street 53.": "பேருந்து 260-ல் ஏறி, Ang Mo Kio Street 53 அருகில் இறங்கவும்."
   }
 }
