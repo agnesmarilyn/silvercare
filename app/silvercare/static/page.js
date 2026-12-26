@@ -65,7 +65,7 @@ function formatDateTime(value, options) {
       return formatter.formatToParts(date)
         .map((part) => {
           if (part.type === "month") {
-            return chineseMonths[monthNumber - 1];
+            return chineseMonths[monthNumber - 1].slice(0, -1);
           }
           return part.value;
         })
