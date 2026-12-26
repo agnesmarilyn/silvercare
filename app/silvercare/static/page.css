@@ -658,3 +658,5 @@ p.demo-banner[data-i="singpassMockupBanner"] + h1 { font-weight: 700 !important;
 
 /* Singpass notice: centred, label on its own line */
 p.demo-banner[data-i="singpassMockupBanner"] { text-align: center !important; white-space: pre-line; }
+
+html body .demo-card p.demo-banner[data-i="singpassMockupBanner"] { text-align: center !important; white-space: pre-line; font-size: min(4vw, 22px) !important; }

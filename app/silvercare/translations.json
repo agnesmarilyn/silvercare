@@ -292,7 +292,7 @@
     "act:Movie Matinee": "Movie Matinee",
     "singpassComingSoon": "Singpass sign-in is in progress and coming soon. Please return to the sign-in page to log in with your username.",
     "singpassBackToLogin": "Back to sign in",
-    "singpassMockupBanner": "MOCKUP:\nThis is not the real Singpass QR code.",
+    "singpassMockupBanner": "MOCKUP:\nThis is not the\nreal Singpass QR code.",
     "singpassQrMockup": "QR CODE (MOCKUP)"
   },
   "zh": {
@@ -588,7 +588,7 @@
     "act:Teatime and Chit-Chat Session": "品茶聊天活动",
     "singpassComingSoon": "Singpass 登录功能还在准备中，未来将会上线。请先返回登录页面，使用您的用户名登录。",
     "singpassBackToLogin": "返回登录",
-    "singpassMockupBanner": "模拟演示：\n这不是真实的 Singpass 二维码。",
+    "singpassMockupBanner": "模拟演示：\n这不是真实的\nSingpass 二维码。",
     "singpassQrMockup": "二维码（模拟）"
   },
   "ms": {
@@ -884,7 +884,7 @@
     "act:Teatime and Chit-Chat Session": "Sesi Minum Teh Dan Berbual",
     "singpassComingSoon": "Log masuk Singpass sedang dibangunkan dan akan datang tidak lama lagi. Sila kembali ke halaman log masuk untuk log masuk menggunakan nama pengguna anda.",
     "singpassBackToLogin": "Kembali ke log masuk",
-    "singpassMockupBanner": "CONTOH:\nIni bukan kod QR Singpass sebenar.",
+    "singpassMockupBanner": "CONTOH:\nIni bukan kod\nQR Singpass sebenar.",
     "singpassQrMockup": "KOD QR (CONTOH)"
   },
   "ta": {
@@ -1180,7 +1180,7 @@
     "act:Teatime and Chit-Chat Session": "தேநீர் அருந்தி உரையாடும் நிகழ்வு",
     "singpassComingSoon": "Singpass உள்நுழைவு உருவாக்கத்தில் உள்ளது, விரைவில் அறிமுகப்படுத்தப்படும். உங்கள் பயனர்பெயருடன் உள்நுழைய, உள்நுழைவு பக்கத்திற்குத் திரும்பவும்.",
     "singpassBackToLogin": "உள்நுழைவுக்குத் திரும்புக",
-    "singpassMockupBanner": "மாதிரி:\nஇது உண்மையான Singpass QR குறியீடு அல்ல.",
+    "singpassMockupBanner": "மாதிரி:\nஇது உண்மையான\nSingpass QR குறியீடு அல்ல.",
     "singpassQrMockup": "QR குறியீடு (மாதிரி)"
   }
 }
