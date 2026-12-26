@@ -190,7 +190,7 @@
       const original = container.dataset.gettingThere || element.textContent.trim();
       const norm = (s) => s.normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, "").toLowerCase();
       const find = (table) => Object.entries(table).find(([k]) => norm(k) === norm(original))?.[1];
-      element.textContent = find(map) || find(DIRECTIONS.en) || original.replaceAll(";", ":");
+      element.textContent = (find(map) || find(DIRECTIONS.en) || original.replaceAll(";", ":")).replace(/[.\u3002]$/, "");
     });
   }
 
