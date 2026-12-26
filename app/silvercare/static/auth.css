@@ -114,3 +114,10 @@ body:has([data-i="databaseWakingTitle"]) .brand a {
   font-weight: 700;
   line-height: 1.2;
 }
+
+/* Keep /login welcome heading on one line on desktop */
+@media (min-width: 601px) {
+  .login-card h1[data-i="welcome"] {
+    white-space: nowrap;
+  }
+}
