@@ -41,15 +41,15 @@ SENIOR_DETAILS = [
 # title, place, day, hour in Singapore, capacity
 # Fixed to the 3rd and 4th weeks of February 2027 (15-27 Feb) for the demo.
 ACTIVITIES = [
-    ("Craft hour", "Community Club, Room 2", date(2027, 2, 16), 14, 5),
+    ("Craft hour", "Ang Mo Kio Community Club, Room 2", date(2027, 2, 16), 14, 5),
     ("Tai chi in the park", "Bishan Park, Lawn A", date(2027, 2, 15), 8, 20),
-    ("Tea and chat", "Community Club, Hall B", date(2027, 2, 15), 15, 15),
+    ("Tea and chat", "Ang Mo Kio Community Club, Hall B", date(2027, 2, 15), 15, 15),
     ("Phone skills class", "Library, Meeting Room 3", date(2027, 2, 17), 10, 6),
-    ("Karaoke afternoon", "Community Club, Hall A", date(2027, 2, 18), 14, 20),
+    ("Karaoke afternoon", "Ang Mo Kio Community Club, Hall A", date(2027, 2, 18), 14, 20),
     ("Walking club", "Riverside Walk, Gate 2", date(2027, 2, 19), 7, 12),
     ("Chair yoga", "Active Ageing Centre", date(2027, 2, 22), 9, 10),
-    ("Board games", "Community Club, Room 1", date(2027, 2, 23), 15, 8),
-    ("Gardening morning", "Rooftop Garden", date(2027, 2, 25), 9, 8),
+    ("Board games", "Ang Mo Kio Community Club, Room 1", date(2027, 2, 23), 15, 8),
+    ("Gardening morning", "Ang Mo Kio Community Club, Rooftop Garden", date(2027, 2, 25), 9, 8),
     ("Movie matinee", "Community Club, Hall B", date(2027, 2, 27), 14, 25),
 ]
 CATEGORY_OF = {"Craft hour": "arts", "Tai chi in the park": "exercise", "Tea and chat": "social", "Phone skills class": "learning", "Karaoke afternoon": "arts", "Walking club": "exercise", "Chair yoga": "exercise", "Board games": "social", "Gardening morning": "social", "Movie matinee": "arts"}

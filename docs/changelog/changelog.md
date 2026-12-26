@@ -2,6 +2,19 @@
 
 Newest date first.
 
+## 2026-12-26
+
+### Changed
+
+- Update five February 2027 demo activity locations to Ang Mo Kio Community Club
+  (card 104): Craft hour, Tea and chat, Karaoke afternoon, Board games and
+  Gardening morning. The English, Chinese, Malay and Tamil location translations
+  are updated, including the existing location keys used by activity records
+  already stored in the database. Demo seed data is also updated for future
+  seeding. No live database rows, event dates, times, accessibility details,
+  travel directions or booking status were changed.
+
+
 ## 2026-12-22
 
 ### Added
