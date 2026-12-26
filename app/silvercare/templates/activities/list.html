@@ -1,4 +1,4 @@
-{% extends "site_page.html" %}
+﻿{% extends "site_page.html" %}
 {% block title %}Find activities{% endblock %}
 {% block body %}
   <section class="today">
@@ -190,7 +190,9 @@
       const original = container.dataset.gettingThere || element.textContent.trim();
       const norm = (s) => s.normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, "").toLowerCase();
       const find = (table) => Object.entries(table).find(([k]) => norm(k) === norm(original))?.[1];
-      element.textContent = (find(map) || find(DIRECTIONS.en) || original.replaceAll(";", ":")).replace(/[.\u3002]$/, "");
+      const instruction = (find(map) || find(DIRECTIONS.en) || original.replaceAll(";", ":")).trim().replace(/[.\u3002]+$/, "");
+      const fullStop = lang === "zh" ? "\u3002" : ".";
+      element.textContent = instruction ? instruction + fullStop : "";
     });
   }
 
@@ -203,3 +205,4 @@
 })();
   </script>
 {% endblock %}
+
