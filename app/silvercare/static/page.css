@@ -655,3 +655,6 @@ body.dark .page-button--danger:hover {
 /* Singpass page */
 p.demo-banner[data-i="singpassMockupBanner"] { text-align: left !important; }
 p.demo-banner[data-i="singpassMockupBanner"] + h1 { font-weight: 700 !important; text-align: center !important; width: 100%; }
+
+/* Singpass notice: centred, label on its own line */
+p.demo-banner[data-i="singpassMockupBanner"] { text-align: center !important; white-space: pre-line; }
