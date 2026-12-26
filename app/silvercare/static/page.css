@@ -651,3 +651,7 @@ body.dark .page-button--danger:hover {
 @media (max-width: 600px) { .today-list .today-event { display: flex; flex-direction: column; align-items: stretch; } .today-list .today-event > div, .today-list .today-event > form { width: 100%; min-width: 0; } .today-list .today-event .card-actions { display: flex; flex-direction: column; align-items: flex-start; } }
 
 .login-card a.login-button--plain { display: flex; align-items: center; justify-content: center; text-align: center; }
+
+/* Singpass page */
+p.demo-banner[data-i="singpassMockupBanner"] { text-align: left !important; }
+p.demo-banner[data-i="singpassMockupBanner"] + h1 { font-weight: 700 !important; text-align: center !important; width: 100%; }
