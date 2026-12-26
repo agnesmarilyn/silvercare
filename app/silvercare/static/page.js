@@ -105,9 +105,10 @@ function setLanguage(newLanguage) {
       element.dataset.original = element.textContent;
     }
     const original = element.dataset.original;
-    const value = translations[newLanguage][element.dataset.db];
+    const key = element.dataset.db;
+    const hasVal = Object.hasOwn(dict, key) && dict[key] !== undefined && dict[key] !== "";
     const leadingSpace = original.match(/^\s*/)[0];
-    element.textContent = value === undefined ? original : leadingSpace + value;
+    element.textContent = hasVal ? leadingSpace + dict[key] : original;
   });
   document.querySelectorAll("[data-getting-there]").forEach((element) => {
     const target = element.querySelector(".getting-there-text");
@@ -116,8 +117,8 @@ function setLanguage(newLanguage) {
       element.dataset.originalGt = target.textContent;
     }
     const key = "gt:" + element.dataset.gettingThere;
-    const value = translations[newLanguage][key];
-    target.textContent = value === undefined ? element.dataset.originalGt : value;
+    const hasVal = Object.hasOwn(dict, key) && dict[key] !== undefined && dict[key] !== "";
+    target.textContent = hasVal ? dict[key] : element.dataset.originalGt;
   });
   document.querySelectorAll("[data-datetime]").forEach((element) => {
     element.textContent = formatDateTime(element.dataset.datetime, {
