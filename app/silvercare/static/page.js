@@ -118,7 +118,15 @@ function setLanguage(newLanguage) {
     }
     const key = "gt:" + element.dataset.gettingThere;
     const hasVal = Object.hasOwn(dict, key) && dict[key] !== undefined && dict[key] !== "";
-    target.textContent = hasVal ? dict[key] : element.dataset.originalGt;
+        const instruction = String(
+      hasVal ? dict[key] : element.dataset.originalGt
+    ).trim();
+
+    const fullStop = newLanguage === "zh" ? "\u3002" : ".";
+
+    target.textContent = instruction
+      ? instruction.replace(/[.\u3002]+$/, "") + fullStop
+      : "";
   });
   document.querySelectorAll("[data-datetime]").forEach((element) => {
     element.textContent = formatDateTime(element.dataset.datetime, {
