@@ -109,7 +109,7 @@ body:has([data-i="databaseWakingTitle"]) main > h1[data-i="databaseWakingTitle"]
 
 body:has([data-i="databaseWakingTitle"]) .brand,
 body:has([data-i="databaseWakingTitle"]) .brand a {
-  font-family: inherit;
+  font-family: Georgia, serif;
   font-size: inherit;
   font-weight: 700;
   line-height: 1.2;
