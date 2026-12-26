@@ -27,7 +27,7 @@ CATEGORY_KEYS = tuple(key for key, _name, _picture in CATEGORIES)
 DEFAULT_CATEGORY = "social"
 # The picture for an activity, chosen from its title.
 ICONS = (
-    ("movie", "silvercare_icons-new/MM.png"),
+    ("korea", "silvercare_icons-new/Korea.png"), ("flower arrangement", "silvercare_icons-new/FAC.png"), ("generative ai", "silvercare_icons-new/AI.png"), ("movie", "silvercare_icons-new/MM.png"),
     ("phone", "silvercare_icons-new/PSC.png"),
     ("craft", "silvercare_icons-new/watercolour-palette.png"),
     ("chair yoga", "silvercare_icons-new/Cheerful_Senior_Chair_Yoga_Stretch-1.png"),
