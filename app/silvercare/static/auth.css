@@ -88,3 +88,29 @@ html[lang^="zh"] h1[data-i="databaseWakingTitle"] {
     text-align: center !important;
     font-weight: 700 !important;
 }
+/* Keep wake-up title on one line (en/ms/ta) and match brand typography */
+body:has([data-i="databaseWakingTitle"]) main > h1[data-i="databaseWakingTitle"] {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+@media (min-width: 601px) {
+  :is(html[lang^="en"], html[lang^="ms"], html[lang^="ta"]) h1[data-i="databaseWakingTitle"] {
+    white-space: nowrap !important;
+  }
+}
+
+@media (max-width: 600px) {
+  :is(html[lang^="en"], html[lang^="ms"], html[lang^="ta"]) h1[data-i="databaseWakingTitle"] {
+    white-space: normal !important;
+  }
+}
+
+body:has([data-i="databaseWakingTitle"]) .brand,
+body:has([data-i="databaseWakingTitle"]) .brand a {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+}
