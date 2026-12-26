@@ -121,3 +121,26 @@ body:has([data-i="databaseWakingTitle"]) .brand a {
     white-space: nowrap;
   }
 }
+/* Force login page (including login wake-up) to share the exact wake-up & main-menu logo position */
+body:has([data-i="welcome"]) main,
+body:has(#login-waking) main {
+  max-width: 1250px;
+  box-sizing: border-box;
+  padding: 26px clamp(18px, 6vw, 76px) 38px;
+}
+body:has([data-i="welcome"]) .brand,
+body:has(#login-waking) .brand {
+  min-height: 55px;
+}
+body:has([data-i="welcome"]) main > :not(.brand),
+body:has(#login-waking) main > :not(.brand) {
+  max-width: 29rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (max-width: 600px) {
+  body:has([data-i="welcome"]) main,
+  body:has(#login-waking) main {
+    padding: 17px 16px 25px;
+  }
+}
