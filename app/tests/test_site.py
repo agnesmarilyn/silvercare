@@ -127,7 +127,7 @@ def test_not_found_page_matches_site_language(client):
         assert f'data-lang="{lang}"' in page
     assert 'data-i="notFoundTitle"' in page
     assert "/static/art/logo.svg" in page
-    assert "/static/not_found.js" in page
+    assert "/static/page.js" in page
 
 
 @pytest.mark.parametrize("lang", ["en", "zh", "ta"])
