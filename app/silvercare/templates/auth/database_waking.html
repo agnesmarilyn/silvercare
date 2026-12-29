@@ -1,19 +1,3243 @@
-{% extends "auth/base.html" %}
-{% block title %}The system is starting up{% endblock %}
-{% block body %}
-<h1 data-i="databaseWakingTitle">{{ translations.en.databaseWakingTitle }}</h1>
-<p data-i="databaseWakingBody">{{ translations.en.databaseWakingBody }}</p>
-<p id="waking-status" role="status" data-i="databaseWakingStatus">{{ translations.en.databaseWakingStatus }}</p>
-<p><a href="/login" data-i="databaseWakingBack">{{ translations.en.databaseWakingBack }}</a></p>
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SilverCare – Starting up</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2MCI+DQogIDxwYXRoIGQ9Ik0zMiA1N0MxMCA0MSAzIDI5IDMgMThBMTQuNSAxNC41IDAgMCAxIDMyIDEzQTE0LjUgMTQuNSAwIDAgMSA2MSAxOEM2MSAyOSA1NCA0MSAzMiA1N1oiIGZpbGw9IiM4YTBmMmUiLz4NCiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+DQogICAgPHBhdGggZD0iTTEzIDMxQzE2IDI0IDI3IDI1IDMyIDQyIi8+DQogICAgPHBhdGggZD0iTTUxIDMxQzQ4IDI0IDM3IDI1IDMyIDQyIi8+DQogIDwvZz4NCiAgPGNpcmNsZSBjeD0iMjEiIGN5PSIxOCIgcj0iNC42IiBmaWxsPSIjZmZmIi8+DQogIDxjaXJjbGUgY3g9IjQzIiBjeT0iMTgiIHI9IjQuNiIgZmlsbD0iI2ZmZiIvPg0KPC9zdmc+DQo=">
+  <style id="sc-site-css">:root {
+  --ink: #173c35;
+  --green: #1d6454;
+  --green-strong: #1d6454;
+  --pale: #e9f0e8;
+  --paper: #fbfaf7;
+  --line: #dedfd7;
+  --surface: white;
+  --card: #fffefa;
+  --muted: #354f44;
+  --muted-secondary: #455c53;
+  --soft-border: #d8e2d7;
+  --hover: #f5f2eb;
+  --hover-border: #9cb6a4;
+  --tile-one: #e8f1e8;
+  --tile-one-border: #d1dfd1;
+  --tile-two: #f5efdf;
+  --tile-two-border: #e7dcc1;
+  --tile-three: #e9eff7;
+  --tile-three-border: #d4deeb;
+  --tile-four: #f5eae5;
+  --tile-four-border: #e8d6cd;
+  --tile-five: #efeaf5;
+  --tile-five-border: #ddd2e9;
+  --base: 22px;
+  --focus: #b64c2c;
+}
 
-<div class="waking-languages" aria-label="Choose language">
-  <button type="button" data-lang="en" aria-pressed="true">English</button>
-  <button type="button" data-lang="zh" aria-pressed="false">中文</button>
-  <button type="button" data-lang="ms" aria-pressed="false">Bahasa Melayu</button>
-  <button type="button" data-lang="ta" aria-pressed="false">தமிழ்</button>
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* rem follows html, so the text size buttons must change it too (22px base = normal size). */
+html {
+  font-size: calc(var(--base) * 16 / 22);
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--base)/1.45 Arial, "Noto Sans", sans-serif;
+  overflow-wrap: anywhere;
+}
+
+body.hc {
+  --ink: #000;
+  --green: #004638;
+  --green-strong: #004638;
+  --pale: #e5ffe7;
+  --paper: white;
+  --line: #555;
+  --surface: white;
+  --card: white;
+  --muted: #000;
+  --muted-secondary: #000;
+  --soft-border: #555;
+  --hover: #e5ffe7;
+  --hover-border: #004638;
+  --tile-one: white;
+  --tile-one-border: #555;
+  --tile-two: white;
+  --tile-two-border: #555;
+  --tile-three: white;
+  --tile-three-border: #555;
+  --tile-four: white;
+  --tile-four-border: #555;
+  --tile-five: white;
+  --tile-five-border: #555;
+}
+
+body.dark {
+  --ink: #edf5ef;
+  --green: #92d8b3;
+  --green-strong: #1d6e4a;
+  --pale: #223b30;
+  --paper: #101713;
+  --line: #526259;
+  --surface: #18221d;
+  --card: #202c26;
+  --muted: #c9d7cd;
+  --muted-secondary: #c0cec4;
+  --soft-border: #405247;
+  --hover: #2a3930;
+  --hover-border: #718a79;
+  --tile-one: #263b32;
+  --tile-one-border: #3c5847;
+  --tile-two: #3a3528;
+  --tile-two-border: #5a5039;
+  --tile-three: #293744;
+  --tile-three-border: #405567;
+  --tile-four: #3b2e2a;
+  --tile-four-border: #5b4339;
+  --tile-five: #352f40;
+  --tile-five-border: #514762;
+  --focus: #ffcb6b;
+}
+
+body.dark.hc {
+  --ink: white;
+  --green: #b0f0d0;
+  --green-strong: #004638;
+  --pale: #12392b;
+  --paper: #000;
+  --line: white;
+  --surface: #000;
+  --card: #000;
+  --muted: white;
+  --muted-secondary: white;
+  --soft-border: white;
+  --hover: #12392b;
+  --hover-border: white;
+  --tile-one: #000;
+  --tile-one-border: white;
+  --tile-two: #000;
+  --tile-two-border: white;
+  --tile-three: #000;
+  --tile-three-border: white;
+  --tile-four: #000;
+  --tile-four-border: white;
+  --tile-five: #000;
+  --tile-five-border: white;
+  --focus: #ff0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+.today-event[role="button"]:focus-visible,
+textarea:focus {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* A screen's title is focused when the screen opens, but it is not a tab stop. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Page frame */
+.app {
+  max-width: 1250px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 26px clamp(18px, 6vw, 76px) 38px;
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 32px Georgia, serif;
+  letter-spacing: -.6px;
+}
+
+.art-logo {
+  width: 46px;
+  height: 43px;
+  flex: none;
+}
+
+.help {
+  max-width: 100%;
+  min-height: 54px;
+  padding: 10px 20px;
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--green);
+  font-weight: 800;
+}
+
+/* Home screen */
+.home {
+  width: min(100%, 850px);
+  margin: 34px auto 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.today {
+  overflow: hidden;
+  margin-bottom: 24px;
+  padding: 24px 28px;
+  border-radius: 26px;
+  background: var(--pale);
+}
+
+.art-garden {
+  display: block;
+  width: calc(100% + 56px);
+  max-width: none;
+  height: auto;
+  margin: -36px -28px 34px;
+}
+
+.today h1 {
+  margin: 0 0 4px;
+  font: 700 clamp(40px, 7vw, 58px)/1 Arial, "Noto Sans", sans-serif;
+}
+
+.today .day-summary {
+  margin: 0 0 20px;
+  color: var(--muted-secondary);
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+
+/* Tamil words are long, so a smaller heading keeps them on narrow screens. */
+html[lang^=ta] .today h1 {
+  font-size: clamp(28px, 6vw, 52px);
+  line-height: 1.2;
+}
+
+.today-list {
+  display: grid;
+  gap: 12px;
+}
+
+.today-event {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 21px;
+  border: 1px solid var(--soft-border);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.today-event > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.today-event h2 {
+  margin: 8px 0 3px;
+  font: 700 1.35rem Arial;
+}
+
+.activity-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  margin: 8px 0 3px;
+}
+
+.activity-title h2 {
+  margin: 0;
+}
+
+.activity-icon {
+  width: 84px;
+  height: 64px;
+  flex: none;
+  order: 2;
+  object-fit: contain;
+}
+
+.today-event p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.today-medication {
+  width: 100%;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.today-medication:hover {
+  border-color: var(--hover-border);
+  background: var(--hover);
+}
+
+.today-medication-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.today-medication-schedule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.home-medication-taken {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  background: var(--pale);
+  color: var(--ink);
+}
+
+.art-pill-wrap {
+  display: grid;
+  width: 68px;
+  height: 64px;
+  flex: none;
+  place-items: center;
+}
+
+.art-pill {
+  width: 68px;
+  height: 64px;
+  flex: none;
+}
+
+.home-medication-chevron {
+  flex: none;
+  color: var(--green);
+  font: 700 2rem/1 Arial, sans-serif;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.tile {
+  min-height: 160px;
+  padding: 20px 14px;
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.32rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.tile:nth-child(1) {
+  background: var(--tile-one);
+  border-color: var(--tile-one-border);
+}
+
+.tile:nth-child(2) {
+  background: var(--tile-two);
+  border-color: var(--tile-two-border);
+}
+
+.tile:nth-child(3) {
+  background: var(--tile-three);
+  border-color: var(--tile-three-border);
+}
+
+.tile:nth-child(4) {
+  background: var(--tile-four);
+  border-color: var(--tile-four-border);
+}
+
+.tile:nth-child(5) {
+  grid-column: 1/3;
+  justify-self: center;
+  width: calc(50% - 9px);
+  background: var(--tile-five);
+  border-color: var(--tile-five-border);
+}
+
+.tile:hover {
+  background: var(--pale);
+  border-color: var(--hover-border);
+}
+
+.tile:active {
+  transform: scale(.99);
+}
+
+.language {
+  align-self: center;
+  min-height: 54px;
+  margin: 25px 0 0;
+  padding: 9px 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* Other screens */
+.screen {
+  width: min(100%, 850px);
+  margin: 30px auto 0;
+  flex: 1;
+}
+
+.back {
+  margin-bottom: 14px;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font-weight: 800;
+}
+
+.title {
+  margin: 8px 0 22px;
+  font: 400 clamp(34px, 5vw, 52px)/1.1 Georgia, serif;
+}
+
+#screen-activities .title {
+  font-family: Arial, "Noto Sans", sans-serif;
+  font-weight: 700;
+}
+
+#screen-plans .title {
+  font-family: Arial, "Noto Sans", sans-serif;
+  font-weight: 700;
+}
+
+#screen-people .title {
+  font-family: Arial, "Noto Sans", sans-serif;
+  font-weight: 700;
+}
+
+#screen-help .title {
+  font-family: Arial, "Noto Sans", sans-serif;
+  font-weight: 700;
+}
+
+#screen-medication .title {
+  font-family: Arial, "Noto Sans", sans-serif;
+  font-weight: 700;
+}
+
+.list {
+  display: grid;
+  gap: 14px;
+}
+
+.item {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.item h2 {
+  margin: 0 0 7px;
+  font: 700 1.05rem Arial;
+}
+
+.item .garden-title h2 {
+  margin: 0;
+  font: 700 1.35rem Arial;
+}
+
+.item p {
+  margin: 5px 0;
+  color: var(--muted-secondary);
+}
+
+.tag {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 14px;
+  background: var(--pale);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.medication-time {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 4px 0 8px;
+  color: var(--green);
+}
+
+.medication-card.is-taken {
+  border-color: var(--line);
+  background: var(--pale);
+}
+
+.medication-list-items {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: max(18px, calc(var(--base) * .85));
+}
+
+.medication-time h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: inherit;
+}
+
+.medication-pill-art {
+  width: 48px;
+  height: 44px;
+  flex: none;
+}
+
+.time-icon {
+  flex: none;
+  font-size: 1.3em;
+  line-height: 1;
+}
+
+.medication-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.medication-followup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: max-content;
+  max-width: 100%;
+}
+
+.medication-refill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+  cursor: pointer;
+}
+
+.medication-take {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+.remind-later,
+.undo,
+.medication-refill {
+  min-height: 55px;
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--pale);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.remind-later {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.clock-icon {
+  position: relative;
+  display: inline-block;
+  width: .9em;
+  height: .9em;
+  flex: none;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.clock-icon::before,
+.clock-icon::after {
+  position: absolute;
+  content: "";
+  background: currentColor;
+}
+
+.clock-icon::before {
+  top: 14%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 34%;
+}
+
+.clock-icon::after {
+  top: calc(50% - 1px);
+  left: 50%;
+  width: 28%;
+  height: 2px;
+}
+
+.taken-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.taken-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.taken-label,
+.taken-time {
+  background: var(--pale);
+  color: var(--ink);
+}
+
+.undo {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hint {
+  margin: 0 0 15px;
+  color: var(--muted-secondary);
+}
+
+.emergency {
+  margin-top: 18px;
+}
+
+.phrasegrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.phrase {
+  min-height: 72px;
+  height: auto;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 17px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.phrase > span {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.bank-logo {
+  height: 30px;
+  width: auto;
+  max-width: 110px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.medical-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.medical-link .reminder-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.phrase[aria-pressed=true] {
+  background: var(--pale);
+  border-color: var(--green);
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 116px;
+  margin: 15px 0;
+  padding: 15px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.send {
+  min-height: 55px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--green-strong);
+  color: white;
+  font-weight: 800;
+}
+
+/* Language and display panel: fills the screen, replacing the browser's dialog look */
+.panel {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 18px;
+  border: 0;
+  background: #10251f66;
+  color: var(--ink);
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.panel[open] {
+  display: flex;
+}
+
+.panel::backdrop {
+  background: none;
+}
+
+.sheet {
+  width: min(100%, 650px);
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  padding: 24px;
+  border-radius: 26px 26px 18px 18px;
+  background: var(--surface);
+  box-shadow: 0 10px 40px #0003;
+}
+
+.sheethead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sheet h2 {
+  margin: 0;
+  font: 400 29px Georgia;
+}
+
+.close {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.langopts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.langopts button {
+  min-height: 52px;
+  padding: 10px 17px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.settings button {
+  min-width: 58px;
+  min-height: 50px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.settings .contrast,
+.settings .dark-mode {
+  padding: 8px 14px;
+}
+
+.settings-display {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.display-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.settings .display-options button {
+  flex: 1 1 150px;
+  padding: 8px 14px;
+}
+
+.langopts button[aria-pressed=true],
+.settings button[aria-pressed=true] {
+  background: var(--green-strong);
+  color: white;
+}
+
+/* Stays on the page while empty, so screen readers announce each new message. */
+.status {
+  position: fixed;
+  z-index: 10;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 13px 19px;
+  border-radius: 14px;
+  background: #174f43;
+  color: white;
+}
+
+.status:empty {
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  .app {
+    padding: 17px 16px 25px;
+  }
+
+  .brand {
+    gap: 8px;
+    font-size: 23px;
+  }
+
+  .art-logo {
+    width: 34px;
+    height: 32px;
+  }
+
+  .help {
+    padding: 8px 13px;
+    font-size: calc(var(--base) * .82);
+  }
+
+  .home {
+    margin-top: 24px;
+  }
+
+  .today {
+    min-height: 170px;
+    margin-bottom: 16px;
+    padding: 20px 18px;
+  }
+
+  .art-garden {
+    width: calc(100% + 36px);
+    margin: -30px -18px 28px;
+  }
+
+  .art-pill {
+    width: 64px;
+    height: 54px;
+  }
+
+  .today-medication {
+    gap: 8px;
+    padding: 14px 12px;
+  }
+
+  .tiles {
+    gap: 12px;
+  }
+
+  .tile {
+    min-height: 140px;
+    padding: 12px 9px;
+    border-radius: 18px;
+    font-size: 1.2rem;
+  }
+
+  .language {
+    margin-top: 18px;
+  }
+
+  .screen {
+    margin-top: 18px;
+  }
+
+  #screen-medication {
+    margin-top: 10px;
+  }
+
+  #screen-medication .back {
+    margin-bottom: 4px;
+    padding: 3px 0;
+  }
+
+  #screen-medication .title {
+    margin: 0 0 10px;
+  }
+
+  #screen-medication > .hint,
+  #screen-medication .item > .hint {
+    margin-bottom: 8px;
+    font-size: calc(var(--base) * .85);
+    line-height: 1.3;
+  }
+
+  #screen-medication .item {
+    padding: 14px;
+  }
+
+  #screen-medication .medication-actions {
+    margin-top: 10px;
+  }
+
+  .phrasegrid {
+    grid-template-columns: 1fr;
+  }
+
+  .item {
+    padding: 17px;
+  }
+}
+
+a.phrase { text-decoration: none; }
+
+a.phrase { text-decoration: none; }
+
+.back, .back:link, .back:visited, .back:hover, .back:active { text-decoration: none; }
+
+a.help, a.help:link, a.help:visited, a.help:hover, a.help:active, button.help { text-decoration: none; }
+
+
+
+
+.medication-take:hover,
+button.medication-take:hover,
+.medication-take:focus-visible,
+button.medication-take:focus-visible {
+  background: #1f7a46;
+  background-color: #1f7a46;
+  color: #ffffff;
+  border-color: #38b76d;
+}
+
+
+#takenState,
+.taken-state {
+  display: none !important;
+}
+
+
+/* Darken icon inside 'Remind me in 10 minutes' and 'I took my medication' when pressed/active */
+.remind-later:active svg,
+.remind-later:active .icon,
+.remind-later:active span[aria-hidden="true"],
+.remind-later.is-active svg,
+.remind-later.is-active .icon,
+.remind-later.is-active span[aria-hidden="true"] {
+  color: #0b1f14 !important;
+  fill: #0b1f14 !important;
+  stroke: #0b1f14 !important;
+}
+
+.medication-take:active svg,
+.medication-take:active .icon,
+.medication-take:active span[aria-hidden="true"],
+.medication-take.is-taken svg,
+.medication-take.is-taken .icon,
+.medication-take.is-taken span[aria-hidden="true"] {
+  color: #06140c !important;
+  fill: #06140c !important;
+  stroke: #06140c !important;
+}
+
+
+.remind-later.is-locked,
+.remind-later.is-locked:hover,
+.remind-later.is-locked:active,
+.remind-later.is-locked:focus,
+.remind-later.is-locked:focus-visible {
+  background: rgba(255, 255, 255, 0.06) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: inherit !important;
+  transition: none !important;
+}
+
+.medication-take.is-locked svg,
+.medication-take.is-locked:active svg,
+.medication-take.is-locked span[aria-hidden="true"],
+.medication-take.is-locked:active span[aria-hidden="true"],
+.remind-later.is-locked svg,
+.remind-later.is-locked:active svg,
+.remind-later.is-locked span[aria-hidden="true"],
+.remind-later.is-locked:active span[aria-hidden="true"] {
+  color: inherit !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+  transition: none !important;
+}
+
+.remind-later.is-locked,
+.remind-later.is-locked:hover,
+.remind-later.is-locked:active,
+.remind-later.is-locked:focus,
+.remind-later.is-locked:focus-visible {
+  background: rgba(255, 255, 255, 0.06) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: inherit !important;
+  transition: none !important;
+}
+
+.medication-take.is-locked svg,
+.medication-take.is-locked:active svg,
+.medication-take.is-locked span[aria-hidden="true"],
+.medication-take.is-locked:active span[aria-hidden="true"],
+.remind-later.is-locked svg,
+.remind-later.is-locked:active svg,
+.remind-later.is-locked span[aria-hidden="true"],
+.remind-later.is-locked:active span[aria-hidden="true"] {
+  color: inherit !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+  transition: none !important;
+}
+
+
+/* Default (unclicked) 'I took my medication' matches 'Medication refill', then turns dark on click (.is-pressed) */
+.medication-take:not(.is-pressed):not(.is-locked),
+button.medication-take:not(.is-pressed):not(.is-locked) {
+  background: #273022;
+  background-color: #273022;
+  color: #d8e2d2;
+  border-color: rgba(255, 255, 255, 0.14);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.medication-take:not(.is-pressed):not(.is-locked):hover,
+button.medication-take:not(.is-pressed):not(.is-locked):hover {
+  background: #1f7a46;
+  background-color: #1f7a46;
+  color: #ffffff;
+  border-color: #38b76d;
+}
+
+.medication-take.is-locked,
+.medication-take.is-locked:hover,
+.medication-take.is-locked:active,
+.medication-take.is-locked:focus,
+.medication-take.is-locked:focus-visible {
+  background: #273022 !important;
+  background-color: #273022 !important;
+  color: #d8e2d2 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  transition: none !important;
+}
+
+
+/* Mouseover color change for 'Remind me in 10 minutes' before click, keeping .is-pressed & .is-locked intact */
+.remind-later:not(.is-pressed):not(.is-locked),
+button.remind-later:not(.is-pressed):not(.is-locked) {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.remind-later:not(.is-pressed):not(.is-locked):hover,
+button.remind-later:not(.is-pressed):not(.is-locked):hover {
+  background: #1f7a46;
+  background-color: #1f7a46;
+  color: #ffffff;
+  border-color: #38b76d;
+}
+
+
+/* Unified dark pressed state (.is-pressed) for both 'I took my medication' and 'Remind me in 10 minutes' */
+.medication-take.is-pressed,
+button.medication-take.is-pressed,
+.remind-later.is-pressed,
+button.remind-later.is-pressed {
+  background: #0b2416 !important;
+  background-color: #0b2416 !important;
+  color: #b7f5d0 !important;
+  border-color: #16472c !important;
+}
+
+.medication-take.is-pressed svg,
+.medication-take.is-pressed .icon,
+.medication-take.is-pressed span[aria-hidden="true"],
+.remind-later.is-pressed svg,
+.remind-later.is-pressed .icon,
+.remind-later.is-pressed span[aria-hidden="true"] {
+  color: #b7f5d0 !important;
+  fill: #b7f5d0 !important;
+  stroke: #b7f5d0 !important;
+}
+
+
+/* How can we help? ? Request for assistance & Self-Help layout */
+.help-page-shell {
+  max-width: 780px;
+  margin: 24px auto 48px auto;
+  padding: 0 20px;
+}
+
+.help-page-shell .back-link {
+  display: inline-block;
+  color: #56c288;
+  text-decoration: none;
+  font-size: 0.95rem;
+  margin-bottom: 14px;
+}
+
+.help-page-shell .back-link:hover {
+  text-decoration: underline;
+}
+
+.help-title {
+  font-size: 2.35rem;
+  font-weight: 700;
+  color: #e8ece6;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.02em;
+}
+
+.help-subtitle {
+  color: #a4afa3;
+  font-size: 1rem;
+  margin: 0 0 22px 0;
+}
+
+.help-card {
+  background: #121815;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.help-section-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #eef2ec;
+  margin: 0 0 14px 0;
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.help-card .help-grid + .help-message-box {
+  margin-top: 14px;
+}
+
+.help-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #171e1a;
+  color: #e6ebe4;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.help-tile:hover,
+.help-tile.is-selected {
+  background: #1f3326;
+  border-color: #2f8554;
+  color: #ffffff;
+}
+
+.help-tile-icon {
+  font-size: 1.05rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.help-message-box {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: #161c18;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.help-message-label {
+  display: block;
+  font-size: 0.85rem;
+  color: #9aa599;
+  margin-bottom: 6px;
+}
+
+.help-message-box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #e8ece6;
+  font-family: inherit;
+  font-size: 0.98rem;
+  resize: vertical;
+}
+
+.help-message-box textarea::placeholder {
+  color: #8c968b;
+}
+
+.help-submit-btn {
+  background: #1e6f43;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.help-submit-btn:hover {
+  background: #258551;
+}
+
+.help-emergency {
+  color: #a4afa3;
+  font-size: 0.95rem;
+  margin: 14px 0 0 0;
+}
+
+@media (max-width: 640px) {
+  .help-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Red YouTube icon on get-help page */
+.yt-icon {
+  color: #ff2b2b;
+  font-size: 1rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* Light & Dark mode active pill styling */
+.settings .light-mode,
+.settings .dark-mode {
+  flex: 1 1 0;
+}
+
+.settings .light-mode[aria-pressed="true"],
+.settings .dark-mode[aria-pressed="true"] {
+  background: #175c43;
+  color: #ffffff;
+  border-color: #175c43;
+}
+
+/* === Match Choose Language & Display Dialog Font to Arial + Noto Sans === */
+:has(> #closeLang),
+:has(> #closeLang) *,
+:has([data-i="languageTitle"]),
+:has([data-i="languageTitle"]) *,
+[data-i="languageTitle"],
+#closeLang {
+  font-family: Arial, "Noto Sans", sans-serif !important;
+}
+
+
+/* === Bold Choose language & Display settings headings === */
+[data-i="languageTitle"],
+[data-i="display"],
+.lang-head h2,
+.settings-label {
+  font-weight: 700 !important;
+}
+
+
+/* === SilverCare 5-Card SVG Icon Styling === */
+.sc-card-icon {
+  display: block;
+  flex-shrink: 0;
+  margin-bottom: 6px;
+  color: #175c43;
+}
+
+.dark .sc-card-icon,
+[data-theme="dark"] .sc-card-icon {
+  color: #8fd3b8;
+}
+
+
+
+button.tile[data-i="caregivers"] img {
+  width: 84px !important;
+  height: 64px !important;
+  min-width: 84px !important;
+  max-width: 84px !important;
+  max-height: 64px !important;
+  object-fit: contain !important;
+  flex: none !important;
+  margin-right: 8px !important;
+}
+
+/* --- Uniform Icon & Illustration Sizing --- */
+:root {
+  --uniform-icon-size: 56px;
+}
+
+.art-yoga,
+.art-garden,
+.art-pill,
+.uniform-icon,
+.tile-icon,
+.caregiver-art,
+.caregiver-icon,
+[class*="caregiver"] img,
+[class*="caregiver"] svg {
+  width: var(--uniform-icon-size) !important;
+  height: var(--uniform-icon-size) !important;
+  min-width: var(--uniform-icon-size) !important;
+  min-height: var(--uniform-icon-size) !important;
+  max-width: var(--uniform-icon-size) !important;
+  max-height: var(--uniform-icon-size) !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  flex-shrink: 0 !important;
+}
+
+.uniform-icon,
+.tile-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+/* --- Safe Tile Icon Sizing (Does not touch colors or banner) --- */
+.tile-icon {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  background: transparent;
+  mix-blend-mode: multiply;
+  vertical-align: middle;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+/* >>> banner-fix start */
+img[src*="silvercare-banner"] {
+  display: block !important;
+  width: calc(100% + 48px) !important;     /* 48 = 2 x card padding (24px) */
+  max-width: none !important;
+  height: auto !important;
+  max-height: none !important;            /* make the banner taller/shorter here */
+  margin-left: -24px !important;
+  margin-right: -24px !important;
+  object-fit: cover !important;
+  border-radius: 24px 24px 0 0 !important;
+  mix-blend-mode: normal !important;
+}
+img[data-tile-icon] {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  object-fit: contain !important;
+  margin: 0 !important;
+}
+/* <<< banner-fix end */
+
+/* >>> caregivers-fix start */
+a:has(img[src*="Caregivers"]),
+button:has(img[src*="Caregivers"]) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+}
+img[src*="Caregivers"] {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  max-height: 48px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: static !important;
+  transform: none !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+}
+/* <<< caregivers-fix end */
+
+
+/* INTERNET BANKING BANK BUTTONS */
+.bank-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 900px;
+    margin: 28px auto;
+    align-items: stretch;
+}
+
+.bank-grid .bank-card {
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 100px;
+    padding: 16px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e1e5eb;
+    border-radius: 14px;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bank-grid .bank-card img {
+    display: block;
+    width: auto;
+    max-width: 80px;
+    height: auto;
+    max-height: 48px;
+    object-fit: contain;
+    flex: 0 1 auto;
+    margin: 0;
+}
+
+.bank-grid .bank-card span {
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #263445;
+}
+
+.bank-grid .bank-card.uob,
+.bank-grid .bank-card.ocbc {
+    flex-direction: row;
+    justify-content: center;
+    text-align: center;
+}
+
+.bank-grid .bank-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.10);
+}
+
+.bank-grid .bank-card:focus-visible {
+    outline: 3px solid #3977c3;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .bank-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .bank-grid .bank-card {
+        min-height: 82px;
+    }
+}
+
+/* END INTERNET BANKING BANK BUTTONS */
+
+.phrase { display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 18px !important; }
+
+.medical-links .reminder-icon {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+}
+
+.medical-links .reminder-icon,
+.self-help .reminder-icon {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+}
+
+.weather-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  font-size: 18px;
+  white-space: nowrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1px solid #d7e2db;
+  background: #ffffff;
+  color: #172b21;
+  font-weight: 700;
+}
+.weather-icon {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.weather-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  font-size: 18px;
+  white-space: nowrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1px solid #d7e2db;
+  background: #ffffff;
+  color: #172b21;
+  font-weight: 700;
+}
+.weather-icon {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+/* Care request submit button */
+.care-submit,
+button[type="submit"].care-submit,
+form[action*="/care"] button[type="submit"],
+form[action*="/care"] input[type="submit"] {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.85rem 1.25rem;
+  border: 1px solid #172b21;
+  border-radius: 12px;
+  background: #172b21;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.care-submit:hover,
+button[type="submit"].care-submit:hover,
+form[action*="/care"] button[type="submit"]:hover,
+form[action*="/care"] input[type="submit"]:hover {
+  background: #244233;
+  border-color: #244233;
+}
+
+.care-submit:active,
+button[type="submit"].care-submit:active,
+form[action*="/care"] button[type="submit"]:active,
+form[action*="/care"] input[type="submit"]:active {
+  background: #102018;
+}
+
+.care-submit:focus-visible,
+button[type="submit"].care-submit:focus-visible,
+form[action*="/care"] button[type="submit"]:focus-visible,
+form[action*="/care"] input[type="submit"]:focus-visible {
+  outline: 3px solid #6fa388;
+  outline-offset: 2px;
+}
+
+/* Keep each radio button attached to its label */
+form label:has(input[type="radio"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) { .weather-strip { display: flex !important; flex-wrap: wrap !important; height: auto !important; max-width: 100% !important; box-sizing: border-box; overflow: hidden; row-gap: 4px; justify-content: center; } .weather-strip > span { white-space: normal !important; min-width: 0; max-width: 100%; overflow-wrap: break-word; } }
+body img[src*="public-transport.png"][src], body img[src*="food-ordering.png"][src], body img[src*="online-shopping.png"][src] { width: 68px !important; height: 68px !important; max-width: none !important; max-height: none !important; object-fit: contain; flex-shrink: 0; } body img[src*="mw.png"][src] { width: 84px !important; height: 84px !important; max-width: none !important; max-height: none !important; object-fit: contain; flex-shrink: 0; } body img[src*="/DBS.png"][src], body img[src*="/UOB.png"][src], body img[src*="/OCBC.png"][src], body img[src*="/FP.png"][src], body img[src*="/CS.png"][src], body img[src*="/SS.png"][src] { width: 100px !important; height: 44px !important; max-width: none !important; max-height: none !important; object-fit: contain; flex-shrink: 0; } @media (max-width: 600px) { body img[src*="public-transport.png"][src], body img[src*="food-ordering.png"][src], body img[src*="online-shopping.png"][src] { width: 48px !important; height: 48px !important; } body img[src*="mw.png"][src] { width: 60px !important; height: 60px !important; } body img[src*="/DBS.png"][src], body img[src*="/UOB.png"][src], body img[src*="/OCBC.png"][src], body img[src*="/FP.png"][src], body img[src*="/CS.png"][src], body img[src*="/SS.png"][src] { width: 76px !important; height: 34px !important; } }
+
+/* My Plan: show the activity's own icon above its name. */
+.my-plan-activity .activity-icon {
+  display: block;
+  width: 84px;
+  height: 64px;
+  margin: 0 auto 8px;
+  order: 0;
+  object-fit: contain;
+}
+
+.my-plan-activity h2 {
+  text-align: center;
+}
+
+/* === SILVERCARE UI ALIGNMENT (EN/MS/ZH/TA, WEB & MOBILE) === */
+
+/* --- Request 1: Activities category cards (/activities) --- */
+.category-card,
+.activity-category {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.category-card .tag,
+.activity-category .tag,
+[class*="category"] .tag {
+  position: absolute !important;
+  top: 0.75rem !important;
+  right: 0.75rem !important;
+  margin: 0 !important;
+  float: none !important;
+  z-index: 2;
+}
+
+.category-card img,
+.category-card .activity-icon,
+.category-card .category-icon,
+.activity-category img,
+.activity-category .activity-icon {
+  display: block !important;
+  width: 4rem !important;
+  height: 4rem !important;
+  min-width: 4rem !important;
+  min-height: 4rem !important;
+  object-fit: contain !important;
+  margin: 0 auto 0.6rem !important;
+  flex-shrink: 0 !important;
+}
+
+/* --- Request 2: Messages handphone icon (/messages) --- */
+.message .message-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.message img,
+.message .message-icon,
+.message .activity-icon {
+  width: 3.5rem !important;
+  height: 3.5rem !important;
+  min-width: 3.5rem !important;
+  min-height: 3.5rem !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+}
+
+/* --- Request 3: Care / Self Help cards (/care) - equal icons & same-row text alignment --- */
+.my-plan-activity,
+.self-help-card,
+.self-help-item,
+.help-card,
+.care-card,
+.shortcut-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 1rem !important;
+  text-align: left !important;
+}
+
+.my-plan-activity .activity-icon,
+.my-plan-activity img,
+.self-help-card img,
+.self-help-item img,
+.help-card img,
+.care-card img,
+.shortcut-card img,
+.self-help-card .icon,
+.self-help-item .icon,
+.help-card .icon,
+.care-card .icon,
+.shortcut-card .icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 3.5rem !important;
+  height: 3.5rem !important;
+  min-width: 3.5rem !important;
+  min-height: 3.5rem !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+}
+
+.my-plan-activity .my-plan-details {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.my-plan-activity .my-plan-details h2,
+.my-plan-activity .my-plan-details p {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* --- Responsive: Mobile (<= 640px) --- */
+@media (max-width: 640px) {
+  .category-card img,
+  .category-card .activity-icon,
+  .category-card .category-icon,
+  .activity-category img,
+  .activity-category .activity-icon {
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    min-width: 3.25rem !important;
+    min-height: 3.25rem !important;
+  }
+
+  .message img,
+  .message .message-icon,
+  .message .activity-icon,
+  .my-plan-activity .activity-icon,
+  .my-plan-activity img,
+  .self-help-card img,
+  .self-help-item img,
+  .help-card img,
+  .care-card img,
+  .shortcut-card img,
+  .self-help-card .icon,
+  .self-help-item .icon,
+  .help-card .icon,
+  .care-card .icon,
+  .shortcut-card .icon {
+    width: 3rem !important;
+    height: 3rem !important;
+    min-width: 3rem !important;
+    min-height: 3rem !important;
+  }
+
+  .my-plan-activity,
+  .self-help-card,
+  .self-help-item,
+  .help-card,
+  .care-card,
+  .shortcut-card {
+    gap: 0.75rem !important;
+  }
+}
+
+/* === END SILVERCARE UI ALIGNMENT === */
+
+/* Align all Self Help icons consistently */
+.self-help .phrase .reminder-icon {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+
+/* Tamil Self Help: keep all six boxes equal */
+html[lang^="ta"] .self-help .phrasegrid {
+  grid-auto-rows: 92px;
+}
+
+html[lang^="ta"] .self-help a.phrase {
+  height: 92px !important;
+  min-height: 92px !important;
+  max-height: 92px !important;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  gap: 12px;
+  align-items: center;
+}
+
+html[lang^="ta"] .self-help .phrase > span {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+
+/* Activities category tiles: Tamil-friendly icon and text layout */
+.category-tiles > .tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 180px;
+  height: auto;
+  line-height: 1.3;
+}
+
+.category-tiles > .tile > .category-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+
+.category-tiles > .tile > img[data-tile-icon] {
+  display: block;
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  min-height: 64px !important;
+  flex: 0 0 64px;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+}
+
+.category-tiles > .tile > span:not(.category-badge) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.category-tiles > .tile > span:not(.category-badge) > span {
+  display: block;
+}
+
+.category-tiles > .tile small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78em;
+  line-height: 1.25;
+}
+
+@media (max-width: 640px) {
+  .category-tiles > .tile {
+    min-height: 170px;
+    padding: 12px 9px;
+    gap: 8px;
+  }
+
+  .category-tiles > .tile > img[data-tile-icon] {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+    flex-basis: 56px;
+  }
+}
+
+
+/* Bookings: stack icon above left-aligned activity details */
+.today-event > .my-plan-activity {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  text-align: left !important;
+}
+
+.today-event > .my-plan-activity .activity-icon {
+  display: block !important;
+  align-self: flex-start !important;
+  margin: 0 0 4px 0 !important;
+  object-fit: contain !important;
+}
+
+.today-event > .my-plan-activity .my-plan-details {
+  width: 100%;
+  min-width: 0;
+  text-align: left !important;
+}
+
+.today-event > .my-plan-activity .my-plan-details h2,
+.today-event > .my-plan-activity .my-plan-details p {
+  text-align: left !important;
+}
+
+/* Messages: "Find another activity" on the right, vertically centred */
+@media (min-width: 701px) {
+  .today-event.message:has(a[data-i="findAnother"]) {
+    position: relative !important;
+    padding-right: 280px !important;
+  }
+  .today-event.message a[data-i="findAnother"] {
+    position: absolute !important;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%) !important;
+    max-width: 232px;
+    margin: 0 !important;
+    text-align: center;
+  }
+}
+
+/* Tamil only: smaller booked label, more room above the icon */
+html[lang^="ta"] .category-tiles > .tile {
+  padding-top: 48px !important;
+}
+html[lang^="ta"] .category-tiles > .tile > .category-badge {
+  font-size: calc(var(--base, 20px) * 0.6) !important;
+  line-height: 1.3 !important;
+  padding: 2px 8px !important;
+}
+
+.bank-grid .phrase {
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 12px !important;
+}
+.bank-grid .phrase > span {
+  flex: 0 1 auto !important;
+}
+
+
+/* Centre banking and grocery logos with their text */
+.phrasegrid .phrase {
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+/* English only: Find another activity on one line */
+html:lang(en) a[data-i="findAnother"] {
+  white-space: nowrap !important;
+  width: max-content !important;
+  max-width: 100% !important;
+}
+@media (max-width: 600px) {
+  html:lang(en) a[data-i="findAnother"] { font-size: clamp(14px, 4.2vw, 18px) !important; }
+}
+/* Weather bar: centred, one line */
+#today-weather {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: safe center !important;
+  align-items: center !important;
+  column-gap: 0.4em !important;
+  white-space: nowrap !important;
+  text-align: center;
+}
+#today-weather > span { font-size: inherit !important; margin: 0 !important; }
+#today-weather.weather-wrap { flex-wrap: wrap !important; }
+/* Weather bar: one line when it fits; two text rows when it needs to wrap. */
+#today-weather {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: clip;
+  gap: 0.5rem !important;
+  white-space: nowrap !important;
+  font-size: 18px !important;
+}
+
+#today-weather > * {
+  font-size: 18px !important;
+}
+
+#today-weather .weather-icon {
+  flex: 0 0 32px;
+}
+
+#today-weather .weather-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: baseline;
+  min-width: 0;
+  gap: 0 0.5rem;
+  white-space: nowrap;
+  font-size: 18px !important;
+  line-height: 1.35;
+}
+
+#today-weather .weather-date {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 18px !important;
+}
+
+#today-weather .weather-details {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  min-width: 0;
+  gap: 0 0.35em;
+  white-space: nowrap;
+  font-size: 18px !important;
+}
+
+#today-weather #weather-info {
+  white-space: nowrap;
+  font-size: 18px !important;
+}
+
+/* Only switch to two text rows when the content is too wide. */
+#today-weather.weather-wrap .weather-content {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  white-space: normal;
+}
+
+#today-weather.weather-wrap .weather-date {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#today-weather.weather-wrap .weather-details {
+  flex-wrap: wrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#today-weather.weather-wrap #weather-info {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Bank logos: no empty space beside narrow logos */
+body .bank-grid img.bank-logo[src] {
+  width: auto !important;
+  max-width: 100px !important;
+}
+
+/* Bank and supermarket logos: no empty space beside narrow logos */
+body img.phrase-logo[src][alt] {
+  width: auto !important;
+  max-width: 100px !important;
+}
+@media (max-width: 600px) {
+  body img.phrase-logo[src][alt] { max-width: 76px !important; }
+}
+
+/* Self help: keep each icon beside its text, centred together */
+body .phrasegrid .phrase > span {
+  flex: 0 1 auto !important;
+}
+
+/* Weather bar: centred; date on top when it needs two lines */
+#today-weather { justify-content: center !important; text-align: center; }
+#today-weather.weather-wrap { flex-wrap: nowrap !important; }
+#today-weather .weather-content { flex: 0 1 auto; justify-content: center; }
+#today-weather.weather-wrap .weather-content { align-items: center; }
+#today-weather.weather-wrap .weather-details { justify-content: center; }
+
+/* Request 1 & 2-4: mobile dark/HC weather background (keep centering) + bold headings */
+@media (max-width: 600px) {
+  body.dark .weather-strip,
+  body.dark #today-weather,
+  html.dark .weather-strip,
+  html.dark #today-weather,
+  [data-theme="dark"] .weather-strip,
+  [data-theme="dark"] #today-weather {
+    background-color: #16221d !important;
+    color: #f3f7f5 !important;
+  }
+
+  body.dark.hc .weather-strip,
+  body.dark.hc #today-weather,
+  body.hc.dark .weather-strip,
+  body.hc.dark #today-weather {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+  }
+}
+
+h1[data-i="publicHelpTitle"],
+h1[data-i="publicHelpTitle"] *,
+h1[data-i="registerTitle"],
+h1[data-i="registerTitle"] *,
+h1[data-i="welcome"],
+h1[data-i="welcome"] * {
+  font-weight: 700 !important;
+}
+
+/* Bold /forgot page heading across all languages */
+h1:has([data-i="forgotTitle"]),
+[data-i="forgotTitle"] {
+  font-weight: 700 !important;
+}
+/* Centre the login welcome heading across all languages */
+.login-card h1[data-i="welcome"] {
+  text-align: center;
+}
+
+/* Centre the forgot password heading across all languages */
+h1:has([data-i="forgotTitle"]),
+h1[data-i="forgotTitle"] {
+  text-align: center;
+}
+
+/* Centre the create account heading across all languages */
+.login-card h1[data-i="registerTitle"] {
+  text-align: center;
+}
+
+/* Centre My Care Request heading on the Get Help page */
+.today h1[data-i="myCareRequests"] {
+  text-align: left;
+}
+
+/* Centre the public Get Help heading in all languages */
+.login-card h1[data-i="publicHelpTitle"] {
+  text-align: center;
+}
+
+/* Left-align Singpass mockup banner in English only */
+html[lang="en"] .demo-banner {
+  text-align: left !important;
+}
+
+/* Left-align Singpass mockup banner in Malay only */
+html[lang="ms"] .demo-banner {
+  text-align: left !important;
+}
+
+/* Left-align Singpass mockup banner in Chinese only */
+html[lang="zh"] .demo-banner {
+  text-align: left !important;
+}
+
+/* Singpass page banner & heading alignment */
+.demo-banner {
+  text-align: left;
+}
+html[lang="ta"] .demo-banner {
+  text-align: center;
+}
+.singpass-title,
+h1[data-i="singpassTitle"],
+h1[data-i*="singpass" i] {
+  font-weight: 700;
+  text-align: center;
+}
+</style>
+  <style id="sc-page-css">/* Signed-in pages: the home page look (site.css) with room for a simple page. */
+a.brand {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page {
+  width: min(100%, 850px);
+  margin: 34px auto 0;
+  flex: 1;
+}
+
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-tiles {
+  margin-top: 30px;
+}
+
+.tile.is-current {
+  outline: 4px solid var(--green);
+  outline-offset: 3px;
+}
+
+.page-nav--bottom {
+  margin-top: 24px;
+  justify-content: center;
+}
+
+/* The same banner as the home page, at the top of every page's card. */
+.page .today::before {
+  content: "";
+  display: block;
+  width: calc(100% + 56px);
+  aspect-ratio: 2897 / 768;
+  margin: -24px -28px 28px;
+  background: url("art/silvercare-banner.jpeg") center / cover no-repeat;
+}
+
+@media (max-width: 640px) {
+  .page .today::before {
+    width: calc(100% + 36px);
+    margin: -24px -18px 22px;
+  }
+}
+
+.page .links {
+  margin-top: 24px;
+}
+
+.page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.page-nav a {
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 12px 20px;
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--green);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.page-nav a:hover {
+  background: var(--pale);
+}
+
+.page-nav a:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.top .language {
+  margin: 0;
+}
+
+.today-event.is-full {
+  background: #f1efe8;
+}
+
+.today-event.is-full .tag {
+  background: #e7dcc1;
+}
+
+.page-button {
+  min-height: 54px;
+  padding: 10px 24px;
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--green);
+  font-weight: 800;
+}
+
+.page-button:hover {
+  background: var(--pale);
+}
+
+/* Places left is the main fact on each card, so it is larger than the home page's small tags. */
+.today-event .tag {
+  font-size: 1rem;
+}
+
+/* A short note after booking or cancelling. */
+.page-message {
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  background: var(--pale);
+  font-weight: 800;
+}
+
+.page-message--error {
+  border-color: #8a1c1c;
+  background: #fbeaea;
+  color: #8a1c1c;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Ask for help: a simple form with large choices. */
+.care-form {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.care-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.care-form legend,
+.care-form > label {
+  font-weight: 800;
+}
+
+.care-choice {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.15rem;
+}
+
+.care-choice input {
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.care-form input[type="text"],
+.care-form input[type="tel"],
+.care-form input[type="password"],
+.account-form select,
+.care-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 2px solid var(--green);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.care-form input[type="text"]:focus-visible,
+.care-form input[type="tel"]:focus-visible,
+.care-form input[type="password"]:focus-visible,
+.account-form select:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.care-form .page-button {
+  justify-self: start;
+}
+
+.form-hint {
+  margin: -6px 0 0;
+  color: var(--muted);
+}
+
+/* Your account: the Change button drops below the text when there is no room beside it. */
+.account-card {
+  flex-wrap: wrap;
+}
+
+.account-card > div:first-child {
+  flex: 1 1 16rem;
+}
+
+/* Each fact is a label with its value underneath. */
+.account-facts {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+
+.account-facts dt {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.account-facts dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.account-sign-out {
+  margin-top: 24px;
+}
+
+.care-heading {
+  margin: 8px 0 12px;
+}
+
+.today-event h3 {
+  margin: 8px 0 3px;
+  font: 700 1.35rem Arial;
+}
+
+.today-event p {
+  overflow-wrap: anywhere;
+}
+
+/* Drag to reorder on the admin activities page. */
+#sortable .today-event {
+  cursor: grab;
+}
+
+#sortable .today-event.dragging {
+  opacity: 0.45;
+}
+
+/* Admin: the buttons that move a request on, stacked beside the card. */
+.admin-actions {
+  display: grid;
+  gap: 8px;
+}
+
+/* Login, Singpass demo, help and the signed-in home page. */
+a.help,
+a.language,
+a.tile,
+a.today-event {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.help,
+a.language {
+  display: inline-flex;
+  align-items: center;
+}
+
+a.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: .75;
+  cursor: default;
+}
+
+.tile-soon small {
+  padding: 3px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: .95rem;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+}
+
+.login-card {
+  max-width: 520px;
+  margin: 18px auto 0;
+  padding: 26px;
+  border-radius: 24px;
+  background: var(--pale);
+}
+
+.login-card h1 {
+  margin: 0 0 14px;
+  font: 400 2.2rem Georgia, serif;
+}
+
+.login-card input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border: 2px solid var(--green);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.1rem;
+}
+
+.login-field {
+  display: block;
+  margin-top: 14px;
+  font-weight: 800;
+}
+
+.login-button {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  margin-top: 18px;
+  padding: 8px 12px;
+  border: 2px solid var(--green-strong);
+  border-radius: 16px;
+  background: var(--green-strong);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.login-button small {
+  display: block;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.login-button--plain {
+  background: var(--surface);
+  color: var(--green);
+  border-color: var(--green);
+  cursor: pointer;
+}
+
+.login-or {
+  margin: 18px 0 0;
+  text-align: center;
+  font-weight: 800;
+}
+
+.login-small {
+  margin: 16px 0 0;
+  text-align: center;
+}
+
+.demo-banner {
+  margin: 0 0 12px;
+  padding: 6px;
+  border: 1px solid var(--focus);
+  text-align: center;
+  font-weight: 800;
+}
+
+.demo-qr {
+  display: grid;
+  place-items: center;
+  width: 190px;
+  height: 190px;
+  margin: 16px auto;
+  border: 2px solid #444;
+  background: repeating-conic-gradient(#222 0 25%, #fff 0 50%) 0 0 / 24px 24px;
+}
+
+.demo-qr span {
+  padding: 4px 8px;
+  background: #000;
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+/* The banner at the top of the login card: flush with the card, square at the bottom. */
+.login-card {
+  overflow: hidden;
+}
+
+.login-card .art-garden {
+  width: calc(100% + 52px);
+  margin: -26px -26px 22px;
+}
+
+/* Home tiles with an icon beside the label, and bank and supermarket logos. */
+.tile-with-icon {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.phrase-logo {
+  width: 72px;
+  height: 30px;
+  object-fit: contain;
+  flex: none;
+}
+
+.medical-links,
+.care-heading + .phrasegrid {
+  margin-bottom: 20px;
+}
+
+.tile-soon > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Activity categories. */
+.category-hint {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.category-tiles {
+  margin: 0;
+}
+
+.category-tiles .tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.category-tiles .tile:nth-child(5) {
+  grid-column: auto;
+  width: auto;
+  justify-self: stretch;
+}
+
+.category-tiles .tile small {
+  display: block;
+  margin-top: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.category-badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--paper);
+  font-size: .95rem;
+}
+
+.back-button {
+  display: inline-block;
+  margin-bottom: 12px;
+  text-decoration: none;
+}
+
+a.page-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.today-event .confirm-question {
+  margin: 16px 0 12px;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.confirm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.page-button--danger {
+  border-color: #8a1c1c;
+  color: #8a1c1c;
+}
+
+.page-button--danger:hover {
+  background: #fbeaea;
+}
+
+.emergency {
+  margin-top: 12px;
+}
+
+.emergency summary {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 2px solid #8a1c1c;
+  border-radius: 14px;
+  color: #8a1c1c;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.dark .emergency summary {
+  border-color: #ffb4b4;
+  color: #ffb4b4;
+}
+
+/* Dark mode: the cards, messages and buttons that had fixed light colours. */
+body.dark .today-event.is-full {
+  background: #2b2a22;
+}
+
+body.dark .today-event.is-full .tag {
+  background: #4a4330;
+}
+
+body.dark .page-message--error {
+  border-color: #ffb4b4;
+  background: #3b2222;
+  color: #ffb4b4;
+}
+
+body.dark .page-button--danger {
+  border-color: #ffb4b4;
+  color: #ffb4b4;
+}
+
+body.dark .page-button--danger:hover {
+  background: #3b2222;
+}
+
+/* Admin pages: the tabs across the top, and the counts on the Overview. */
+.admin-tabs {
+  margin-bottom: 18px;
+}
+
+.admin-tabs a[aria-current="page"] {
+  background: var(--green);
+  color: #fff;
+}
+
+.count-label {
+  display: block;
+  font-weight: 800;
+}
+
+.count {
+  display: block;
+  font-size: 2rem;
+}
+
+.booking-person {
+  margin: 8px 0;
+}
+
+.one-time-code {
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+}
+
+/* The number of unread messages beside the Messages button. */
+.message-count {
+  display: inline-block;
+  margin-left: 6px;
+  min-width: 1.6em;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  text-align: center;
+  font-weight: 800;
+}
+
+.today-event.message.is-new {
+  outline: 4px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* The reasons for cancelling an event: one big choice on each line. */
+.reason-list {
+  border: 0;
+  margin: 18px 0;
+  padding: 0;
+}
+
+.reason-list legend {
+  font-weight: 800;
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.reason-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 1.1rem;
+}
+
+.reason-list input[type="radio"] {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.account-facts dt { font-weight: 700; }
+
+.account-facts dd { font-weight: 400; }
+
+@media (max-width: 600px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tiles .tile { min-width: 0; flex-direction: column; font-size: 1rem; text-align: center; overflow-wrap: break-word; } .tiles .tile * { min-width: 0; max-width: 100%; overflow-wrap: break-word; } .category-tiles .category-badge { position: static; } }
+
+@media (max-width: 600px) { .today-list .today-event { display: flex; flex-direction: column; align-items: stretch; } .today-list .today-event > div, .today-list .today-event > form { width: 100%; min-width: 0; } .today-list .today-event .card-actions { display: flex; flex-direction: column; align-items: flex-start; } }
+
+.login-card a.login-button--plain { display: flex; align-items: center; justify-content: center; text-align: center; }
+
+/* Singpass page */
+p.demo-banner[data-i="singpassMockupBanner"] { text-align: left !important; }
+p.demo-banner[data-i="singpassMockupBanner"] + h1 { font-weight: 700 !important; text-align: center !important; width: 100%; }
+
+/* Singpass notice: centred, label on its own line */
+p.demo-banner[data-i="singpassMockupBanner"] { text-align: center !important; white-space: pre-line; }
+
+html body .demo-card p.demo-banner[data-i="singpassMockupBanner"] { text-align: center !important; white-space: pre-line; font-size: min(4vw, 22px) !important; }
+
+/* Login Wakeup message: English, Malay and Tamil */
+html[lang^="en"] #login-waking,
+html[lang^="ms"] #login-waking,
+html[lang^="ta"] #login-waking,
+html[lang^="en"] #login-waking-slow,
+html[lang^="ms"] #login-waking-slow,
+html[lang^="ta"] #login-waking-slow {
+    text-align: left !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+}
+
+/* Login Wakeup message: Chinese */
+html[lang^="zh"] #login-waking,
+html[lang^="zh"] #login-waking-slow {
+    text-align: center !important;
+    font-weight: 700 !important;
+}</style>
+  <script type="application/json" id="translations">{"en": {"Ang Mo Kio MRT; 4-minute walk": "Ang Mo Kio MRT station: 4-minute walk", "Bishan MRT exit B; cross to the park entrance": "Bishan MRT Exit B: Cross over to the Park entrance", "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT station", "Bus 71 to Ang Mo Kio; lift to Room 1": "Take Bus 71 to Ang Mo Kio: Take lift to Room 1", "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT station", "Yoga": "Yoga", "access": "Step-Free entrance", "accessActivities": "Access activities", "act:Best of Korea Cooking Class": "Best of Korea Cooking Class", "act:Board Games": "Board Games", "act:Board games": "Board Games", "act:Chair Yoga": "Chair Yoga", "act:Chair yoga": "Chair Yoga", "act:Craft Hour": "Craft Hour", "act:Craft hour": "Craft Hour", "act:Flower Arrangement Class": "Flower Arrangement Class", "act:Gardening Morning": "Gardening Morning", "act:Gardening morning": "Gardening Morning", "act:Introduction to Generative AI: Image and Video Creation": "Introduction to Generative AI: Image and Video Creation", "act:Karaoke Afternoon": "Karaoke Afternoon", "act:Karaoke afternoon": "Karaoke Afternoon", "act:Movie Matinee": "Movie Matinee", "act:Movie matinee": "Movie Matinee", "act:Phone Skills Class": "Phone Skills Class", "act:Phone skills class": "Phone Skills Class", "act:Tai Chi in the Park": "Tai Chi in the Park", "act:Tai Chi in the park": "Tai Chi in the Park", "act:Tai chi in the park": "Tai Chi in the Park", "act:Tea and Chit-Chat Session": "Tea and Chit-Chat Session", "act:Tea and Chit-Chat session": "Tea and Chit-Chat Session", "act:Tea and chat": "Tea and Chit-Chat Session", "act:Teatime and Chit-Chat Session": "Teatime and Chit-Chat Session", "act:Walking Club": "Walking Club", "act:Walking club": "Walking Club", "act:Yoga": "Yoga", "activities": "Find Activities", "activitiesCount": "{n} activities", "activitiesCountOne": "{n} activity", "allActivities": "‹ All activities", "askContactFirst": "Please check with this person first.", "backToAccount": "‹ Back to your account", "bankingHint": "Select a bank for internet banking.", "book": "Book a place", "bookButton": "Book", "bookMedicalAppointments": "Book Appointments", "bookedCount": "{n} booked", "booking": "Help me with a booking", "cancelButton": "Cancel", "cancelReasonInstructor": "The instructor is unwell.", "cancelReasonNumbers": "Not enough people signed up.", "cancelReasonRoom": "The room is not available.", "cancelReasonWeather": "Bad weather", "cancelThisBooking": "Cancel this booking?", "careBack": "Get Help", "careHeading": "What help do you need", "careMessageLabel": "Message", "caregivers": "My Caregivers", "catArts": "Arts & Music", "catExercise": "Exercise", "catLearning": "Learning", "catSocial": "Social & Leisure", "changeButton": "Change", "changePassword": "Change Password", "chooseFirst": "Select an option or type a message.", "chooseOne": "Select one", "comingSoon": "Coming soon", "comingUp": "COMING UP · 16 Feb 27", "comingUpLabel": "Coming up", "consent": "Access and book activities on behalf. Cancellation is allowed up to 2 hours before the appointment.", "contactHint": "Fill in all three fields, or you may leave them blank.", "contactName": "Contact Person's Name", "contactNameNotAllowed": "Your contact name contains special characters that are not allowed.", "contactNameNotValid": "Enter your contact name, up to 100 characters.", "contactNeedsAll": "Fill in the name, phone number and how are they related to you, or leave them blank.", "contactPhone": "Contact Person's Phone Number", "contactRelationship": "How are they related to you?", "contactSaved": "Your Emergency contact has been saved.", "createAccount": "Create Account", "currentPassword": "Current Password", "darkMode": "Dark Mode", "databaseWakingBack": "Back to sign in", "databaseWakingBody": "The system is currently starting. Redirection to the sign-in page will occur automatically. Please do not close this page. This process may take about one minute.", "databaseWakingStatus": "Checking…", "databaseWakingTitle": "The system is starting up", "daughter": "Daughter", "daySummary": "Your Day at a glance.", "demoAccess": "Demo only: Access settings are not available.", "demoActivityAccess": "Demo only: Activity access is not available.", "demoBooked": "Demo only: No place has been booked.", "demoDetailsNote": "", "demoReminder": "Demo only: No reminder has been set.", "demoSeen": "Demo only: Nothing has been saved.", "demoSent": "Demo only: Nothing has been sent. Emergency? Call 995.", "detailsSaved": "Your details have been saved.", "display": "Display Settings", "doNotTravel": "Please do not travel.", "eat": "Eat", "emergency": "Emergency? Call 995.", "emergencyCall": "Yes, call 995 now", "emergencyContact": "Emergency Contact", "findActivity": "Find an activity", "findAnother": "Find another activity", "forgotAgain": "Re-enter Password", "forgotBack": "Back to sign in", "forgotBody": "Please contact or visit the SilverCare centre to get a one-time code for resetting your password.", "forgotButton": "Save", "forgotCode": "One-time Code", "forgotNew": "New Password", "forgotPassword": "Forgot Password?", "forgotTitle": "Forgot Password?", "forgotUsername": "Username", "full": "Full", "garden": "Community Garden visit", "gardenTime": "2:00 pm · Bishan Community Garden", "gettingThere": "Getting there", "grabFood": "Grab Food", "greetingAfternoon": "Good Afternoon", "greetingEvening": "Good Evening", "greetingMorning": "Good Morning", "groceryHint": "Select a supermarket for online shopping.", "groceryShopping": "Grocery Shopping", "gt:Alight at Ang Mo Kio MRT station: 2-minute walk": "Alight at Ang Mo Kio MRT station: 2-minute walk", "gt:Alight at Ang Mo Kio MRT station: 4-minute walk": "Alight at Ang Mo Kio MRT station: 4-minute walk", "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "Alight at Ang Mo Kio MRT station: Take lift to the rooftop", "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "Alight at Bishan MRT Station Exit B: Cross over to the Park entrance", "gt:Take Bus 130 to the Library: 3 minutes away from the stop": "Take Bus 130 to the Library: 3 minutes away from the stop", "gt:Take Bus 132 or 165 and alight near Ang Mo Kio Avenue 1.": "Take Bus 132 or 165 and alight near Ang Mo Kio Avenue 1.", "gt:Take Bus 260 and alight near Ang Mo Kio Street 53.": "Take Bus 260 and alight near Ang Mo Kio Street 53.", "gt:Take Bus 265 and alight near Kebun Baru Community Club.": "Take Bus 265 and alight near Kebun Baru Community Club.", "gt:Take Bus 52 to the Riverside: Meet at Gate 2": "Take Bus 52 to the Riverside: Meet at Gate 2", "gt:Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT station": "Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT station", "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "Take Bus 71 to Ang Mo Kio: Hall B is on level 1", "gt:Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT station": "Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT station", "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "Take Bus 71 to Ang Mo Kio: Take lift to Room 1", "haveAccount": "Already have an account?", "hello": "Hello,", "help": "Get Help", "helpCallMe": "Call me", "helpHomeHelp": "Home help", "helpKindPrompt": "What help do you need", "helpOther": "Other", "helpRide": "Ride", "helpTitle": "Get Help", "highContrast": "High Contrast", "home": "Home", "homeHelp": "I need help at home", "internetBanking": "Internet Banking", "kampung": "Kampung Makan session", "kampungTime": "10:00 am · Ang Mo Kio Community Club", "language": "Language · English", "languageAndText": "Language and Text size", "languageTitle": "Choose Language", "later": "Remind me in 10 minutes", "lightMode": "Light Mode", "loginWaking": "The system is starting up. Sign-in is in progress. Please do not close this page. This process may take about one minute.", "loginWakingSlow": "It is taking longer than usual. Please sign in to try again, or return in a few minutes.", "make": "Make", "markSeen": "Mark as seen", "meWatch": "meWatch", "medicationIntro": "These reminders are aligned with your medical plan. This is not a medical advice.", "medicationPrompt": "Take your afternoon doses with water.", "medicationRefill": "Medication Refill", "medicationTab": "My Medical Plan", "medicationTime": "2:00 pm · Afternoon Reminder", "medicationTitle": "My Medical Plan", "messageCancelled": "Event cancelled", "messageNew": "New", "messageRead": "Read", "messageReason": "Reason:", "myCareRequests": "Get Help", "nameNeeded": "Enter your name, up to 100 characters.", "nameNotAllowed": "Your name has characters that are not allowed.", "navActivities": "Activities", "navAdmin": "Admin", "navAdminCare": "Care Requests", "navBookings": "My Plan", "navCare": "Get Help", "navHome": "Home", "navMessages": "Messages", "navReminders": "My Medical Plan", "needHearing": "Hearing Help", "needHelp": "Get Help", "needLargePrint": "Large Print", "needWalking": "Walking Support", "needWheelchair": "Wheelchair Access", "newHere": "New here?", "newPassword": "New Password", "newPasswordAgain": "Re-enter Password", "noActivities": "No activities has been planned.", "noBookingsYet": "There isn't any booking yet.", "noCare": "You have not made any request yet.", "noHelpRequestsYet": "You did not request for any help.", "noKeep": "No, keep it", "noMessages": "You have no messages.", "noPlans": "No plans yet", "noPlansBody": "Choose find activities to join an activity.", "noReminders": "You have no reminders.", "noSpeech": "Select an option or type", "notFoundBody": "Wrong address. Please try again.", "notFoundHome": "Home", "notFoundTitle": "Page Not Found", "notGiven": "Not given", "orUsername": "or use your SilverCare username", "otherDevicesNote": "Your other devices will be signed out.", "painting": "Watercolour Afternoon", "paintingTime": "3:00 pm · Ang Mo Kio Community Club", "password": "Password", "passwordChanged": "Your password has been changed. Your other devices will be signed out.", "passwordHint": "Enter at least 12 characters. Consider using three or four words together that are easier to remember.", "passwordLength": "The password must be 12 to 128 characters.", "passwordSame": "The password must not be the same as the username.", "passwordsDiffer": "These new passwords are not the same.", "phoneHint": "Enter an 8-digit Singapore telephone number, or you may leave it blank.", "phoneNotValid": "Enter an 8-digit Singapore phone number that starts with 3, 6, 8 or 9.", "phoneNumber": "Phone Number", "placeholder": "Type a message", "placesLeft": "{n} places left", "placesLeftOne": "1 place left", "plans": "My Plan", "plc:Active Ageing Centre": "Active Ageing Centre", "plc:Ang Mo Kio Community Club, Hall A": "Ang Mo Kio Community Club, Hall A", "plc:Ang Mo Kio Community Club, Hall B": "Ang Mo Kio Community Club, Hall B", "plc:Ang Mo Kio Community Club, Rooftop Garden": "Ang Mo Kio Community Club, Rooftop Garden", "plc:Ang Mo Kio Community Club, Room 1": "Ang Mo Kio Community Club, Room 1", "plc:Ang Mo Kio Community Club, Room 2": "Ang Mo Kio Community Club, Room 2", "plc:Ang Mo Kio Community Club, Room 4": "Ang Mo Kio Community Club, Room 4", "plc:Bishan Park, Lawn A": "Bishan Park, Lawn A", "plc:Cheng San Community Club, Computer Lab Room 3": "Cheng San Community Club, Computer Lab Room 3", "plc:Community Club, Hall A": "Ang Mo Kio Community Club, Hall A", "plc:Community Club, Hall B": "Ang Mo Kio Community Club, Hall B", "plc:Community Club, Room 1": "Ang Mo Kio Community Club, Room 1", "plc:Community Club, Room 2": "Ang Mo Kio Community Club, Room 2", "plc:Kebun Baru Community Club, Room 2": "Kebun Baru Community Club, Room 2", "plc:Library, Meeting Room 3": "Library, Meeting Room 3", "plc:Riverside Walk, Gate 2": "Riverside Walk, Gate 2", "plc:Rooftop Garden": "Ang Mo Kio Community Club, Rooftop Garden", "privacyNote": "Only you and SilverCare staff can view these details.", "publicHelpBack": "Back to sign in", "publicHelpBody": "If you are unable to sign in, please ask a family member, a caregiver or SilverCare staff to help you create an account.", "publicHelpTitle": "Get Help", "publicTransport": "Public Transport", "readThis": "I have read this", "registerButton": "Create account", "registerName": "Name", "registerPassword": "Password (at least 12 characters)", "registerSignIn": "Sign in", "registerTitle": "Create Account", "registerUsername": "Username", "relFriend": "Friend or Neighbour", "relOther": "Other", "relSon": "Son", "relSpouse": "Husband or Wife", "relationshipNotValid": "How is this person related to you?", "reminderLabel": "Reminder", "reminderNew": "New", "reminderSeen": "Seen", "ride": "I need a ride", "saveButton": "Save", "seating": "Seat available", "seeAllMessages": "See all messages", "selfHelp": "Self Help", "send": "Send Request", "sendRequest": "Send", "seniorHelpLabel": "What help do you need", "seniorNameLabel": "Your Name", "seniorPhoneLabel": "Phone Number", "sent": "Sent", "signIn": "Sign in", "signOut": "Sign out", "signedInAs": "You are signed in as {username}.", "singpassBackToLogin": "Back to sign in", "singpassComingSoon": "Singpass sign-in is in progress and coming soon. Please return to the sign-in page to log in with your username.", "singpassLogin": "Log in with Singpass", "singpassMockupBanner": "MOCKUP:\nThis is not the\nreal Singpass QR code.", "singpassQrMockup": "QR CODE (MOCKUP)", "statusClosed": "Closed", "statusDone": "Done", "statusInProgress": "In progress", "statusOpen": "Open", "takeMedication": "I took my medication", "taken": "Taken", "takenAt": "Taken at {time}", "text": "Please contact me via text", "textSize": "Text Size", "thisDeviceOnly": "This information is retained on this device only.", "toJoin": "to join.", "today": "Today", "todayBooking": "Today · Booked", "todayMedTime": "Today · 2:00 pm · Afternoon", "todayMedTitle": "Medication Reminder", "tooManyTries": "Too many wrong tries. Please try again in 15 minutes.", "undo": "Undo", "upcomingMedication": "Upcoming Medication", "username": "Username", "wed16": "17 Feb 27", "welcome": "Welcome to SilverCare", "whatHelpsYou": "What help do you need", "whatToDo": "", "wrongCurrentPassword": "Your current password is incorrect.", "yesCancel": "Yes, cancel", "yoga": "Chair Yoga", "yogaTime": "10:00 am · Ang Mo Kio Community Club", "youAreBooked": "Your place has been booked", "youTube": "YouTube", "yourAccount": "Your Account", "yourDetails": "Your Details", "yourName": "Name", "yourRequests": "Your Request"}, "ms": {"Ang Mo Kio MRT; 4-minute walk": "MRT Ang Mo Kio; 4 minit berjalan kaki", "Bishan MRT exit B; cross to the park entrance": "Pintu keluar B MRT Bishan; melintas ke pintu masuk taman", "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "Bas 71 atau 133 ke Ang Mo Kio; 5 minit dari MRT Ang Mo Kio", "Bus 71 to Ang Mo Kio; lift to Room 1": "Bas 71 ke Ang Mo Kio; naik lif ke Bilik 1", "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "Bas 71 ke Ang Mo Kio; berhampiran MRT Ang Mo Kio", "Yoga": "Yoga", "access": "Pintu masuk tanpa tangga", "accessActivities": "Akses aktiviti", "act:Best of Korea Cooking Class": "Kelas Memasak Masakan Korea Terbaik", "act:Board Games": "Permainan Papan", "act:Board games": "Permainan Papan", "act:Chair Yoga": "Yoga Kerusi", "act:Chair yoga": "Yoga Kerusi", "act:Craft Hour": "Waktu Kraf Tangan", "act:Craft hour": "Waktu Kraf Tangan", "act:Flower Arrangement Class": "Kelas Gubahan Bunga", "act:Gardening Morning": "Aktiviti Berkebun Pada Waktu Pagi", "act:Gardening morning": "Aktiviti Berkebun Pada Waktu Pagi", "act:Introduction to Generative AI: Image and Video Creation": "Pengenalan kepada AI Generatif: Penciptaan Imej dan Video", "act:Karaoke Afternoon": "Aktiviti Nyanyian Karaoke", "act:Karaoke afternoon": "Aktiviti Nyanyian Karaoke", "act:Movie Matinee": "Tayangan Filem pada Waktu Siang", "act:Movie matinee": "Tayangan Filem pada Waktu Siang", "act:Phone Skills Class": "Kelas Kemahiran Telefon", "act:Phone skills class": "Kelas Kemahiran Telefon", "act:Tai Chi in the Park": "Tai Chi Di Taman", "act:Tai Chi in the park": "Tai Chi di Taman", "act:Tai chi in the park": "Tai Chi Di Taman", "act:Tea and Chit-Chat Session": "Sesi Minum Teh Dan Berbual", "act:Tea and Chit-Chat session": "Sesi Minum Teh Dan Berbual", "act:Tea and chat": "Sesi Minum Teh Dan Berbual", "act:Teatime and Chit-Chat Session": "Sesi Minum Teh Dan Berbual", "act:Walking Club": "Kelab Berjalan Kaki", "act:Walking club": "Kelab Berjalan Kaki", "act:Yoga": "Yoga", "activities": "Cari Aktiviti", "activitiesCount": "{n} aktiviti", "activitiesCountOne": "{n} aktiviti", "allActivities": "‹ Semua aktiviti", "askContactFirst": "Sila tanya orang ini dahulu.", "backToAccount": "‹ Kembali ke akaun anda", "bankingHint": "Pilih bank anda untuk membuka laman perbankan internetnya sendiri.", "book": "Tempah tempat", "bookButton": "Tempah", "bookMedicalAppointments": "Tempah Janji Temu", "bookedCount": "{n} ditempah", "booking": "Bantuan dengan tempahan", "cancelButton": "Batal", "cancelReasonInstructor": "Pengajar tidak sihat.", "cancelReasonNumbers": "Tidak cukup orang mendaftar.", "cancelReasonRoom": "Bilik tidak tersedia.", "cancelReasonWeather": "Cuaca buruk", "cancelThisBooking": "Batalkan tempahan ini?", "careBack": "Dapatkan Bantuan", "careHeading": "Apakah jenis bantuan yang anda perlukan", "careMessageLabel": "Mesej", "caregivers": "Penjaga Saya", "catArts": "Seni & Muzik", "catExercise": "Senaman", "catLearning": "Pembelajaran", "catSocial": "Sosial & Riadah", "changeButton": "Tukar", "changePassword": "Tukar Kata Laluan", "chooseFirst": "Pilih satu pilihan atau taip mesej dahulu.", "chooseOne": "Pilih satu", "comingSoon": "Akan datang", "comingUp": "AKAN DATANG · 16 Feb 27", "comingUpLabel": "Akan datang", "consent": "Lihat dan tempah aktiviti bagi pihak ahli keluarga. Pembatalan dibenarkan sehingga 2 jam sebelum janji temu.", "contactHint": "Isi ketiga-tiganya, atau biarkan ketiga-tiganya kosong.", "contactName": "Nama Orang Hubungan", "contactNameNotAllowed": "Nama kenalan anda mengandungi aksara yang tidak dibenarkan.", "contactNameNotValid": "Masukkan nama kenalan anda, sehingga 100 aksara.", "contactNeedsAll": "Isi nama, nombor telefon dan hubungan dengan anda, atau biarkan ketiga-tiganya kosong.", "contactPhone": "Nombor Telefon Orang Yang Dihubungi", "contactRelationship": "Hubungan Dengan Anda", "contactSaved": "Kenalan kecemasan anda telah disimpan.", "createAccount": "Buat Akaun", "currentPassword": "Kata Laluan Semasa", "darkMode": "Mod Gelap", "databaseWakingBack": "Kembali ke log masuk", "databaseWakingBody": "Sistem sedang dimulakan. Anda akan diarahkan ke halaman log masuk secara automatik setelah sistem sedia. Sila jangan tutup halaman ini. Proses ini mungkin mengambil masa kira-kira satu minit.", "databaseWakingStatus": "Sedang menyemak…", "databaseWakingTitle": "Sistem sedang dimulakan", "daughter": "Anak Perempuan", "daySummary": "Imbasan Hari Anda.", "demoAccess": "Demo sahaja: tetapan akses tidak tersedia.", "demoActivityAccess": "Demo sahaja: akses aktiviti tidak tersedia.", "demoBooked": "Demo sahaja: tiada tempat ditempah.", "demoDetailsNote": "", "demoReminder": "Demo sahaja: tiada peringatan ditetapkan.", "demoSeen": "Demo sahaja: tiada apa-apa disimpan.", "demoSent": "Demo sahaja: tiada apa-apa dihantar. Kecemasan? Hubungi 995.", "detailsSaved": "Butiran anda telah disimpan.", "display": "Tetapan Paparan", "doNotTravel": "Sila jangan pergi.", "eat": "Makan", "emergency": "Kecemasan? Hubungi 995.", "emergencyCall": "Ya, hubungi 995 sekarang", "emergencyContact": "Kenalan Kecemasan", "findActivity": "Cari Aktiviti", "findAnother": "Cari aktiviti lain", "forgotAgain": "Masukkan Semula Kata Laluan", "forgotBack": "Kembali ke log masuk", "forgotBody": "Sila hubungi atau kunjungi pusat SilverCare untuk mendapatkan kod sekali guna bagi menetapkan semula kata laluan anda.", "forgotButton": "Simpan", "forgotCode": "Kod Sekali Guna", "forgotNew": "Kata Laluan Baharu", "forgotPassword": "Lupa Kata Laluan?", "forgotTitle": "Lupa Kata Laluan?", "forgotUsername": "Nama Pengguna", "full": "Penuh", "garden": "Lawatan ke kebun komuniti", "gardenTime": "2:00 petang · Kebun Komuniti Bishan", "gettingThere": "Cara ke sana", "grabFood": "Pesan Makanan", "greetingAfternoon": "Selamat tengah hari", "greetingEvening": "Selamat petang", "greetingMorning": "Selamat pagi", "groceryHint": "Pilih pasar raya untuk membuka laman membeli-belahnya sendiri.", "groceryShopping": "Beli\nBarangan Dapur", "gt:Alight at Ang Mo Kio MRT station: 2-minute walk": "Turun di stesen MRT Ang Mo Kio: 2 minit berjalan kaki", "gt:Alight at Ang Mo Kio MRT station: 4-minute walk": "Turun di stesen MRT Ang Mo Kio: 4 minit berjalan kaki", "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "Turun di stesen MRT Ang Mo Kio: Naik lif ke bumbung", "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "Turun di Stesen MRT Bishan Pintu Keluar B: Melintas ke pintu masuk taman", "gt:Take Bus 130 to the Library: 3 minutes away from the stop": "Naiki Bas 130 ke Perpustakaan: 3 minit dari perhentian bas", "gt:Take Bus 132 or 165 and alight near Ang Mo Kio Avenue 1.": "Naik Bas 132 atau 165 dan turun berhampiran Ang Mo Kio Avenue 1.", "gt:Take Bus 260 and alight near Ang Mo Kio Street 53.": "Naik Bas 260 dan turun berhampiran Ang Mo Kio Street 53.", "gt:Take Bus 265 and alight near Kebun Baru Community Club.": "Naik Bas 265 dan turun berhampiran Kelab Masyarakat Kebun Baru.", "gt:Take Bus 52 to the Riverside: Meet at Gate 2": "Naiki Bas 52 ke Tepi Sungai: berkumpul di Pintu 2", "gt:Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT station": "Naiki Bas 71 atau 133 ke Ang Mo Kio: 5 minit dari stesen MRT Ang Mo Kio", "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "Naiki Bas 71 ke Ang Mo Kio: Dewan B di aras 1", "gt:Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT station": "Naiki Bas 71 ke Ang Mo Kio: Berhampiran stesen MRT Ang Mo Kio", "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "Naiki Bas 71 ke Ang Mo Kio: Naik lif ke Bilik 1", "haveAccount": "Sudah mempunyai akaun?", "hello": "Helo,", "help": "Dapatkan Bantuan", "helpCallMe": "Hubungi saya", "helpHomeHelp": "Bantuan di Rumah", "helpKindPrompt": "Apakah bantuan yang anda perlukan?", "helpOther": "Lain-lain", "helpRide": "Pengangkutan", "helpTitle": "Perlukan Bantuan?", "highContrast": "Kontras Tinggi", "home": "Laman Utama", "homeHelp": "Saya perlukan bantuan di rumah", "internetBanking": "Perbankan Internet", "kampung": "Kampung Makan Session", "kampungTime": "10:00 pagi · Kelab Masyarakat Ang Mo Kio", "language": "Bahasa · Melayu", "languageAndText": "Bahasa dan saiz Teks", "languageTitle": "Pilih Bahasa", "later": "Ingatkan Saya Dalam 10 Minit", "lightMode": "Mod Cerah", "loginWaking": "Sistem sedang dimulakan. Log masuk sedang dijalankan. Jangan tutup halaman ini. Proses ini mungkin mengambil masa kira-kira satu minit.", "loginWakingSlow": "Ia mengambil masa lebih lama daripada biasa. Sila tekan Log masuk untuk cuba lagi, atau datang semula dalam beberapa minit.", "make": "Kraf", "markSeen": "Tandakan sebagai dibaca", "meWatch": "meWatch", "medicationIntro": "Peringatan ini selaras dengan pelan perubatan anda. Ini bukan nasihat perubatan.", "medicationPrompt": "Ambil dos ubat petang anda dengan air.", "medicationRefill": "Isi Semula Ubat", "medicationTab": "Pelan Ubat", "medicationTime": "2:00 petang · Peringatan petang", "medicationTitle": "Peringatan ubat", "messageCancelled": "Acara Dibatalkan", "messageNew": "Baru", "messageRead": "Sudah dibaca", "messageReason": "Sebab:", "myCareRequests": "Dapatkan Bantuan", "nameNeeded": "Masukkan nama anda, sehingga 100 aksara.", "nameNotAllowed": "Nama anda mengandungi aksara yang tidak dibenarkan.", "navActivities": "Aktiviti", "navAdmin": "Pentadbir", "navAdminCare": "Permintaan penjagaan", "navBookings": "Rancangan Saya", "navCare": "Dapatkan Bantuan", "navHome": "Laman Utama", "navMessages": "Mesej", "navReminders": "Pelan Ubat", "needHearing": "Bantuan Pendengaran", "needHelp": "Perlukan Bantuan", "needLargePrint": "Cetakan Besar", "needWalking": "Bantuan Berjalan", "needWheelchair": "Laluan Kerusi Roda", "newHere": "Baharu di sini?", "newPassword": "Kata Laluan Baharu", "newPasswordAgain": "Masukkan Semula Kata Laluan", "noActivities": "Belum ada aktiviti dirancang. Sila semak semula nanti.", "noBookingsYet": "Anda belum mempunyai tempahan.", "noCare": "Anda belum membuat sebarang permintaan lagi.", "noHelpRequestsYet": "Anda tidak meminta sebarang bantuan.", "noKeep": "Tidak, simpan", "noMessages": "Anda tiada mesej.", "noPlans": "Belum ada rancangan", "noPlansBody": "Pilih Cari aktiviti untuk menyertai sesuatu.", "noReminders": "Anda belum mempunyai peringatan.", "noSpeech": "Pilih satu pilihan atau taip mesej. Anda tidak perlu bercakap.", "notFoundBody": "Alamat salah. Sila cuba lagi.", "notFoundHome": "Laman Utama", "notFoundTitle": "Halaman Tidak Ditemui", "notGiven": "Tidak Diisi", "orUsername": "atau guna nama pengguna SilverCare anda", "otherDevicesNote": "Peranti anda yang lain akan dilog keluar.", "painting": "Petang cat air", "paintingTime": "3:00 petang · Kelab Masyarakat Ang Mo Kio", "password": "Kata Laluan", "passwordChanged": "Kata laluan anda telah ditukar. Peranti anda yang lain telah dilog keluar.", "passwordHint": "Masukkan sekurang-kurangnya 12 aksara. Pertimbangkan untuk menggunakan tiga atau empat perkataan bersama yang lebih mudah diingat.", "passwordLength": "Kata laluan mestilah 12 hingga 128 aksara.", "passwordSame": "Kata laluan tidak boleh sama dengan nama pengguna.", "passwordsDiffer": "Dua kata laluan baharu itu tidak sama.", "phoneHint": "Masukkan nombor telefon Singapura 8 digit, atau anda boleh biarkan kosong.", "phoneNotValid": "Masukkan nombor telefon Singapura 8 digit yang bermula dengan 3, 6, 8 atau 9.", "phoneNumber": "Nombor Telefon", "placeholder": "Atau taip mesej ringkas", "placesLeft": "{n} tempat berbaki", "placesLeftOne": "1 tempat berbaki", "plans": "Rancangan Saya", "plc:Active Ageing Centre": "Pusat Penuaan Aktif", "plc:Ang Mo Kio Community Club, Hall A": "Kelab Masyarakat Ang Mo Kio, Dewan A", "plc:Ang Mo Kio Community Club, Hall B": "Kelab Masyarakat Ang Mo Kio, Dewan B", "plc:Ang Mo Kio Community Club, Rooftop Garden": "Kelab Masyarakat Ang Mo Kio, Taman Bumbung", "plc:Ang Mo Kio Community Club, Room 1": "Kelab Masyarakat Ang Mo Kio, Bilik 1", "plc:Ang Mo Kio Community Club, Room 2": "Kelab Masyarakat Ang Mo Kio, Bilik 2", "plc:Ang Mo Kio Community Club, Room 4": "Kelab Masyarakat Ang Mo Kio, Bilik 4", "plc:Bishan Park, Lawn A": "Taman Bishan, Padang A", "plc:Cheng San Community Club, Computer Lab Room 3": "Kelab Masyarakat Cheng San, Makmal Komputer 3", "plc:Community Club, Hall A": "Kelab Masyarakat Ang Mo Kio, Dewan A", "plc:Community Club, Hall B": "Kelab Masyarakat Ang Mo Kio, Dewan B", "plc:Community Club, Room 1": "Kelab Masyarakat Ang Mo Kio, Bilik 1", "plc:Community Club, Room 2": "Kelab Masyarakat Ang Mo Kio, Bilik 2", "plc:Kebun Baru Community Club, Room 2": "Kelab Masyarakat Kebun Baru, Bilik 2", "plc:Library, Meeting Room 3": "Perpustakaan, Bilik Mesyuarat 3", "plc:Riverside Walk, Gate 2": "Laluan Tepi Sungai, Pintu 2", "plc:Rooftop Garden": "Kelab Masyarakat Ang Mo Kio, Taman Bumbung", "privacyNote": "Hanya anda dan kakitangan SilverCare boleh melihat maklumat ini.", "publicHelpBack": "Kembali ke log masuk", "publicHelpBody": "Jika anda tidak dapat log masuk, sila minta ahli keluarga, penjaga atau kakitangan SilverCare membantu anda membuat akaun.", "publicHelpTitle": "Perlukan Bantuan", "publicTransport": "Pengangkutan Awam", "readThis": "Saya sudah baca", "registerButton": "Buat Akaun", "registerName": "Nama", "registerPassword": "Kata Laluan (sekurang-kurangnya 12 aksara)", "registerSignIn": "Log masuk", "registerTitle": "Buat Akaun", "registerUsername": "Nama Pengguna", "relFriend": "Kawan atau Jiran", "relOther": "Lain-lain", "relSon": "Anak Lelaki", "relSpouse": "Suami atau Isteri", "relationshipNotValid": "Apakah hubungan orang ini dengan anda?", "reminderLabel": "Peringatan", "reminderNew": "Baharu", "reminderSeen": "Dibaca", "ride": "Saya perlukan pengangkutan", "saveButton": "Simpan", "seating": "Tempat duduk tersedia", "seeAllMessages": "Lihat semua mesej", "selfHelp": "Bantuan Kendiri", "send": "Hantar Permintaan", "sendRequest": "Hantar", "seniorHelpLabel": "Apakah bantuan yang anda perlukan?", "seniorNameLabel": "Nama Anda", "seniorPhoneLabel": "Nombor Telefon", "sent": "Dihantar", "signIn": "Log masuk", "signOut": "Log keluar", "signedInAs": "Anda dilog masuk sebagai {username}.", "singpassBackToLogin": "Kembali ke log masuk", "singpassComingSoon": "Log masuk Singpass sedang dibangunkan dan akan datang tidak lama lagi. Sila kembali ke halaman log masuk untuk log masuk menggunakan nama pengguna anda.", "singpassLogin": "Log masuk dengan Singpass", "singpassMockupBanner": "CONTOH:\nIni bukan kod\nQR Singpass sebenar.", "singpassQrMockup": "KOD QR (CONTOH)", "statusClosed": "Ditutup", "statusDone": "Selesai", "statusInProgress": "Sedang diproses", "statusOpen": "Dibuka", "takeMedication": "Saya telah mengambil ubat", "taken": "Diambil", "takenAt": "Diambil Pada {time}", "text": "Sila hubungi saya melalui mesej teks", "textSize": "Saiz Teks", "thisDeviceOnly": "Tetapan ini disimpan pada peranti ini sahaja.", "toJoin": "untuk menyertai.", "today": "Hari ini", "todayBooking": "Hari ini · Ditempah", "todayMedTime": "Hari ini · 2:00 petang", "todayMedTitle": "Peringatan ubat", "tooManyTries": "Terlalu banyak cubaan yang salah. Sila tunggu 15 minit.", "undo": "Buat asal", "upcomingMedication": "Ubat seterusnya", "username": "Nama Pengguna", "wed16": "17 Feb 2027", "welcome": "Selamat Datang Ke SilverCare", "whatHelpsYou": "Apa yang membantu anda", "whatToDo": "", "wrongCurrentPassword": "Kata laluan semasa anda tidak betul.", "yesCancel": "Ya, batalkan", "yoga": "Yoga Kerusi", "yogaTime": "10:00 pagi · Kelab Masyarakat Ang Mo Kio", "youAreBooked": "Anda telah menempah tempat", "youTube": "YouTube", "yourAccount": "Akaun Anda", "yourDetails": "Butiran Anda", "yourName": "Nama", "yourRequests": "Permintaan anda"}, "ta": {"Ang Mo Kio MRT; 4-minute walk": "ஆங் மோ கியோ MRT; 4 நிமிட நடை", "Bishan MRT exit B; cross to the park entrance": "பிஷான் MRT வெளியேற்றம் B; பூங்கா நுழைவாயிலுக்கு சாலையைக் கடக்கவும்", "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "ஆங் மோ கியோவுக்கு பேருந்து 71 அல்லது 133; ஆங் மோ கியோ MRT-இலிருந்து 5 நிமிடம்", "Bus 71 to Ang Mo Kio; lift to Room 1": "ஆஙமோ கியோவுக்கு பேருந்து 71; அறை 1-க்கு மின்தூக்கியில் செல்லவும்", "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "ஆங் மோ கியோவுக்கு பேருந்து 71; ஆங் மோ கியோ MRT அருகில்", "Yoga": "யோகா", "access": "படிகள் இல்லாத நுழைவாயில்", "accessActivities": "செயல்பாடுகளை அணுகவும்", "act:Best of Korea Cooking Class": "சிறந்த கொரிய சமையல் வகுப்பு", "act:Board Games": "பலகை விளையாட்டுகள்", "act:Board games": "பலகை விளையாட்டுகள்", "act:Chair Yoga": "நாற்காலி யோகா", "act:Chair yoga": "நாற்காலி யோகா", "act:Craft Hour": "கைவினை நேரம்", "act:Craft hour": "கைவினை நேரம்", "act:Flower Arrangement Class": "மலர் அலங்கார வகுப்பு", "act:Gardening Morning": "காலை நேரத் தோட்டக்கலை", "act:Gardening morning": "காலை நேரத் தோட்டக்கலை", "act:Introduction to Generative AI: Image and Video Creation": "உருவாக்க AI அறிமுகம்: படங்கள் மற்றும் காணொளி படைப்பு", "act:Karaoke Afternoon": "கரோக்கி பாடல் நிகழ்ச்சி", "act:Karaoke afternoon": "கரோக்கி பாடல் நிகழ்ச்சி", "act:Movie Matinee": "பகல் நேரத் திரைப்படக் காட்சி", "act:Movie matinee": "பகல் நேரத் திரைப்படக் காட்சி", "act:Phone Skills Class": "கைப்பேசி திறன் வகுப்பு", "act:Phone skills class": "கைப்பேசி திறன் வகுப்பு", "act:Tai Chi in the Park": "பூங்காவில் தாய் சி", "act:Tai Chi in the park": "பூங்காவில் தாய் சி", "act:Tai chi in the park": "பூங்காவில் தாய் சி", "act:Tea and Chit-Chat Session": "தேநீர் அருந்தி உரையாடும் நிகழ்வு", "act:Tea and Chit-Chat session": "தேநீர் அருந்தி உரையாடும் நிகழ்வு", "act:Tea and chat": "தேநீர் அருந்தி உரையாடும் நிகழ்வு", "act:Teatime and Chit-Chat Session": "தேநீர் அருந்தி உரையாடும் நிகழ்வு", "act:Walking Club": "நடைப்பயிற்சிக் குழு", "act:Walking club": "நடைப்பயிற்சிக் குழு", "act:Yoga": "யோகா", "activities": "செயல்பாடுகள்", "activitiesCount": "{n} செயல்பாடுகள்", "activitiesCountOne": "{n} செயல்பாடு", "allActivities": "‹ அனைத்து செயல்பாடுகள்", "askContactFirst": "முதலில் இவரிடம் கேட்டுக்கொள்ளுங்கள்.", "backToAccount": "‹ உங்கள் கணக்கிற்குத் திரும்பு", "bankingHint": "உங்கள் வங்கியைத் தேர்ந்தெடுத்து அதன் இணைய வங்கிப் பக்கத்தைத் திறக்கவும்.", "book": "பதிவு செய்யவும்", "bookButton": "பதிவு செய்க", "bookMedicalAppointments": "சந்திப்பை முன்பதிவு செய்யுங்கள்", "bookedCount": "{n} பதிவு செய்யப்பட்டது", "booking": "பதிவுக்கு உதவி வேண்டும்", "cancelButton": "ரத்து செய்க", "cancelReasonInstructor": "பயிற்றுநர் உடல்நலக் குறைவு", "cancelReasonNumbers": "போதுமான பேர் பதிவு செய்யவில்லை", "cancelReasonRoom": "அறை கிடைக்கவில்லை", "cancelReasonWeather": "மோசமான வானிலை", "cancelThisBooking": "இந்தப் பதிவை ரத்து செய்யவா?", "careBack": "உதவி பெறுக", "careHeading": "உங்களுக்கு என்ன வகையான உதவி தேவை", "careMessageLabel": "செய்தி", "caregivers": "எனது பராமரிப்பாளர்கள்", "catArts": "கலை & இசை", "catExercise": "உடற்பயிற்சி", "catLearning": "கற்றல்", "catSocial": "சமூகம் & பொழுதுபோக்கு", "changeButton": "மாற்று", "changePassword": "கடவுச்சொல்லை மாற்று", "chooseFirst": "விருப்பத்தைத் தேர்ந்தெடுக்கவும் அல்லது தட்டச்சு செய்யவும்.", "chooseOne": "ஒன்றைத் தேர்ந்தெடுக்கவும்", "comingSoon": "விரைவில்", "comingUp": "அடுத்து · 16 பிப்ரவரி 2027", "comingUpLabel": "வரவிருக்கிறது", "consent": "குடும்பத்தின் சார்பாகச் செயல்பாடுகளை அணுகவும் முன்பதிவு செய்யவும். சந்திப்பை ரத்து செய்ய குறைந்தது 2 மணி நேரத்திற்கு முன் அனுமதி உண்டு.", "contactHint": "மூன்றையும் நிரப்பவும், அல்லது மூன்றையும் காலியாக விடவும்.", "contactName": "தொடர்பு நபரின் பெயர்", "contactNameNotAllowed": "தொடர்பு நபரின் பெயரில் அனுமதிக்கப்படாத எழுத்துகள் உள்ளன.", "contactNameNotValid": "தொடர்பு நபரின் பெயரை உள்ளிடவும், அதிகபட்சம் 100 எழுத்துகள்.", "contactNeedsAll": "பெயர், தொலைபேசி எண், உறவு மூன்றையும் நிரப்பவும், அல்லது மூன்றையும் காலியாக விடவும்.", "contactPhone": "தொடர்பு நபரின் தொலைபேசி எண்", "contactRelationship": "உங்களுக்கு என்ன உறவு", "contactSaved": "உங்கள் அவசரத் தொடர்பு சேமிக்கப்பட்டது.", "createAccount": "கணக்கை உருவாக்கவும்", "currentPassword": "தற்போதைய கடவுச்சொல்", "darkMode": "இருண்ட பயன்முறை", "databaseWakingBack": "உள்நுழைவுக்கு திரும்பு", "databaseWakingBody": "அமைப்பு தற்போது தொடங்கப்படுகிறது. நீங்கள் தானாகவே உள்நுழைவு பக்கத்திற்கு மாற்றப்படுவீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மூட வேண்டாம். இந்தச் செயல்முறைக்கு ஏறக்குறைய ஒரு நிமிடம் ஆகலாம்.", "databaseWakingStatus": "சரிபார்க்கிறது…", "databaseWakingTitle": "கணினி தொடங்குகிறது", "daughter": "மகள்", "daySummary": "உங்கள் நாளின் கண்ணோட்டம்.", "demoAccess": "இது ஒரு மாதிரி: அணுகல் அமைப்புகள் கிடைக்கவில்லை.", "demoActivityAccess": "இது ஒரு மாதிரி: செயல்பாடுகளை அணுக முடியாது.", "demoBooked": "இது ஒரு மாதிரி: எதுவும் பதிவு செய்யப்படவில்லை.", "demoDetailsNote": "", "demoReminder": "இது ஒரு மாதிரி: நினைவூட்டல் அமைக்கப்படவில்லை.", "demoSeen": "இது ஒரு மாதிரி: எதுவும் சேமிக்கப்படவில்லை.", "demoSent": "இது ஒரு மாதிரி: எதுவும் அனுப்பப்படவில்லை. அவசரநிலை? 995-ஐ அழைக்கவும்.", "detailsSaved": "உங்கள் விவரங்கள் சேமிக்கப்பட்டன.", "display": "காட்சி அமைப்புகள்", "doNotTravel": "தயவுசெய்து பயணம் செய்ய வேண்டாம்.", "eat": "உணவு", "emergency": "அவசரநிலை? 995-ஐ அழைக்கவும்.", "emergencyCall": "ஆம், இப்போது 995-ஐ அழைக்கவும்", "emergencyContact": "அவசரத் தொடர்பு", "findActivity": "செயல்பாட்டைக் கண்டறிக", "findAnother": "வேறு செயல்பாட்டைத் தேடுங்கள்", "forgotAgain": "கடவுச்சொல்லை மீண்டும் உள்ளிடவும்", "forgotBack": "உள்நுழைவுக்குத் திரும்பு", "forgotBody": "உங்கள் கடவுச்சொல்லை மீட்டமைப்பதற்கான ஒருமுறைக் குறியீட்டைப் பெற SilverCare நிலையத்தைத் தொடர்புகொள்ளவும் அல்லது நேரில் வரவும்.", "forgotButton": "சேமி", "forgotCode": "ஒருமுறைக் குறியீடு", "forgotNew": "புதிய கடவுச்சொல்", "forgotPassword": "கடவுச்சொல் மறந்துவிட்டதா?", "forgotTitle": "கடவுச்சொல் மறந்துவிட்டதா?", "forgotUsername": "பயனர் பெயர்", "full": "நிறைந்தது", "garden": "சமூகத் தோட்டப் பயணம்", "gardenTime": "மதியம் 2 மணி · பிஷான் சமூகத் தோட்டம்", "gettingThere": "செல்லும் வழி", "grabFood": "உணவு ஆர்டர் செய்யுங்கள்", "greetingAfternoon": "மதிய வணக்கம்", "greetingEvening": "மாலை வணக்கம்", "greetingMorning": "காலை வணக்கம்", "groceryHint": "ஒரு பல்பொருள் அங்காடியைத் தேர்ந்தெடுத்து அதன் ஷாப்பிங் பக்கத்தைத் திறக்கவும்.", "groceryShopping": "மளிகைப் பொருட்கள் வாங்குதல்", "gt:Alight at Ang Mo Kio MRT station: 2-minute walk": "அங் மோ கியோ MRT நிலையத்தில் இறங்கவும்: 2 நிமிட நடை", "gt:Alight at Ang Mo Kio MRT station: 4-minute walk": "அங் மோ கியோ MRT நிலையத்தில் இறங்கவும்: 4 நிமிட நடை", "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "அங் மோ கியோ MRT நிலையத்தில் இறங்கவும்: மின்தூக்கி மூலம் மொட்டை மாடிக்குச் செல்லவும்", "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "பிஷான் MRT நிலையம் வெளியேற்றம் B இல் இறங்கவும்: பூங்கா நுழைவாயிலுக்கு கடக்கவும்", "gt:Take Bus 130 to the Library: 3 minutes away from the stop": "நூலகத்திற்கு செல்ல பேருந்து 130 ஏறவும்: பேருந்து நிறுத்தத்திலிருந்து 3 நிமிடங்கள்", "gt:Take Bus 132 or 165 and alight near Ang Mo Kio Avenue 1.": "பேருந்து 132 அல்லது 165-ல் ஏறி, Ang Mo Kio Avenue 1 அருகில் இறங்கவும்.", "gt:Take Bus 260 and alight near Ang Mo Kio Street 53.": "பேருந்து 260-ல் ஏறி, Ang Mo Kio Street 53 அருகில் இறங்கவும்.", "gt:Take Bus 265 and alight near Kebun Baru Community Club.": "பேருந்து 265-ல் ஏறி, கெபுன் பாரு சமூக மன்றத்திற்கு அருகில் இறங்கவும்.", "gt:Take Bus 52 to the Riverside: Meet at Gate 2": "ஆற்றோரம் செல்ல பேருந்து 52 ஏறவும்: வாயில் 2 இல் சந்திக்கவும்", "gt:Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT station": "அங் மோ கியோ செல்ல பேருந்து 71 அல்லது 133 ஏறவும்: அங் மோ கியோ MRT நிலையத்திலிருந்து 5 நிமிடங்கள்", "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "அங் மோ கியோ செல்ல பேருந்து 71 ஏறவும்: அரங்கு B தளம் 1 இல் உள்ளது", "gt:Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT station": "அங் மோ கியோ செல்ல பேருந்து 71 ஏறவும்: அங் மோ கியோ MRT நிலையத்திற்கு அருகில்", "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "அங் மோ கியோ செல்ல பேருந்து 71 ஏறவும்: மின்தூக்கி மூலம் அறை 1 க்குச் செல்லவும்", "haveAccount": "ஏற்கனவே கணக்கு உள்ளதா?", "hello": "வணக்கம்,", "help": "உதவி பெறுக", "helpCallMe": "என்னை அழையுங்கள்", "helpHomeHelp": "வீட்டு உதவி", "helpKindPrompt": "உங்களுக்கு என்ன உதவி தேவை?", "helpOther": "மற்றவை", "helpRide": "வாகன உதவி", "helpTitle": "உதவி தேவையா?", "highContrast": "உயர் மாறுபாடு", "home": "முகப்பு", "homeHelp": "வீட்டு உதவி வேண்டும்", "internetBanking": "இணைய வங்கிச் சேவை", "kampung": "கம்போங் உணவு நிகழ்ச்சி", "kampungTime": "காலை 10 மணி · ஆங் மோ கியோ சமூக மன்றம்", "language": "மொழி · தமிழ்", "languageAndText": "மொழி மற்றும் எழுத்து அளவு", "languageTitle": "மொழியைத் தேர்ந்தெடுக்கவும்", "later": "10 நிமிடங்களில் நினைவூட்டவும்", "lightMode": "வெளிச்சமான முறை", "loginWaking": "கணினி தொடங்குகிறது. உள்நுழைவு நடைபெறுகிறது. தயவுசெய்து இந்தப் பக்கத்தை மூட வேண்டாம். இந்தச் செயல்முறைக்கு ஏறக்குறைய ஒரு நிமிடம் ஆகலாம்.", "loginWakingSlow": "வழக்கத்தை விட அதிக நேரம் ஆகிறது. மீண்டும் முயல \"உள்நுழைக\" என்பதை அழுத்தவும், அல்லது சில நிமிடங்களில் மீண்டும் வாருங்கள்.", "make": "கைவினை", "markSeen": "பார்த்ததாகக் குறி", "meWatch": "meWatch", "medicationIntro": "இந்த நினைவூட்டல்கள் உங்கள் மருத்துவத் திட்டத்துடன் ஒத்துப்போகின்றன. இது மருத்துவ ஆலோசனை அல்ல.", "medicationPrompt": "பிற்பகல் மருந்துகளைத் தண்ணீருடன் எடுத்துக்கொள்ளுங்கள்.", "medicationRefill": "மருந்து மீள்நிரப்பு", "medicationTab": "மருந்துத் திட்டம்", "medicationTime": "மதியம் 2 மணி · பிற்பகல் நினைவூட்டல்", "medicationTitle": "மருந்து நினைவூட்டல்கள்", "messageCancelled": "நிகழ்வு ரத்து செய்யப்பட்டது", "messageNew": "புதியது", "messageRead": "படித்தது", "messageReason": "காரணம்:", "myCareRequests": "உதவி பெறுக", "nameNeeded": "உங்கள் பெயரை உள்ளிடவும், அதிகபட்சம் 100 எழுத்துகள்.", "nameNotAllowed": "உங்கள் பெயரில் அனுமதிக்கப்படாத எழுத்துகள் உள்ளன.", "navActivities": "செயல்பாடுகள்", "navAdmin": "நிர்வாகம்", "navAdminCare": "பராமரிப்பு கோரிக்கைகள்", "navBookings": "எனது திட்டங்கள்", "navCare": "உதவி பெறுக", "navHome": "முகப்பு", "navMessages": "செய்திகள்", "navReminders": "மருந்துத் திட்டம்", "needHearing": "கேட்க உதவி", "needHelp": "உதவி தேவை", "needLargePrint": "பெரிய எழுத்து", "needWalking": "நடக்க உதவி", "needWheelchair": "சக்கர நாற்காலி வசதி", "newHere": "புதியவரா?", "newPassword": "புதிய கடவுச்சொல்", "newPasswordAgain": "கடவுச்சொல்லை மீண்டும் உள்ளிடவும்", "noActivities": "இன்னும் செயல்பாடுகள் திட்டமிடப்படவில்லை. சிறிது நேரம் கழித்து மீண்டும் பார்க்கவும்.", "noBookingsYet": "உங்களுக்கு இன்னும் பதிவுகள் இல்லை.", "noCare": "நீங்கள் இன்னும் எந்தக் கோரிக்கையும் வைக்கவில்லை.", "noHelpRequestsYet": "நீங்கள் எந்த உதவியும் கோரவில்லை.", "noKeep": "இல்லை, வைத்திருக்கவும்", "noMessages": "உங்களுக்கு செய்திகள் இல்லை.", "noPlans": "இன்னும் திட்டங்கள் இல்லை", "noPlansBody": "ஏதாவது ஒன்றில் சேர “செயல்பாடுகளைத் தேடுக” என்பதைத் தேர்ந்தெடுக்கவும்.", "noReminders": "உங்களுக்கு இன்னும் நினைவூட்டல்கள் இல்லை.", "noSpeech": "விருப்பத்தைத் தேர்ந்தெடுக்கவும் அல்லது தட்டச்சு செய்யவும். பேசத் தேவையில்லை.", "notFoundBody": "தவறான முகவரி. மீண்டும் முயற்சிக்கவும்.", "notFoundHome": "முகப்பு", "notFoundTitle": "பக்கம் காணப்படவில்லை", "notGiven": "கொடுக்கப்படவில்லை", "orUsername": "அல்லது உங்கள் SilverCare பயனர்பெயரைப் பயன்படுத்தவும்", "otherDevicesNote": "உங்கள் மற்ற சாதனங்கள் வெளியேற்றப்படும்.", "painting": "நீர்வண்ண ஓவியம்", "paintingTime": "மாலை 3 மணி · ஆங் மோ கியோ சமூக மன்றம்", "password": "கடவுச்சொல்", "passwordChanged": "உங்கள் கடவுச்சொல் மாற்றப்பட்டது. உங்கள் மற்ற சாதனங்கள் வெளியேற்றப்பட்டன.", "passwordHint": "குறைந்தது 12 எழுத்துகளை உள்ளிடவும். நினைவில் கொள்ள எளிதாக இருக்கும் மூன்று அல்லது நான்கு சொற்களைச் சேர்த்துப் பயன்படுத்தலாம்.", "passwordLength": "கடவுச்சொல் 12 முதல் 128 எழுத்துகள் வரை இருக்க வேண்டும்.", "passwordSame": "கடவுச்சொல் பயனர்பெயரைப் போலவே இருக்கக்கூடாது.", "passwordsDiffer": "இரண்டு புதிய கடவுச்சொற்களும் ஒன்றாக இல்லை.", "phoneHint": "8 இலக்க சிங்கப்பூர் தொலைபேசி எண்ணை உள்ளிடவும், அல்லது காலியாக விடலாம்.", "phoneNotValid": "3, 6, 8 அல்லது 9 இல் தொடங்கும் 8 இலக்க சிங்கப்பூர் தொலைபேசி எண்ணை உள்ளிடவும்.", "phoneNumber": "தொலைபேசி எண்", "placeholder": "அல்லது குறுஞ்செய்தி தட்டச்சு செய்யவும்", "placesLeft": "{n} இடங்கள் மீதம்", "placesLeftOne": "1 இடம் மீதம்", "plans": "எனது திட்டங்கள்", "plc:Active Ageing Centre": "சுறுசுறுப்பு முதுமை நிலையம்", "plc:Ang Mo Kio Community Club, Hall A": "அங் மோ கியோ சமூக மன்றம், மண்டபம் A", "plc:Ang Mo Kio Community Club, Hall B": "அங் மோ கியோ சமூக மன்றம், மண்டபம் B", "plc:Ang Mo Kio Community Club, Rooftop Garden": "அங் மோ கியோ சமூக மன்றம், கூரைத் தோட்டம்", "plc:Ang Mo Kio Community Club, Room 1": "அங் மோ கியோ சமூக மன்றம், அறை 1", "plc:Ang Mo Kio Community Club, Room 2": "அங் மோ கியோ சமூக மன்றம், அறை 2", "plc:Ang Mo Kio Community Club, Room 4": "ஆங் மோ கியோ சமூக மன்றம், அறை 4", "plc:Bishan Park, Lawn A": "பிஷான் பூங்கா, புல்வெளி A", "plc:Cheng San Community Club, Computer Lab Room 3": "செங் சான் சமூக மன்றம், கணினி ஆய்வகம் 3", "plc:Community Club, Hall A": "அங் மோ கியோ சமூக மன்றம், மண்டபம் A", "plc:Community Club, Hall B": "அங் மோ கியோ சமூக மன்றம், மண்டபம் B", "plc:Community Club, Room 1": "அங் மோ கியோ சமூக மன்றம், அறை 1", "plc:Community Club, Room 2": "அங் மோ கியோ சமூக மன்றம், அறை 2", "plc:Kebun Baru Community Club, Room 2": "கெபுன் பாரு சமூக மன்றம், அறை 2", "plc:Library, Meeting Room 3": "நூலகம், கூட்ட அறை 3", "plc:Riverside Walk, Gate 2": "ஆற்றோர நடைபாதை, வாயில் 2", "plc:Rooftop Garden": "அங் மோ கியோ சமூக மன்றம், கூரைத் தோட்டம்", "privacyNote": "நீங்களும் SilverCare ஊழியர்களும் மட்டுமே இந்த விவரங்களைப் பார்க்க முடியும்.", "publicHelpBack": "உள்நுழைவுக்குத் திரும்பு", "publicHelpBody": "உங்களால் உள்நுழைய முடியவில்லை என்றால், கணக்கை உருவாக்க உதவுமாறு குடும்ப உறுப்பினர், பராமரிப்பாளர் அல்லது SilverCare ஊழியரிடம் கேளுங்கள்.", "publicHelpTitle": "உதவி தேவை", "publicTransport": "பொதுப் போக்குவரத்து", "readThis": "நான் படித்துவிட்டேன்", "registerButton": "கணக்கை உருவாக்கு", "registerName": "பெயர்", "registerPassword": "கடவுச்சொல் (குறைந்தது 12 எழுத்துகள்)", "registerSignIn": "உள்நுழைக", "registerTitle": "கணக்கை உருவாக்கவும்", "registerUsername": "பயனர் பெயர்", "relFriend": "நண்பர் அல்லது அண்டை வீட்டார்", "relOther": "மற்றவர்", "relSon": "மகன்", "relSpouse": "கணவர் அல்லது மனைவி", "relationshipNotValid": "இந்த நபருக்கு உங்களுடன் என்ன உறவு?", "reminderLabel": "நினைவூட்டல்", "reminderNew": "புதியது", "reminderSeen": "பார்த்தது", "ride": "போக்குவரத்து உதவி வேண்டும்", "saveButton": "சேமி", "seating": "இருக்கைகள் உள்ளன", "seeAllMessages": "எல்லா செய்திகளையும் பார்க்க", "selfHelp": "சுய உதவி", "send": "கோரிக்கையை அனுப்பவும்", "sendRequest": "அனுப்பு", "seniorHelpLabel": "உதவி தேவையா?", "seniorNameLabel": "உங்கள் பெயர்", "seniorPhoneLabel": "தொலைபேசி எண்", "sent": "அனுப்பப்பட்டது", "signIn": "உள்நுழைக", "signOut": "வெளியேறு", "signedInAs": "நீங்கள் {username} ஆக உள்நுழைந்துள்ளீர்கள்.", "singpassBackToLogin": "உள்நுழைவுக்குத் திரும்புக", "singpassComingSoon": "Singpass உள்நுழைவு உருவாக்கத்தில் உள்ளது, விரைவில் அறிமுகப்படுத்தப்படும். உங்கள் பயனர்பெயருடன் உள்நுழைய, உள்நுழைவு பக்கத்திற்குத் திரும்பவும்.", "singpassLogin": "Singpass மூலம் உள்நுழைக", "singpassMockupBanner": "மாதிரி:\nஇது உண்மையான\nSingpass QR குறியீடு அல்ல.", "singpassQrMockup": "QR குறியீடு (மாதிரி)", "statusClosed": "மூடப்பட்டது", "statusDone": "முடிந்தது", "statusInProgress": "செயல்பாட்டில்", "statusOpen": "நிலுவையில்", "takeMedication": "நான் மருந்தை உட்கொண்டேன்", "taken": "எடுத்துக்கொண்டேன்", "takenAt": "எடுத்த நேரம்: {time}", "text": "குறுஞ்செய்தி மூலம் என்னைத் தொடர்புகொள்ளவும்", "textSize": "எழுத்து அளவு", "thisDeviceOnly": "இது இந்தச் சாதனத்தில் மட்டுமே நினைவில் வைக்கப்படும்.", "toJoin": "சேர.", "today": "இன்று", "todayBooking": "இன்று · பதிவு", "todayMedTime": "இன்று · பிற்பகல் 2 மணி", "todayMedTitle": "மருந்து நினைவூட்டல்", "tooManyTries": "தவறான முயற்சிகள் அதிகம். 15 நிமிடங்கள் காத்திருக்கவும்.", "undo": "செயல்தவிர்", "upcomingMedication": "வரவிருக்கும் மருந்து", "username": "பயனர்பெயர்", "wed16": "17 பிப்ரவரி 2027", "welcome": "SilverCare-க்கு வருக", "whatHelpsYou": "உங்களுக்கு உதவுவது", "whatToDo": "", "wrongCurrentPassword": "உங்கள் தற்போதைய கடவுச்சொல் சரியாக இல்லை.", "yesCancel": "ஆம், ரத்து செய்க", "yoga": "நாற்காலி யோகா", "yogaTime": "காலை 10 மணி · ஆங் மோ கியோ சமூக மன்றம்", "youAreBooked": "நீங்கள் பதிவு செய்யப்பட்டுள்ளீர்கள்", "youTube": "YouTube", "yourAccount": "உங்கள் கணக்கு", "yourDetails": "உங்கள் விவரங்கள்", "yourName": "பெயர்", "yourRequests": "உங்கள் கோரிக்கைகள்"}, "zh": {"Ang Mo Kio MRT; 4-minute walk": "宏茂桥地铁站，步行 4 分钟", "Bishan MRT exit B; cross to the park entrance": "碧山地铁站 B 出口，过马路即达公园入口", "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT": "乘 71 或 133 号巴士前往宏茂桥，距宏茂桥地铁站步行 5 分钟", "Bus 71 to Ang Mo Kio; lift to Room 1": "乘 71 号巴士前往宏茂桥，乘电梯至 1 号房", "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT": "乘 71 号巴士前往宏茂桥，靠近宏茂桥地铁站", "Yoga": "瑜伽", "access": "无台阶入口", "accessActivities": "查看活动", "act:Best of Korea Cooking Class": "韩国美食烹饪课程", "act:Board Games": "桌上游戏", "act:Board games": "桌上游戏", "act:Chair Yoga": "椅子瑜伽", "act:Chair yoga": "椅子瑜伽", "act:Craft Hour": "手工艺活动", "act:Craft hour": "手工艺活动", "act:Flower Arrangement Class": "插花课程", "act:Gardening Morning": "晨间园艺活动", "act:Gardening morning": "晨间园艺活动", "act:Introduction to Generative AI: Image and Video Creation": "生成式人工智能入门：图像与视频创作", "act:Karaoke Afternoon": "卡拉OK歌唱活动", "act:Karaoke afternoon": "卡拉OK歌唱活动", "act:Movie Matinee": "午后电影放映", "act:Movie matinee": "午后电影放映", "act:Phone Skills Class": "手机技能课程", "act:Phone skills class": "手机技能课程", "act:Tai Chi in the Park": "公园太极", "act:Tai Chi in the park": "公园太极", "act:Tai chi in the park": "公园太极", "act:Tea and Chit-Chat Session": "品茶聊天活动", "act:Tea and Chit-Chat session": "品茶聊天活动", "act:Tea and chat": "品茶聊天活动", "act:Teatime and Chit-Chat Session": "品茶聊天活动", "act:Walking Club": "健步小组", "act:Walking club": "健步小组", "act:Yoga": "瑜伽", "activities": "寻找活动", "activitiesCount": "{n} 项活动", "activitiesCountOne": "{n} 项活动", "allActivities": "‹ 所有活动", "askContactFirst": "征求其他人的同意。", "backToAccount": "‹ 返回账户", "bankingHint": "网上银行选择", "book": "报名", "bookButton": "报名", "bookMedicalAppointments": "预约", "bookedCount": "已报名 {n} 项", "booking": "协助报名", "cancelButton": "取消", "cancelReasonInstructor": "导师身体不适", "cancelReasonNumbers": "报名人数不足", "cancelReasonRoom": "场地无法使用", "cancelReasonWeather": "天气不好", "cancelThisBooking": "取消报名", "careBack": "协助", "careHeading": "您需要什么协助", "careMessageLabel": "留言", "caregivers": "我的看护者", "catArts": "美术与音乐", "catExercise": "运动", "catLearning": "学习", "catSocial": "社交与休闲", "changeButton": "更改", "changePassword": "更改密码", "chooseFirst": "请先选择一项或留言。", "chooseOne": "选择", "comingSoon": "即将到来", "comingUp": "即将到来 · 2027年2月16日", "comingUpLabel": "即将开始", "consent": "可代表家人查看并预约活动。取消预约必须提前2小时。", "contactHint": "填写全部三项，或留空。", "contactName": "联系人姓名", "contactNameNotAllowed": "联系人的姓名不能包含特殊字符。", "contactNameNotValid": "请输入联系人的姓名，最多100个文字。", "contactNeedsAll": "请填写姓名、电话号码和和与您的关系，也可留空。", "contactPhone": "联系人电话号码", "contactRelationship": "与您的关系", "contactSaved": "紧急联系人保存。", "createAccount": "注册账户", "currentPassword": "密码", "darkMode": "深色模式", "databaseWakingBack": "返回登录", "databaseWakingBody": "系统正在启动。系统将自动跳转至登录页面。请不要关闭此页面。此过程可能需要大约一分钟。", "databaseWakingStatus": "正在检查…", "databaseWakingTitle": "系统正在启动", "daughter": "女儿", "daySummary": "今天的预约", "demoAccess": "仅供演示：设置无法使用。", "demoActivityAccess": "仅供演示：无法查看任何活动。", "demoBooked": "仅供演示：尚未预约。", "demoDetailsNote": "", "demoReminder": "仅供演示：毫无设置任何提醒。", "demoSeen": "仅供演示：未保存任何内容。", "demoSent": "仅供演示：未发送任何内容。紧急情况请拨打995。", "detailsSaved": "资料已保存。", "display": "显示设置", "doNotTravel": "请不要前往。", "eat": "美食", "emergency": "紧急情况？请拨打995。", "emergencyCall": "是，请拨打995", "emergencyContact": "紧急联系人", "findActivity": "寻找活动", "findAnother": "寻找其他活动", "forgotAgain": "再次输入密码", "forgotBack": "返回登录", "forgotBody": "请联络或前往 SilverCare 中心领取一次性验证码，以重设您的密码。", "forgotButton": "保存", "forgotCode": "一次性验证码", "forgotNew": "新密码", "forgotPassword": "忘记密码？", "forgotTitle": "忘记密码？", "forgotUsername": "用户账号", "full": "已满", "garden": "社区花园参观", "gardenTime": "下午2点 · 碧山社区花园", "gettingThere": "前往方式", "grabFood": "订餐", "greetingAfternoon": "下午好", "greetingEvening": "晚上好", "greetingMorning": "早上好", "groceryHint": "网购超市选择", "groceryShopping": "网购", "gt:Alight at Ang Mo Kio MRT station: 2-minute walk": "在宏茂桥地铁站下车：步行2分钟", "gt:Alight at Ang Mo Kio MRT station: 4-minute walk": "在宏茂桥地铁站下车：步行4分钟", "gt:Alight at Ang Mo Kio MRT station: Take lift to the rooftop": "在宏茂桥地铁站下车：乘电梯到屋顶", "gt:Alight at Bishan MRT Station Exit B: Cross over to the Park entrance": "在碧山地铁站B出口下车：过马路到公园入口", "gt:Take Bus 130 to the Library: 3 minutes away from the stop": "乘搭130号巴士前往图书馆：距离车站3分钟", "gt:Take Bus 132 or 165 and alight near Ang Mo Kio Avenue 1.": "乘搭132号或165号巴士，在宏茂桥一道附近下车。", "gt:Take Bus 260 and alight near Ang Mo Kio Street 53.": "乘搭260号巴士，在宏茂桥53街附近下车。", "gt:Take Bus 265 and alight near Kebun Baru Community Club.": "乘搭265号巴士，在哥本峇鲁民众俱乐部附近下车。", "gt:Take Bus 52 to the Riverside: Meet at Gate 2": "乘搭52号巴士前往河畔：在2号门集合", "gt:Take Bus 71 or 133 to Ang Mo Kio: 5 minutes from Ang Mo Kio MRT station": "乘搭71或133号巴士前往宏茂桥：距离宏茂桥地铁站5分钟", "gt:Take Bus 71 to Ang Mo Kio: Hall B is on level 1": "乘搭71号巴士前往宏茂桥：B礼堂在1楼", "gt:Take Bus 71 to Ang Mo Kio: Near Ang Mo Kio MRT station": "乘搭71号巴士前往宏茂桥：靠近宏茂桥地铁站", "gt:Take Bus 71 to Ang Mo Kio: Take lift to Room 1": "乘搭71号巴士前往宏茂桥：乘电梯到1号房", "haveAccount": "已有账户？", "hello": "您好，", "help": "协助", "helpCallMe": "拨电话给我", "helpHomeHelp": "居家协助", "helpKindPrompt": "您需要什么协助", "helpOther": "其他", "helpRide": "接送服务", "helpTitle": "需要协助吗？", "highContrast": "高对比度", "home": "主页", "homeHelp": "居家服务", "internetBanking": "网上银行", "kampung": "甘榜用餐活动", "kampungTime": "上午10点 · 宏茂桥民众俱乐部", "language": "语言 · 中文", "languageAndText": "语言和文字大小", "languageTitle": "选择语言", "later": "10分钟后的温馨提醒", "lightMode": "浅色模式", "loginWaking": "系统正在启动，正在登录。请勿关闭此页面。此过程可能需要大约一分钟。", "loginWakingSlow": "登录时间比平时长。请重新点击登录，或者几分钟后再试。", "make": "手作", "markSeen": "已读", "meWatch": "meWatch", "medicationIntro": "温馨提醒, 服药方式按照您的医疗计划。这不是医疗建议。", "medicationPrompt": "请服用药物和水。", "medicationRefill": "药物续配", "medicationTab": "我的医疗计划", "medicationTime": "下午2点 · 温馨提醒", "medicationTitle": "服药提醒", "messageCancelled": "活动已取消", "messageNew": "新", "messageRead": "已读", "messageReason": "原因：", "myCareRequests": "协助", "nameNeeded": "输入姓名，最多100个文字。", "nameNotAllowed": "姓名不能包含特殊字符。", "navActivities": "活动", "navAdmin": "管理", "navAdminCare": "护理请求", "navBookings": "我的计划", "navCare": "协助", "navHome": "主页", "navMessages": "信息", "navReminders": "我的医疗计划", "needHearing": "听力协助", "needHelp": "协助", "needLargePrint": "大字体", "needWalking": "行走协助", "needWheelchair": "轮椅协助", "newHere": "新用户？", "newPassword": "新密码", "newPasswordAgain": "重新输入密码", "noActivities": "暂时无任何活动，请稍后再查看。", "noBookingsYet": "没有任何预约。", "noCare": "您还没有提出任何请求。", "noHelpRequestsYet": "您没有提出任何协助申请。", "noKeep": "保留", "noMessages": "没信息。", "noPlans": "没任何计划", "noPlansBody": "点击“寻找活动” 并且参加活动。", "noReminders": "暂无提醒", "noSpeech": "点击选项或输入文字。", "notFoundBody": "网址不正确。请重试。", "notFoundHome": "主页", "notFoundTitle": "找不到页面", "notGiven": "未填写", "orUsername": "使用 SilverCare 用户名", "otherDevicesNote": "其他电子设备即将被退出。", "painting": "水彩画班", "paintingTime": "下午3点 · 宏茂桥民众俱乐部", "password": "密码", "passwordChanged": "密码已更改。其他电子设备即将被退出。", "passwordHint": "请至少输入12个字符。可以考虑组合使用三四个容易记住的词。", "passwordLength": "密码必须在12到128个字符的范围。", "passwordSame": "密码不能与用户账号相同。", "passwordsDiffer": "密码不一致。", "phoneHint": "请输入8位新加坡电话号码，也可以留空。", "phoneNotValid": "请输入以3、6、8或9开头的8位新加坡电话号码。", "phoneNumber": "电话号码", "placeholder": "留言", "placesLeft": "剩余 {n} 个名额", "placesLeftOne": "剩余 1 个名额", "plans": "我的计划", "plc:Active Ageing Centre": "乐龄活动中心", "plc:Ang Mo Kio Community Club, Hall A": "宏茂桥民众俱乐部，A礼堂", "plc:Ang Mo Kio Community Club, Hall B": "宏茂桥民众俱乐部，B礼堂", "plc:Ang Mo Kio Community Club, Rooftop Garden": "宏茂桥民众俱乐部，屋顶花园", "plc:Ang Mo Kio Community Club, Room 1": "宏茂桥民众俱乐部，1号房", "plc:Ang Mo Kio Community Club, Room 2": "宏茂桥民众俱乐部，2号房", "plc:Ang Mo Kio Community Club, Room 4": "宏茂桥民众俱乐部，4号房", "plc:Bishan Park, Lawn A": "碧山公园，A草坪", "plc:Cheng San Community Club, Computer Lab Room 3": "静山民众俱乐部，电脑室 3", "plc:Community Club, Hall A": "宏茂桥民众俱乐部，A礼堂", "plc:Community Club, Hall B": "宏茂桥民众俱乐部，B礼堂", "plc:Community Club, Room 1": "宏茂桥民众俱乐部，1号房", "plc:Community Club, Room 2": "宏茂桥民众俱乐部，2号房", "plc:Kebun Baru Community Club, Room 2": "哥本峇魯民众俱乐部，2号房", "plc:Library, Meeting Room 3": "图书馆，3号会议室", "plc:Riverside Walk, Gate 2": "河畔步道，2号门", "plc:Rooftop Garden": "宏茂桥民众俱乐部，屋顶花园", "privacyNote": "只有您和 SilverCare 工作人员可查看这些资料。", "publicHelpBack": "返回登录", "publicHelpBody": "如果您无法登录，请让家人、看护者或 SilverCare 工作人员协助您注册账户。", "publicHelpTitle": "协助", "publicTransport": "公共交通", "readThis": "已读", "registerButton": "注册账户", "registerName": "姓名", "registerPassword": "密码（至少12个字符）", "registerSignIn": "登录", "registerTitle": "注册账户", "registerUsername": "用户账号", "relFriend": "朋友或邻居", "relOther": "其他", "relSon": "儿子", "relSpouse": "丈夫或妻子", "relationshipNotValid": "这个人与您是什么关系？", "reminderLabel": "我的医疗计划", "reminderNew": "新", "reminderSeen": "已读", "ride": "护送服务", "saveButton": "保存", "seating": "提供座位", "seeAllMessages": "查看信息", "selfHelp": "自助", "send": "发送", "sendRequest": "发送", "seniorHelpLabel": "需要协助吗？", "seniorNameLabel": "您的姓名", "seniorPhoneLabel": "电话号码", "sent": "已发送", "signIn": "登录", "signOut": "退出", "signedInAs": "使用 {username} 身份登录。", "singpassBackToLogin": "返回登录", "singpassComingSoon": "Singpass 登录功能还在准备中，未来将会上线。请先返回登录页面，使用您的用户名登录。", "singpassLogin": "Singpass 登录", "singpassMockupBanner": "模拟演示：\n这不是真实的\nSingpass 二维码。", "singpassQrMockup": "二维码（模拟）", "statusClosed": "已关闭", "statusDone": "已完成", "statusInProgress": "处理中", "statusOpen": "待处理", "takeMedication": "我已服药了", "taken": "已服用", "takenAt": "服用时间：{time}", "text": "联系我", "textSize": "文字大小", "thisDeviceOnly": "设置只保存在这台设备上", "toJoin": "报名参加。", "today": "今天", "todayBooking": "今天的预约", "todayMedTime": "今天 · 下午2点", "todayMedTitle": "服药提醒", "tooManyTries": "错误次数过多。请稍等15分钟。", "undo": "撤销", "upcomingMedication": "即将服用的药物", "username": "用户账号", "wed16": "2027年2月17日", "welcome": "欢迎来到 SilverCare", "whatHelpsYou": "需要协助吗", "whatToDo": "", "wrongCurrentPassword": "密码不正确。", "yesCancel": "取消", "yoga": "椅子瑜伽", "yogaTime": "上午10点 · 宏茂桥民众俱乐部", "youAreBooked": "已报名", "youTube": "YouTube", "yourAccount": "您的账户", "yourDetails": "资料", "yourName": "姓名", "yourRequests": "请求"}}</script>
+<style id="sc-waking-h1-bold">
+  h1[data-i="databaseWakingTitle"],
+  h1[data-i="databaseWakingTitle"] b,
+  h1[data-i="databaseWakingTitle"] strong {
+    font-weight: 700 !important;
+    text-align: center !important;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="/">
+      <img class="art-logo" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2MCI+DQogIDxwYXRoIGQ9Ik0zMiA1N0MxMCA0MSAzIDI5IDMgMThBMTQuNSAxNC41IDAgMCAxIDMyIDEzQTE0LjUgMTQuNSAwIDAgMSA2MSAxOEM2MSAyOSA1NCA0MSAzMiA1N1oiIGZpbGw9IiM4YTBmMmUiLz4NCiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+DQogICAgPHBhdGggZD0iTTEzIDMxQzE2IDI0IDI3IDI1IDMyIDQyIi8+DQogICAgPHBhdGggZD0iTTUxIDMxQzQ4IDI0IDM3IDI1IDMyIDQyIi8+DQogIDwvZz4NCiAgPGNpcmNsZSBjeD0iMjEiIGN5PSIxOCIgcj0iNC42IiBmaWxsPSIjZmZmIi8+DQogIDxjaXJjbGUgY3g9IjQzIiBjeT0iMTgiIHI9IjQuNiIgZmlsbD0iI2ZmZiIvPg0KPC9zdmc+DQo=">
+      <span>SilverCare</span>
+    </a>
+    <div class="top-actions">
+      <a class="help" href="/help" data-i="needHelp">Get Help</a>
+    </div>
+  </header>
+  <main>
+    <section class="login-card">
+      <h1 data-i="databaseWakingTitle" style="text-align:center"><b>The system is starting up</b></h1>
+      <p data-i="databaseWakingBody">The system is currently starting. Redirection to the sign-in page will occur automatically. Please do not close this page. This process may take about one minute.</p>
+      <p id="waking-status" data-i="databaseWakingStatus" style="text-align:center;opacity:.85">Checking…</p>
+      <a class="login-button login-button--plain" href="/login" data-i="databaseWakingBack">Back to sign in</a>
+    </section>
+
+    <div class="links">
+      <button class="language" id="openLang" data-i="language" type="button">Language · English</button>
+    </div>
+  </main>
 </div>
 
-<script type="application/json" id="translations">{{ translations|tojson }}</script>
-<script src="{{ url_for('static', filename='database_waking.js') }}" defer></script>
-<script src="{{ url_for('static', filename='waking.js') }}" defer></script>
-{% endblock %}
+<dialog class="panel" id="panel" aria-labelledby="languageTitle">
+  <div class="sheet">
+    <div class="sheethead">
+      <h2 id="languageTitle" data-i="languageTitle">Choose Language</h2>
+      <button class="close" id="closeLang" aria-label="Close">&times;</button>
+    </div>
+    <div class="langopts">
+      <button data-lang="en" aria-pressed="true">English</button>
+      <button data-lang="zh" aria-pressed="false">中文</button>
+      <button data-lang="ms" aria-pressed="false">Bahasa Melayu</button>
+      <button data-lang="ta" aria-pressed="false">தமிழ்</button>
+    </div>
+    <div class="settings">
+      <span data-i="textSize">Text Size</span>
+      <div>
+        <button id="smaller" aria-label="Make text smaller">A&minus;</button>
+        <button id="larger" aria-label="Make text larger">A+</button>
+      </div>
+    </div>
+    <div class="settings settings-display">
+      <span data-i="display">Display Settings</span>
+      <div class="display-options">
+        <button class="contrast" id="contrast" aria-pressed="false" data-i="highContrast">High Contrast</button>
+        <button class="light-mode" id="lightMode" aria-pressed="true" data-i="lightMode">Light Mode</button>
+        <button class="dark-mode" id="darkMode" aria-pressed="false" data-i="darkMode">Dark Mode</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script id="sc-page-js">const translations = JSON.parse(document.getElementById("translations").textContent);
+const PAGE_LANGUAGES = { en: "en-SG", zh: "zh-SG", ms: "ms-SG", ta: "ta-SG" };
+const MIN_TEXT_SIZE = 18;
+const MAX_TEXT_SIZE = 30;
+const STORAGE = {
+  language: "silvercare-language",
+  textSize: "silvercare-text-size",
+  contrast: "silvercare-high-contrast",
+  darkMode: "silvercare-dark-mode",
+};
+
+const languagePanel = document.getElementById("panel");
+const contrastButton = document.getElementById("contrast");
+const darkModeButton = document.getElementById("darkMode");
+const lightModeButton = document.getElementById("lightMode");
+
+let textSize = 22;
+
+function loadPreference(name) {
+  try {
+    return window.localStorage.getItem(name);
+  } catch {
+    return null;
+  }
+}
+
+function savePreference(name, value) {
+  try {
+    window.localStorage.setItem(name, value);
+  } catch {
+    // The browser may block saving; the page still works, it just forgets.
+  }
+}
+
+function fillTemplate(text, element) {
+  return text.replace(/\{(\w+)\}/g, (match, name) =>
+    element.dataset[name] === undefined ? match : element.dataset[name]
+  );
+}
+
+function formatDateTime(value, options) {
+  const locale = document.documentElement.lang || "en-SG";
+  try {
+    const formatter = new Intl.DateTimeFormat(locale, {
+      timeZone: "Asia/Singapore",
+      ...options,
+    });
+
+    const date = new Date(value);
+
+    if (locale.toLowerCase().startsWith("zh") && options.month) {
+      const chineseMonths = [
+        "\u4e00\u6708", "\u4e8c\u6708", "\u4e09\u6708", "\u56db\u6708",
+        "\u4e94\u6708", "\u516d\u6708", "\u4e03\u6708", "\u516b\u6708",
+        "\u4e5d\u6708", "\u5341\u6708", "\u5341\u4e00\u6708", "\u5341\u4e8c\u6708",
+      ];
+
+      const monthNumber = Number(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Singapore",
+          month: "numeric",
+        }).format(date)
+      );
+
+      return formatter.formatToParts(date)
+        .map((part) => {
+          if (part.type === "month") {
+            return chineseMonths[monthNumber - 1].slice(0, -1);
+          }
+          return part.value;
+        })
+        .join("");
+    }
+
+    return formatter.format(date);
+  } catch {
+    return value;
+  }
+}
+
+function setLanguage(newLanguage) {
+  const dict = translations[newLanguage];
+  if (!dict) return;
+
+  document.documentElement.lang = PAGE_LANGUAGES[newLanguage] || newLanguage;
+  document.querySelectorAll("[data-i]").forEach((element) => {
+    const key = element.dataset.i;
+    let value = Object.hasOwn(dict, key) ? dict[key] : undefined;
+    if (value === undefined) {
+      return;
+    }
+    if (element.dataset.n !== undefined) {
+      const singular = `${key}One`;
+      if (element.dataset.n === "1" && Object.hasOwn(dict, singular)) {
+        value = dict[singular];
+      }
+    }
+    element.textContent = fillTemplate(value, element);
+  });
+  // Titles and places come from the database in English. Look each one up in the
+  // language file; if there is no entry (for example a new activity), keep the
+  // text the server sent.
+  document.querySelectorAll("[data-db]").forEach((element) => {
+    if (element.dataset.original === undefined) {
+      element.dataset.original = element.textContent;
+    }
+    const original = element.dataset.original;
+    const key = element.dataset.db;
+    const hasVal = Object.hasOwn(dict, key) && dict[key] !== undefined && dict[key] !== "";
+    const leadingSpace = original.match(/^\s*/)[0];
+    element.textContent = hasVal ? leadingSpace + dict[key] : original;
+  });
+  document.querySelectorAll("[data-getting-there]").forEach((element) => {
+    const target = element.querySelector(".getting-there-text");
+    if (!target) return;
+    if (element.dataset.originalGt === undefined) {
+      element.dataset.originalGt = target.textContent;
+    }
+    const key = "gt:" + element.dataset.gettingThere;
+    const hasVal = Object.hasOwn(dict, key) && dict[key] !== undefined && dict[key] !== "";
+        const instruction = String(
+      hasVal ? dict[key] : element.dataset.originalGt
+    ).trim();
+
+    const fullStop = newLanguage === "zh" ? "\u3002" : ".";
+
+    target.textContent = instruction
+      ? instruction.replace(/[.\u3002]+$/, "") + fullStop
+      : "";
+  });
+  document.querySelectorAll("[data-datetime]").forEach((element) => {
+    element.textContent = formatDateTime(element.dataset.datetime, {
+      weekday: "long",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  });
+  document.querySelectorAll("[data-date]").forEach((element) => {
+    element.textContent = formatDateTime(element.dataset.date, {
+      weekday: "long",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  });
+  document.querySelectorAll("[data-time]").forEach((element) => {
+    element.textContent = formatDateTime(element.dataset.time, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  });
+  document.querySelectorAll("[data-lang]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.lang === newLanguage));
+  });
+  savePreference(STORAGE.language, newLanguage);
+}
+
+function changeTextSize(change) {
+  textSize = Math.min(MAX_TEXT_SIZE, Math.max(MIN_TEXT_SIZE, textSize + change));
+  document.documentElement.style.setProperty("--base", `${textSize}px`);
+  savePreference(STORAGE.textSize, String(textSize));
+}
+
+function toggleContrast() {
+  const isOn = document.body.classList.toggle("hc");
+  contrastButton.setAttribute("aria-pressed", String(isOn));
+  savePreference(STORAGE.contrast, String(isOn));
+}
+
+function setDarkMode(isOn) {
+  document.body.classList.toggle("dark", isOn);
+  document.documentElement.classList.toggle("dark", isOn);
+  darkModeButton.setAttribute("aria-pressed", String(isOn));
+  lightModeButton.setAttribute("aria-pressed", String(!isOn));
+  savePreference(STORAGE.darkMode, String(isOn));
+}
+
+function toggleDarkMode() {
+  setDarkMode(!document.body.classList.contains("dark"));
+}
+
+document.getElementById("openLang").addEventListener("click", () => languagePanel.showModal());
+document.querySelectorAll("[data-open-language]").forEach((button) => {
+  button.addEventListener("click", () => languagePanel.showModal());
+});
+
+// A second tap on Save is ignored while the first is on its way. On the password form
+// it would carry the old session number, and sign the person out.
+document.querySelectorAll("form[data-send-once]").forEach((form) => {
+  let sent = false;
+  form.addEventListener("submit", (event) => {
+    if (sent) event.preventDefault();
+    sent = true;
+  });
+  // Coming back with the Back button must not leave the form stuck.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) sent = false;
+  });
+});
+
+document.getElementById("closeLang").addEventListener("click", () => languagePanel.close());
+languagePanel.addEventListener("click", (event) => {
+  if (event.target === languagePanel) {
+    languagePanel.close();
+  }
+});
+document.querySelectorAll("[data-lang]").forEach((button) => {
+  button.addEventListener("click", () => setLanguage(button.dataset.lang));
+});
+document.getElementById("larger").addEventListener("click", () => changeTextSize(2));
+document.getElementById("smaller").addEventListener("click", () => changeTextSize(-2));
+contrastButton.addEventListener("click", toggleContrast);
+darkModeButton.addEventListener("click", toggleDarkMode);
+lightModeButton.addEventListener("click", () => setDarkMode(false));
+
+const savedLanguage = loadPreference(STORAGE.language);
+if (savedLanguage && Object.hasOwn(translations, savedLanguage)) {
+  setLanguage(savedLanguage);
+}
+
+const savedTextSize = Number(loadPreference(STORAGE.textSize));
+if (
+  Number.isInteger(savedTextSize) &&
+  savedTextSize >= MIN_TEXT_SIZE &&
+  savedTextSize <= MAX_TEXT_SIZE
+) {
+  textSize = savedTextSize;
+  document.documentElement.style.setProperty("--base", `${textSize}px`);
+}
+
+if (loadPreference(STORAGE.contrast) === "true") {
+  document.body.classList.add("hc");
+  contrastButton.setAttribute("aria-pressed", "true");
+}
+
+if (loadPreference(STORAGE.darkMode) === "true") {
+  setDarkMode(true);
+}
+</script>
+<script>
+(function () {
+  const panel = document.getElementById("panel");
+  const openBtn = document.getElementById("openLang");
+  const closeBtn = document.getElementById("closeLang");
+  if (panel && panel.open) panel.close();
+  if (openBtn && panel && !openBtn.dataset.scBound) {
+    openBtn.dataset.scBound = "1";
+    openBtn.addEventListener("click", () => {
+      if (typeof panel.showModal === "function") panel.showModal();
+      else panel.setAttribute("open", "");
+    });
+  }
+  if (closeBtn && panel && !closeBtn.dataset.scBound) {
+    closeBtn.dataset.scBound = "1";
+    closeBtn.addEventListener("click", () => {
+      if (typeof panel.close === "function") panel.close();
+      else panel.removeAttribute("open");
+    });
+  }
+})();
+</script>
+<style>
+  main p[data-i="databaseWakingBody"], #login-waking, #login-waking-slow {
+    text-align: justify !important;
+    text-justify: inter-word !important;
+    text-align-last: left !important;
+  }
+  main #waking-status { text-align: center !important; }
+  html[lang="ms"] main p[data-i="databaseWakingBody"] { line-height: 1.55 !important; }
+  html[lang="ta"] main p[data-i="databaseWakingBody"] { line-height: 1.7 !important; }
+</style>
+</body>
+</html>
