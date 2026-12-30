@@ -44,3 +44,16 @@
 .today-event:has(.activity-title) p { font-size: 1.4rem !important; line-height: 1.5; }
 @media (max-width: 600px) { .med-box .med-tick img.med-pill { right: 0; width: 56px; } .med-box h3, .today-event .activity-title h2 { font-size: 1.5rem !important; } .med-box .med-small, .med-box .med-small strong, .med-box .med-food, .today-event:has(.activity-title) p { font-size: 1.2rem !important; } .med-box .med-row span { font-size: 1.3rem; } }
 @media (min-width: 601px) { .med-box .med-tick img.med-pill { right: -43px; } }
+
+/* Home cards: icon no longer stretches the title row */
+@media (min-width: 601px) {
+  .today-event:has(.activity-title) > div { display: block; position: relative; flex: 1; width: 100%; padding-right: 150px; }
+  .today-event .activity-title { display: block; position: static; }
+  .today-event .activity-title h2 { margin: 8px 0 4px; }
+  .today-event:has(.activity-title) p { margin: 0; }
+  .today-event .activity-title img.activity-icon { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; }
+}
+
+/* Bigger pill, same centre */
+@media (min-width: 601px) { .med-box .med-tick img.med-pill { width: 120px; right: -63px; } }
+@media (max-width: 600px) { .med-box .med-tick img.med-pill { width: 80px; right: -12px; } }

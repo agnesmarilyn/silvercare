@@ -4,7 +4,7 @@
     <div class="message-content">
       {% if message.read %}<span class="tag" data-i="messageRead">{{ translations.en.messageRead }}</span>{% else %}<span class="tag" data-i="messageNew">{{ translations.en.messageNew }}</span>{% endif %}
       <h2 data-i="messageCancelled">{{ translations.en.messageCancelled }}</h2>
-    <p class="message-event"><strong data-db="act:{{ message.title }}">{{ message.title }}</strong><br>
+    <p class="message-event"><strong data-db="act:{{ message.title }}">{{ message.title|replace('Generative AI', 'Gen AI') }}</strong><br>
       <time data-datetime="{{ message.starts_at_iso }}">{{ message.when }}</time><br>
       <span data-db="plc:{{ message.place }}">{{ message.place }}</span></p>
     {% if message.reason_key %}<p><span data-i="messageReason">{{ translations.en.messageReason }}</span> <span data-i="{{ message.reason_key }}">{{ translations.en[message.reason_key] }}</span></p>{% endif %}

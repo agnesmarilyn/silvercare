@@ -166,13 +166,9 @@ def test_the_home_tiles_go_to_the_real_pages(browser, link):
     assert f'href="{link}"' in text(browser.get("/"))
 
 
-def test_my_caregivers_is_marked_coming_soon_and_is_not_a_link(browser):
+def test_my_caregivers_is_a_link(browser):
     browser.login()
-    html = text(browser.get("/"))
-    tile = re.search(r'<span class="tile tile-soon.*?</small></span></span>', html, re.DOTALL)
-    assert tile is not None
-    assert "My Caregivers" in tile.group(0) and "Coming soon" in tile.group(0)
-    assert "<a" not in tile.group(0)
+    assert 'href="/caregivers"' in text(browser.get("/"))
 
 
 def test_the_signed_in_home_has_the_panel_and_help_goes_to_ask_for_help(browser):

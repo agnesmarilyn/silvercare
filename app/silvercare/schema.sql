@@ -184,3 +184,14 @@ CREATE TABLE dbo.messages (
 );
 GO
 
+IF OBJECT_ID('dbo.caregivers', 'U') IS NULL
+CREATE TABLE dbo.caregivers (
+    id           INT IDENTITY(1,1) PRIMARY KEY,
+    senior_id    INT NOT NULL REFERENCES dbo.users (id),
+    name         NVARCHAR(100) NOT NULL,
+    relationship NVARCHAR(20)  NOT NULL,
+    phone        NVARCHAR(8)   NOT NULL DEFAULT '',
+    photo        VARBINARY(MAX) NULL,
+    photo_type   NVARCHAR(20)  NULL
+);
+GO

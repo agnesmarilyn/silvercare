@@ -106,3 +106,13 @@ GRANT UPDATE ON dbo.messages (read_at) TO silvercare_app;
 GO
 DENY DELETE ON dbo.messages TO silvercare_app;
 GO
+
+-- Caregivers: a senior reads, adds, changes and removes their own.
+GRANT SELECT ON dbo.caregivers TO silvercare_app;
+GO
+GRANT INSERT ON dbo.caregivers TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.caregivers (name, relationship, phone, photo, photo_type) TO silvercare_app;
+GO
+GRANT DELETE ON dbo.caregivers TO silvercare_app;
+GO

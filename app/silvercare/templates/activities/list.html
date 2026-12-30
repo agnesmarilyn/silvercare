@@ -39,7 +39,7 @@
                   <img class="activity-icon" alt=""
                        src="{{ url_for('static', filename='art/' + activity.icon) }}">
                 {% endif %}
-                <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
+                <h2 data-db="act:{{ activity.title }}">{{ activity.title|replace('Generative AI', 'Gen AI') }}</h2>
                   <p>
                     <time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time>
                     <br>
@@ -73,7 +73,7 @@
                   <img class="activity-icon" alt=""
                        src="{{ url_for('static', filename='art/' + activity.icon) }}">
                 {% endif %}
-                <h2 data-db="act:{{ activity.title }}">{{ activity.title }}</h2>
+                <h2 data-db="act:{{ activity.title }}">{{ activity.title|replace('Generative AI', 'Gen AI') }}</h2>
                   <p>
                     <time data-datetime="{{ activity.starts_at_iso }}">{{ activity.when }}</time>
                     <br>

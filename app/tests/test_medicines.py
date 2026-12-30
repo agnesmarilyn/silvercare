@@ -49,7 +49,7 @@ def setup():
 
 
 def test_a_medicine_keyed_in_shows_on_the_home_card(setup):
-    browser, medicines, senior_id = setup
+    browser, _medicines, _senior_id = setup
     assert "medNone" in browser.get("/").get_data(as_text=True)
     token = browser.token("/reminders")
     browser.client.post(
