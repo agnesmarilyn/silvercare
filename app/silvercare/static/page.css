@@ -1198,3 +1198,8 @@ html body main input.file-input:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) 
   html body .category-tiles > .tile > .category-badge:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { position: static !important; transform: none !important; margin: 0 0 8px 0 !important; max-width: 100% !important; text-align: center !important; }
   html body .category-tiles > .tile > img[data-tile-icon]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { position: static !important; transform: none !important; margin: 0 auto 8px auto !important; }
 }
+
+/* Getting there: hanging indent */
+html body main p.getting-there:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { display: grid !important; grid-template-columns: fit-content(40%) max-content minmax(0, 1fr) !important; align-items: start !important; text-align: left !important; }
+html body main p.getting-there > span:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { text-align: left !important; text-wrap: wrap !important; }
+html body main p.getting-there > .getting-there-text:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { padding-left: 0.35em !important; }
