@@ -1174,3 +1174,14 @@ html body main input.file-input:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) 
 @media (max-width: 600px) {
   html body main :is(h1, h2, h3):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { text-align: center !important; justify-content: center !important; align-self: center !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; }
 }
+
+/* Mobile view: centre the lines above and below the page title */
+@media (max-width: 600px) {
+  html body main :has(+ h1):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j),
+  html body main h1 ~ p:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { display: block !important; width: 100% !important; text-align: center !important; align-self: center !important; margin-left: auto !important; margin-right: auto !important; }
+}
+
+/* Mobile view: text below the page title stays left-aligned */
+@media (max-width: 600px) {
+  html body main h1 ~ p:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) { text-align: left !important; }
+}
