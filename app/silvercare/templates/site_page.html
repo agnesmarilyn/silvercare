@@ -55,10 +55,10 @@
                href="/activities"{% if here.startswith('/activities') %} aria-current="page"{% endif %}><img data-tile-icon
                                                                                                              alt=""
                                                                                                              src="{{ url_for('static', filename='art/silvercare_icons-new/Glass.png') }}"><span data-i="activities">{{ translations.en.activities }}</span></a>
-            <span class="tile tile-soon tile-with-icon" aria-disabled="true">
+            <a href="/caregivers" class="tile tile-with-icon">
               <img data-tile-icon
                    alt=""
-                   src="{{ url_for('static', filename='art/silvercare_icons-new/Caregivers.png') }}"><span><span data-i="caregivers">{{ translations.en.caregivers }}</span><small data-i="comingSoon">{{ translations.en.comingSoon }}</small></span></span>
+                   src="{{ url_for('static', filename='art/silvercare_icons-new/Caregivers.png') }}"><span><span data-i="caregivers">{{ translations.en.caregivers }}</span></span></a>
             <a class="tile tile-with-icon{% if here.startswith('/reminders') %} is-current{% endif %}"
                href="/reminders"{% if here.startswith('/reminders') %} aria-current="page"{% endif %}><img data-tile-icon
                                                                                                            alt=""

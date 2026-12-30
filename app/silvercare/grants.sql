@@ -80,6 +80,14 @@ GO
 DENY DELETE ON dbo.reminders TO silvercare_app;
 GO
 
+-- Medicines: a senior reads, adds and removes their own.
+GRANT SELECT ON dbo.medicines TO silvercare_app;
+GO
+GRANT INSERT ON dbo.medicines TO silvercare_app;
+GO
+GRANT DELETE ON dbo.medicines TO silvercare_app;
+GO
+
 -- Admin screens: create, change and delete activities, and read the booking list.
 GRANT INSERT ON dbo.activities TO silvercare_app;
 GO
@@ -97,4 +105,14 @@ GO
 GRANT UPDATE ON dbo.messages (read_at) TO silvercare_app;
 GO
 DENY DELETE ON dbo.messages TO silvercare_app;
+GO
+
+-- Caregivers: a senior reads, adds, changes and removes their own.
+GRANT SELECT ON dbo.caregivers TO silvercare_app;
+GO
+GRANT INSERT ON dbo.caregivers TO silvercare_app;
+GO
+GRANT UPDATE ON dbo.caregivers (name, relationship, phone, photo, photo_type) TO silvercare_app;
+GO
+GRANT DELETE ON dbo.caregivers TO silvercare_app;
 GO

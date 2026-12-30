@@ -5,6 +5,7 @@ from datetime import datetime
 
 import pytest
 from test_auth import GOOD_PASSWORD, KEY, Browser, Clock, FakeDetails, FakeStore
+from test_medicines import FakeMedicines
 
 from silvercare import create_app
 
@@ -49,6 +50,7 @@ def make_browser(bookings=(), reminders=()):
         store=store,
         booking_store=FakeBookings(list(bookings)),
         reminder_store=FakeReminders(list(reminders)),
+        medicine_store=FakeMedicines(),
         clock=Clock(),
         environ={"SILVERCARE_SECRET_KEY": KEY},
     )
@@ -164,13 +166,9 @@ def test_the_home_tiles_go_to_the_real_pages(browser, link):
     assert f'href="{link}"' in text(browser.get("/"))
 
 
-def test_my_caregivers_is_marked_coming_soon_and_is_not_a_link(browser):
+def test_my_caregivers_is_a_link(browser):
     browser.login()
-    html = text(browser.get("/"))
-    tile = re.search(r'<span class="tile tile-soon.*?</small></span></span>', html, re.DOTALL)
-    assert tile is not None
-    assert "My Caregivers" in tile.group(0) and "Coming soon" in tile.group(0)
-    assert "<a" not in tile.group(0)
+    assert 'href="/caregivers"' in text(browser.get("/"))
 
 
 def test_the_signed_in_home_has_the_panel_and_help_goes_to_ask_for_help(browser):
@@ -224,6 +222,7 @@ def test_every_label_on_each_signed_in_page_can_be_translated():
         booking_store=FakeBookings([]),
         care_store=FakeCare(),
         reminder_store=FakeReminders([]),
+        medicine_store=FakeMedicines(),
         clock=Clock(),
         environ={"SILVERCARE_SECRET_KEY": KEY},
     )
@@ -328,6 +327,7 @@ def test_every_page_has_a_home_button_and_the_home_tiles_at_the_bottom(path):
         booking_store=FakeBookings([]),
         care_store=FakeCare(),
         reminder_store=FakeReminders([]),
+        medicine_store=FakeMedicines(),
         clock=Clock(),
         environ={"SILVERCARE_SECRET_KEY": KEY},
     )

@@ -1,0 +1,29 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='medication.css') }}">
+<div class="today-event med-box">
+  <span class="tag" data-i="medTag">{{ translations.en.medTag }}</span>
+  {% for slot in ['morning', 'afternoon', 'night'] %}
+  {% set group = medicines|selectattr('instructions', 'in', [slot, slot ~ ':before', slot ~ ':after'])|list %}
+  {% if group %}
+  <section class="med-slot" data-slot="{{ slot }}" data-ids="{{ group|map(attribute='id')|join('-') }}">
+    <h3 data-i="med_{{ slot }}">{{ translations.en['med_' ~ slot] }}</h3>
+    {% for medicine in group %}{% set food = medicine.instructions.split(':')[1:]|join %}
+    <p class="med-small med-line"><strong>{{ medicine.name }}</strong>{% if food %}<span class="med-food" data-i="medFood_{{ food }}">{{ translations.en['medFood_' ~ food] }}</span>{% endif %}</p>{% endfor %}
+    <p class="med-small" data-i="medWith_{{ slot }}">{{ translations.en['medWith_' ~ slot] }}</p>
+    <p class="med-state" role="status">
+      {% for state in ['Later', 'Soon', 'Now', 'Late', 'Done'] %}<span data-state="{{ state }}" data-i="med{{ state }}" hidden>{{ translations.en['med' ~ state] }}</span>{% endfor %}
+    </p>
+    <div class="med-tick">
+      <label class="med-row"><input type="checkbox" id="med-taken-{{ slot }}"> <span data-i="medTaken">{{ translations.en.medTaken }}</span></label>
+      <img class="med-pill" alt="" src="{{ url_for('static', filename='art/silvercare_icons-new/pill.png') }}">
+    </div>
+  </section>
+  {% endif %}
+  {% endfor %}
+  {% for medicine in medicines if medicine.instructions.split(':')[0] not in ['morning', 'afternoon', 'night'] %}
+  <p class="med-small"><strong>{{ medicine.name }}</strong><br><span data-i="medUnset">{{ translations.en.medUnset }}</span></p>
+  {% endfor %}
+  <p class="med-small med-nothing" data-i="medNothing" hidden>{{ translations.en.medNothing }}</p>
+  {% if not medicines %}<p class="med-small"><a href="/reminders" data-i="medNone">{{ translations.en.medNone }}</a></p>{% endif %}
+  {% if not medicines %}<img class="med-pill" alt="" src="{{ url_for('static', filename='art/silvercare_icons-new/pill.png') }}">{% endif %}
+</div>
+<script src="{{ url_for('static', filename='medication.js') }}" defer></script>
