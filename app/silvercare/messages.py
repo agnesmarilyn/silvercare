@@ -189,3 +189,13 @@ def untick(message_id):
     user = _senior()
     _store().mark_unread(user["id"], message_id)
     return redirect("/" if request.form.get("return_to") == "home" else "/messages")
+
+
+@bp.after_app_request
+def keep_and_with_video(response):
+    """Keep "and Video" together, so a long title wraps before "and"."""
+    is_page = response.mimetype == "text/html" and not response.direct_passthrough
+    if is_page and not request.path.startswith("/admin"):
+        text = response.get_data(as_text=True)
+        response.set_data(text.replace("Image and Video", "Image and\u00a0Video"))
+    return response

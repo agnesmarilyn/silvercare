@@ -1068,3 +1068,19 @@ html body main article.message button.page-button[data-i="readThis"]:not(#a):not
   html body main article.message .message-content p :is(strong, time, span):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { font-size: 1.15rem !important; line-height: 1.45 !important; }
   html body main article.message .message-content .tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { font-size: 1.2rem !important; }
 }
+
+/* Web view: Full, booked and Cancel share one right-hand column */
+@media (min-width: 601px) {
+  html body main article.today-event > .card-actions:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: stretch !important; width: 200px !important; min-width: 200px !important; margin-left: auto !important; }
+  html body main article.today-event > .card-actions .tag:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; text-align: center !important; box-sizing: border-box !important; }
+}
+
+/* Web view: booked message on two lines, shorter line first */
+@media (min-width: 601px) {
+  html body main [data-i="youAreBooked"]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { white-space: pre-line !important; }
+}
+
+/* Activity cards: places box and Book/Cancel button the same size */
+html body main article.today-event > .card-actions:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 10px !important; }
+html body main article.today-event > .card-actions form:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+html body main article.today-event > .card-actions :is(.tag, .page-button):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; min-height: 60px !important; margin: 0 !important; padding: 8px !important; border-radius: 16px !important; text-align: center !important; box-sizing: border-box !important; }
