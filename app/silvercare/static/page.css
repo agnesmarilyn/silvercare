@@ -1033,3 +1033,8 @@ html body a.tile[href="/caregivers"] img[data-tile-icon] { transform: scale(1.6)
   html body main article details button.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; height: 72px !important; min-height: 72px !important; margin-left: 0 !important; margin-right: 0 !important; padding: 0 8px !important; border-radius: 16px !important; font-family: Arial, "Noto Sans", sans-serif !important; font-size: 24px !important; font-weight: 700 !important; line-height: 1.2 !important; text-align: center !important; box-sizing: border-box !important; }
   html body main article details .page-button > span:not(#a):not(#b) { font: inherit !important; }
 }
+
+/* Messages: tick box beside "Read" */
+html body main article.message span.tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e) { display: flex !important; justify-content: center !important; align-items: center !important; gap: 10px !important; width: fit-content !important; margin: 8px auto !important; background: transparent !important; }
+html body main article.message span.tag.read-box::before { content: ""; display: inline-flex; justify-content: center; align-items: center; width: 1.2em; height: 1.2em; border: 2px solid currentColor; border-radius: 4px; flex: none; }
+html body main article.message span.tag.read-box.ticked::before { content: "\2713"; }

@@ -474,12 +474,12 @@ def test_the_inbox_keeps_every_message_and_shows_which_are_new(app):
     cancel(staff(app))
     rani = senior(app, "rani")
     html = text(rani.get("/messages"))
-    assert "Craft hour" in html and 'data-i="messageNew"' in html
+    assert "Craft hour" in html and 'tag read-box"' in html
     mid = re.search(r"/messages/(\d+)/read", html).group(1)
     rani.post(f"/messages/{mid}/read", {"csrf_token": csrf(rani)})
     after = text(rani.get("/messages"))
-    assert "Craft hour" in after and 'data-i="messageNew"' not in after
-    assert 'data-i="messageRead"' in after and "/read" not in after.split("Craft hour")[1].split("</article>")[0]
+    assert "Craft hour" in after and 'tag read-box"' not in after
+    assert 'tag read-box ticked"' in after and "/read" not in after.split("Craft hour")[1].split("</article>")[0]
 
 
 def test_the_inbox_says_so_when_it_is_empty(app):
