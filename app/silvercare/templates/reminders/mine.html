@@ -14,6 +14,66 @@
       <span style="flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere;" data-i="bookMedicalAppointments">{{ translations.en.bookMedicalAppointments }}</span>
     </a>
   </div>
+  <link rel="stylesheet" href="{{ url_for('static', filename='medicines.css') }}">
+  <div class="today-list">
+    <h2 data-i="medMine">{{ translations.en.medMine }}</h2>
+    {% for medicine in medicines %}
+    <article class="today-event">
+      <div class="med-item">
+        <h2>{{ medicine.name }}</h2>
+        {% set slot, food = medicine.instructions.split(':')[0], medicine.instructions.split(':')[1:]|join %}{% if slot in ['morning', 'afternoon', 'night'] %}<p><span data-i="med_{{ slot }}">{{ translations.en['med_' ~ slot] }}</span>{% if food %} · <span data-i="medFood_{{ food }}">{{ translations.en['medFood_' ~ food] }}</span>{% endif %}</p>{% else %}<p data-i="medUnset">{{ translations.en.medUnset }}</p>{% endif %}
+      </div>
+      {% set parts = medicine.instructions.split(':') %}
+<details class="med-menu">
+<summary class="page-button" data-i="medEdit">{{ translations.en.medEdit }}</summary>
+<details class="med-edit" open>
+<summary class="page-button" data-i="medEdit">{{ translations.en.medEdit }}</summary>
+<form class="med-form" method="post" action="/reminders/medicines/{{ medicine.id }}/edit" id="edit-{{ medicine.id }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label data-i="medName">{{ translations.en.medName }}</label>
+<input name="name" maxlength="100" required value="{{ medicine.name }}">
+<label data-i="medWhen">{{ translations.en.medWhen }}</label>
+<select name="slot" required><option value="">-</option>
+{% for s in ['morning', 'afternoon', 'night'] %}<option value="{{ s }}" data-i="med_{{ s }}" {% if parts[0] == s %}selected{% endif %}>{{ translations.en['med_' ~ s] }}</option>{% endfor %}
+</select>
+<label data-i="medFood">{{ translations.en.medFood }}</label>
+<select name="food" required><option value="">-</option>
+{% for f in ['before', 'after'] %}<option value="{{ f }}" data-i="medFood_{{ f }}" {% if parts[1:] == [f] %}selected{% endif %}>{{ translations.en['medFood_' ~ f] }}</option>{% endfor %}
+</select>
+
+</form>
+</details>
+<div class="med-actions">
+<button class="page-button" type="submit" form="edit-{{ medicine.id }}" data-i="medSave">{{ translations.en.medSave }}</button>
+<details class="med-confirm">
+<summary class="page-button med-delete" data-i="medRemove">{{ translations.en.medRemove }}</summary>
+<form method="post" action="/reminders/medicines/{{ medicine.id }}/remove">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="page-button med-delete" type="submit"><span data-i="medYesDelete">{{ translations.en.medYesDelete }}</span><span class="visually-hidden"> {{ medicine.name }}</span></button>
+      </form>
+</details>
+</div>
+</details>
+    </article>
+    {% endfor %}
+    <form class="med-form" method="post" action="/reminders/medicines">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="med-name" data-i="medName">{{ translations.en.medName }}</label>
+      <input id="med-name" name="name" maxlength="100" required autocomplete="off">
+      <label for="med-how" data-i="medWhen">{{ translations.en.medWhen }}</label>
+      <select id="med-how" name="instructions" required>
+        <option value="">-</option>
+        {% for slot in ['morning', 'afternoon', 'night'] %}<option value="{{ slot }}" data-i="med_{{ slot }}">{{ translations.en['med_' ~ slot] }}</option>{% endfor %}
+      </select>
+      <label for="med-food" data-i="medFood">{{ translations.en.medFood }}</label>
+      <select id="med-food" name="food" required>
+        <option value="">-</option>
+        <option value="before" data-i="medFood_before">{{ translations.en.medFood_before }}</option>
+        <option value="after" data-i="medFood_after">{{ translations.en.medFood_after }}</option>
+      </select>
+      <button class="page-button" type="submit" data-i="medAdd">{{ translations.en.medAdd }}</button>
+    </form>
+  </div>
   {% if reminders %}
   <div class="today-list">
     {% for reminder in reminders %}
@@ -37,7 +97,7 @@
     {% endfor %}
   </div>
   {% else %}
-  <p data-i="noReminders">{{ translations.en.noReminders }}</p>
+  <p data-i="noReminders" hidden>{{ translations.en.noReminders }}</p>
   {% endif %}
 </section>
 

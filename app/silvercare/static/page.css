@@ -682,3 +682,20 @@ html[lang^="zh"] #login-waking-slow {
 html[lang] #login-waking, html[lang] #login-waking-slow { white-space: normal !important; overflow-wrap: break-word; margin-top: 1rem; }
 html[lang] #login-waking, html[lang] #login-waking-slow { text-align: center !important; text-wrap: balance; }
 html[lang] #login-waking, html[lang] #login-waking-slow { text-align: justify !important; text-align-last: left; text-wrap: pretty; font-weight: 400 !important; }
+.today-event:not(.message) > div:not(.my-plan-activity):has(> img.activity-icon) { display: grid !important; grid-template-columns: 110px minmax(0, 1fr); column-gap: 20px; align-content: start; text-align: left; flex: 1; min-width: 0; }
+.today-event:not(.message) > div:not(.my-plan-activity) > img.activity-icon { grid-column: 1; grid-row: 1 / span 10; align-self: start; width: 110px !important; height: 90px !important; margin: 0 !important; }
+.today-event:not(.message) > div:not(.my-plan-activity):has(> img.activity-icon) > :not(img) { grid-column: 2; }
+.today-event:not(.message) > div:not(.my-plan-activity):has(> img.activity-icon) > h2 { font-size: 1.7rem !important; margin-top: 0; }
+.today-event:not(.message) > div:not(.my-plan-activity):has(> img.activity-icon) > p { font-size: 1.3rem !important; line-height: 1.5; }
+@media (max-width: 600px) { .today-event:not(.message) > div:not(.my-plan-activity):has(> img.activity-icon) { grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; } .today-event:not(.message) > div:not(.my-plan-activity) > img.activity-icon { width: 64px !important; height: 56px !important; } }
+
+.today-event:not(.message) > div:not(.my-plan-activity):has(> img.activity-icon) { row-gap: 0; }
+.today-event:not(.message) > div:not(.my-plan-activity) > img.activity-icon { align-self: center; }
+@media (min-width: 601px) {
+.today-event:not(.message) > div:not(.my-plan-activity) > img.activity-icon { width: 150px !important; height: 130px !important; }
+.today-event .activity-title img.activity-icon { width: 130px !important; height: 110px !important; }
+}
+.med-box .med-state { font-size: 1.4rem; }
+.today-event:not(.message) > div:not(.my-plan-activity):has(> img.activity-icon) { display: block !important; position: relative; padding-left: 170px; flex: 1; min-width: 0; }
+.today-event:not(.message) > div:not(.my-plan-activity) > img.activity-icon { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+@media (max-width: 600px) { .today-event:not(.message) > div:not(.my-plan-activity):has(> img.activity-icon) { padding-left: 76px; } }

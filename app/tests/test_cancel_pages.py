@@ -11,6 +11,7 @@ from test_admin import ACTIVITY, FakeAdminStore
 from test_admin_care import FakeAdminCare
 from test_admin_pages import FakeAdminPages
 from test_auth import GOOD_PASSWORD, KEY, START, Browser, Clock, FakeDetails, FakeStore
+from test_medicines import FakeMedicines
 
 from silvercare import create_app
 from silvercare.admin import CANCEL_REASON_KEYS
@@ -160,6 +161,7 @@ def app(store, world, admin_store, clock):
         message_store=FakeMessages(world, admin_store),
         booking_store=NoBookings(),
         reminder_store=NoReminders(),
+        medicine_store=FakeMedicines(),
         clock=clock,
         environ={"SILVERCARE_SECRET_KEY": KEY},
     )

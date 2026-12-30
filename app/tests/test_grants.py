@@ -16,7 +16,7 @@ PACKAGE = Path(__file__).parents[1] / "silvercare"
 ROLE = "silvercare_app"
 # Tables the website's code touches today. A new feature adds its own table here
 # and in grants.sql in the same change.
-TABLES_IN_USE = {"users", "audit_events", "activities", "bookings", "care_requests", "reminders", "senior_details", "messages"}
+TABLES_IN_USE = {"users", "audit_events", "activities", "bookings", "care_requests", "reminders", "senior_details", "messages", "medicines"}
 
 
 @pytest.fixture(scope="module")
@@ -67,9 +67,9 @@ def test_no_table_level_update_or_delete_is_granted(statements):
         if statement.upper().startswith("GRANT"):
             verbs = re.match(r"GRANT\s+(.*?)\s+ON\b", statement, re.IGNORECASE | re.DOTALL).group(1)
             if "DELETE" in verbs.upper():
-                # Only the administrator's activity screen may delete, and only activities.
+                # Only activities (admin screen) and a senior's own medicines may be deleted.
                 assert re.search(
-                    r"ON\s+dbo\.activities\s+TO\s+" + ROLE, statement, re.IGNORECASE
+                    r"ON\s+dbo\.(activities|medicines)\s+TO\s+" + ROLE, statement, re.IGNORECASE
                 ), statement
             if "UPDATE" in verbs.upper():
                 # The column list follows the table name: ON dbo.users (a, b)

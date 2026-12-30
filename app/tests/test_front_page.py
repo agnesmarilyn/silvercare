@@ -5,6 +5,7 @@ from datetime import datetime
 
 import pytest
 from test_auth import GOOD_PASSWORD, KEY, Browser, Clock, FakeDetails, FakeStore
+from test_medicines import FakeMedicines
 
 from silvercare import create_app
 
@@ -49,6 +50,7 @@ def make_browser(bookings=(), reminders=()):
         store=store,
         booking_store=FakeBookings(list(bookings)),
         reminder_store=FakeReminders(list(reminders)),
+        medicine_store=FakeMedicines(),
         clock=Clock(),
         environ={"SILVERCARE_SECRET_KEY": KEY},
     )
@@ -224,6 +226,7 @@ def test_every_label_on_each_signed_in_page_can_be_translated():
         booking_store=FakeBookings([]),
         care_store=FakeCare(),
         reminder_store=FakeReminders([]),
+        medicine_store=FakeMedicines(),
         clock=Clock(),
         environ={"SILVERCARE_SECRET_KEY": KEY},
     )
@@ -328,6 +331,7 @@ def test_every_page_has_a_home_button_and_the_home_tiles_at_the_bottom(path):
         booking_store=FakeBookings([]),
         care_store=FakeCare(),
         reminder_store=FakeReminders([]),
+        medicine_store=FakeMedicines(),
         clock=Clock(),
         environ={"SILVERCARE_SECRET_KEY": KEY},
     )
