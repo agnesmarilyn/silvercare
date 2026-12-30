@@ -699,3 +699,197 @@ html[lang] #login-waking, html[lang] #login-waking-slow { text-align: justify !i
 .today-event:not(.message) > div:not(.my-plan-activity):has(> img.activity-icon) { display: block !important; position: relative; padding-left: 170px; flex: 1; min-width: 0; }
 .today-event:not(.message) > div:not(.my-plan-activity) > img.activity-icon { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
 @media (max-width: 600px) { .today-event:not(.message) > div:not(.my-plan-activity):has(> img.activity-icon) { padding-left: 76px; } }
+
+/* Wider text on activity cards */
+@media (min-width: 601px) {
+  .today-event:not(.message) > div:not(.my-plan-activity):has(> img.activity-icon) { padding-left: 160px; }
+  .today-event .card-actions { flex: 0 0 170px; max-width: 170px; }
+  .today-event .card-actions .tag { text-align: center; white-space: normal; }
+}
+
+/* Full cards: narrow right column, wider text */
+@media (min-width: 601px) {
+  .today-event.is-full > :first-child { flex: 1 1 auto !important; max-width: none !important; }
+  .today-event.is-full > :not(:first-child) { flex: 0 0 auto !important; width: auto !important; max-width: none !important; }
+}
+
+/* Bigger home button text */
+.tiles .tile.tile-with-icon { font-size: 1.6rem !important; }
+.tiles .tile-soon small { font-size: 1.2rem !important; }
+@media (max-width: 600px) {
+  .tiles .tile.tile-with-icon { font-size: 1.25rem !important; }
+  .tiles .tile-soon small { font-size: 1rem !important; }
+}
+
+/* Booking status centred over the button, with bigger text */
+@media (min-width: 601px) {
+  .today-event .card-actions { align-items: center !important; }
+  .today-event .card-actions .tag { align-self: center; text-align: center; font-size: 1.15rem !important; }
+}
+
+/* Activity count same size as the Find Activities button */
+.category-tiles .tile small { font-size: 1.6rem !important; }
+@media (max-width: 600px) { .category-tiles .tile small { font-size: 1.25rem !important; } }
+
+/* Activity count: same size as the Find Activities button */
+.category-tiles > .tile > span:not(.category-badge) > :last-child { font-size: 1.6rem !important; display: block; }
+@media (max-width: 600px) { .category-tiles > .tile > span:not(.category-badge) > :last-child { font-size: 1.25rem !important; } }
+
+/* Activity count: same size as the Find Activities button */
+.category-tiles > .tile > span:not(.category-badge) > :last-child { font-size: 1.6rem !important; display: block; }
+@media (max-width: 600px) { .category-tiles > .tile > span:not(.category-badge) > :last-child { font-size: 1.25rem !important; } }
+
+/* Category names and home tile names (incl. My Caregivers): one size */
+.category-tiles > .tile > span:not(.category-badge) > span:first-child,
+.tiles:not(.category-tiles) > .tile > span,
+.tiles:not(.category-tiles) > .tile > span > span:first-child { font-size: 1.5rem !important; line-height: 1.35 !important; }
+/* Counts: smaller than the names */
+.category-tiles > .tile > span:not(.category-badge) > small:last-child { font-size: 1.15rem !important; }
+/* Keep long words inside the card */
+.tiles > .tile { min-width: 0 !important; height: auto !important; }
+.tiles > .tile span, .tiles > .tile small { min-width: 0 !important; max-width: 100%; white-space: normal !important; overflow-wrap: break-word; }
+@media (max-width: 600px) {
+  .category-tiles > .tile > span:not(.category-badge) > span:first-child,
+  .tiles:not(.category-tiles) > .tile > span,
+  .tiles:not(.category-tiles) > .tile > span > span:first-child { font-size: 1.2rem !important; }
+  .category-tiles > .tile > span:not(.category-badge) > small:last-child { font-size: 1rem !important; }
+}
+
+/* Bigger icons */
+html body .tile img { width: 72px !important; height: 72px !important; object-fit: contain; flex-shrink: 0; }
+html body .category-tiles .tile img[data-tile-icon] { width: 104px !important; height: 104px !important; }
+@media (max-width: 600px) {
+  html body .tile img { width: 52px !important; height: 52px !important; }
+  html body .category-tiles .tile img[data-tile-icon] { width: 72px !important; height: 72px !important; }
+}
+
+/* Bigger icons */
+html body .tile img { width: 72px !important; height: 72px !important; object-fit: contain; flex-shrink: 0; }
+html body .category-tiles .tile img[data-tile-icon] { width: 104px !important; height: 104px !important; }
+@media (max-width: 600px) {
+  html body .tile img { width: 52px !important; height: 52px !important; }
+  html body .category-tiles .tile img[data-tile-icon] { width: 72px !important; height: 72px !important; }
+}
+
+/* Caregiver icon: match the visual size of the other icons */
+html body .tiles .tile[href*="caregivers"] img,
+html body .tiles .tile img[src*="caregiver" i] { transform: scale(1.4); margin: 0 8px; }
+
+/* Caregivers icon: enlarge to match the others */
+html body a.tile[href="/caregivers"] img[data-tile-icon] { transform: scale(1.4) !important; margin: 0 8px !important; }
+
+/* Caregivers icon: a bit bigger */
+html body a.tile[href="/caregivers"] img[data-tile-icon] { transform: scale(1.6) !important; margin: 0 14px !important; }
+
+/* Caregivers icon on mobile: leave room for the enlarged picture */
+@media (max-width: 600px) {
+  html body a.tile[href="/caregivers"] img[data-tile-icon] { margin: 16px 0 !important; }
+}
+
+/* Caregivers icon: same drawn height as Medical Plan */
+html body a.tile[href="/caregivers"] img[data-tile-icon] { transform: scale(1.00) !important; margin: 0 0px !important; }
+@media (max-width: 600px) { html body a.tile[href="/caregivers"] img[data-tile-icon] { margin: 0px 0 !important; } }
+
+/* Caregivers icon: bigger */
+html body a.tile[href="/caregivers"] img[data-tile-icon] { transform: scale(1.6) !important; margin: 0 14px !important; }
+@media (max-width: 600px) {
+  html body a.tile[href="/caregivers"] img[data-tile-icon] { margin: 16px 0 !important; }
+}
+
+
+/* Mobile layout (clean version) */
+@media (max-width: 600px) {
+  /* Home buttons */
+  html body .tiles > a.tile:not(#a):not(#b) { flex-direction: column !important; justify-content: center !important; align-items: center !important; text-align: center !important; min-width: 0 !important; padding: 16px 4px !important; }
+  html body .tiles > a.tile[href="/caregivers"]:not(#a):not(#b) span { font-size: 4.2vw !important; }
+  html:lang(en) body .tiles > a.tile[href="/caregivers"] span { white-space: nowrap !important; }
+
+  /* Keep everything inside the cards */
+  html body main .today-list { grid-template-columns: minmax(0, 1fr) !important; }
+  html body main .today-event:not(#a) { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; overflow-wrap: break-word; }
+  html body main .today-event:not(#a) * { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; white-space: normal !important; }
+  html body main article.today-event:not(:has(.activity-title)):not(#a) { display: flex !important; flex-direction: column !important; align-items: stretch !important; padding: 16px !important; }
+
+  /* Home text size and pill */
+  html body .home .today-event .tag { font-size: 3.5vw !important; }
+  html body .home .activity-title h2 { font-size: 4.2vw !important; }
+  html body .home .med-row span { font-size: 3.6vw !important; }
+  html body .activity-title { flex-direction: column-reverse !important; align-items: center !important; }
+  html body .med-box .med-tick { flex-direction: column !important; align-items: flex-start !important; }
+  html body .med-box img.med-pill { position: static !important; transform: none !important; margin: 10px auto 0 !important; align-self: center !important; }
+
+  /* Activity icon, title, places and buttons in the centre */
+  html body main article img.activity-icon:not(#a) { display: block !important; position: static !important; float: none !important; width: 96px !important; height: 96px !important; margin: 0 auto 10px !important; }
+  html body main article.today-event:not(:has(.activity-title)) :is(h2, .tag) { text-align: center !important; align-self: center !important; }
+  html body main article.today-event:not(:has(.activity-title)) .tag { display: block !important; width: fit-content !important; margin: 8px auto !important; }
+  html body main article.today-event:not(:has(.activity-title)) .page-button { display: flex !important; justify-content: center !important; width: 70% !important; margin: 8px auto !important; }
+
+  /* Account and medicine cards: text centred */
+  html body main article.today-event:not(:has(.activity-icon)):not(#a) :is(h2, p, small, input) { text-align: center !important; }
+}
+
+/* Mobile: centre the details under activity titles */
+@media (max-width: 600px) {
+  html body main article.today-event:has(.activity-icon):not(#a):not(#b) p { text-align: center !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+}
+
+/* Mobile: reset activity cards and centre everything */
+@media (max-width: 600px) {
+  html body main article.today-event:has(.activity-icon):not(:has(.activity-title)):not(#a):not(#b):not(#c) { display: flex !important; flex-direction: column !important; align-items: center !important; height: auto !important; margin: 0 0 16px !important; padding: 16px !important; overflow: hidden !important; }
+
+  html body main article.today-event:has(.activity-icon):not(:has(.activity-title)):not(#a):not(#b):not(#c) :is(div, h2, p, form, img, .tag, .page-button) { position: static !important; float: none !important; transform: none !important; translate: none !important; grid-area: auto !important; margin: 0 auto 8px !important; text-indent: 0 !important; }
+
+  html body main article.today-event:has(.activity-icon):not(:has(.activity-title)):not(#a):not(#b):not(#c) :is(div, h2, p, form) { display: block !important; width: 100% !important; max-width: 100% !important; padding: 0 !important; text-align: center !important; }
+
+  html body main article.today-event:not(:has(.activity-title)):not(#a):not(#b):not(#c) img.activity-icon { display: block !important; width: 96px !important; height: 96px !important; object-fit: contain !important; }
+
+  html body main article.today-event:not(:has(.activity-title)):not(#a):not(#b):not(#c) :is(.tag, .page-button) { display: block !important; width: 80% !important; text-align: center !important; }
+
+  /* Greeting, page headings, back button and Sign out */
+  html body main h1:not(#a) { text-align: center !important; }
+  html body main .back-button:not(#a), html body main :is(a, button)[data-i="signOut"]:not(#a), html body main :is(a, button):has(> [data-i="signOut"]):not(#a) { display: block !important; width: fit-content !important; margin: 12px auto !important; }
+  html body main form:has([data-i="signOut"]):not(#a) { width: 100% !important; text-align: center !important; }
+}
+
+/* Mobile: Edit, back, photo and medicine buttons centred */
+@media (max-width: 600px) {
+  /* Edit and Cancel buttons: full words inside, centred */
+  html body main :is(a, button, summary):is([data-i="medEdit"], [data-i="cgEdit"], [data-i="cancelButton"], :has([data-i="medEdit"], [data-i="cgEdit"], [data-i="cancelButton"])):not(#a):not(#b):not(#c) { display: flex !important; justify-content: center !important; align-items: center !important; width: 80% !important; max-width: 100% !important; margin: 10px auto !important; padding: 12px !important; position: static !important; float: none !important; align-self: center !important; }
+  html body main :is(div, form, details):has([data-i="medEdit"], [data-i="cgEdit"]):not(#a):not(#b):not(#c) { display: flex !important; flex-direction: column !important; align-items: center !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+
+  /* Caregiver photo */
+  html body main :is(article, li, .today-event) img:not(.activity-icon):not(.med-pill):not([data-tile-icon]):not(#a):not(#b) { display: block !important; float: none !important; position: static !important; margin: 0 auto 10px !important; align-self: center !important; }
+
+  /* Medication Refill and Book Appointments: icon beside the words, both centred */
+  html body main :is(a, button):is([data-i="medicationRefill"], [data-i="bookMedicalAppointments"], :has([data-i="medicationRefill"], [data-i="bookMedicalAppointments"])):not(#a):not(#b):not(#c) { display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: center !important; text-align: center !important; gap: 8px !important; }
+
+  /* Back buttons and page headings */
+  html body main :is(a, button):is(.back-button, [data-i="backToAccount"], [data-i="allActivities"], :has([data-i="backToAccount"])):not(#a):not(#b):not(#c) { display: block !important; width: fit-content !important; max-width: 100% !important; margin: 12px auto !important; text-align: center !important; }
+  html body main h1:not(#a):not(#b) { text-align: center !important; }
+}
+
+/* Mobile: centring and one-line text */
+@media (max-width: 600px) {
+  /* Medication box and date labels in the centre */
+  html body .med-box:not(#a):not(#b):not(#c), html body .med-box :is(h3, p):not(#a):not(#b):not(#c) { text-align: center !important; }
+  html body .home .today-event .tag:not(#a):not(#b):not(#c) { display: block !important; width: fit-content !important; margin: 0 auto 10px !important; align-self: center !important; }
+  html body .med-box .med-tick:not(#a):not(#b) { align-items: center !important; }
+
+  /* Medication tick: bigger, one line */
+  html body .med-box .med-row:not(#a):not(#b):not(#c) { display: flex !important; justify-content: center !important; align-items: center !important; gap: 8px !important; }
+  html body .med-box .med-row span:not(#a):not(#b):not(#c) { font-size: 4.2vw !important; white-space: nowrap !important; }
+  html:lang(ta) body .med-box .med-row span:not(#a):not(#b):not(#c) { font-size: 3.6vw !important; }
+
+  /* Home, Messages, Get Help in the centre */
+  html body header.top { flex-wrap: wrap !important; justify-content: center !important; }
+  html body header.top .top-actions { width: 100% !important; display: flex !important; justify-content: center !important; margin: 0 !important; }
+
+  /* Activity titles and place on one line where they fit */
+  html body main .today-event h2:not(#a):not(#b):not(#c) { font-size: 4.4vw !important; text-wrap: balance; }
+  html body main .today-event p:not(#a):not(#b):not(#c) { font-size: 3.7vw !important; text-wrap: balance; }
+
+  /* Get Help page: headings centred, choices in two columns */
+  html body main :is(h1, h2):not(#a):not(#b):not(#c) { text-align: center !important; }
+  html body main :has(> label > input[type="radio"]):not(#a):not(#b) { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  html body main :has(> label > input[type="radio"]) > legend { grid-column: 1 / -1; }
+}
