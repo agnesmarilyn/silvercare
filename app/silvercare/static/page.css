@@ -1038,3 +1038,33 @@ html body a.tile[href="/caregivers"] img[data-tile-icon] { transform: scale(1.6)
 html body main article.message span.tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e) { display: flex !important; justify-content: center !important; align-items: center !important; gap: 10px !important; width: fit-content !important; margin: 8px auto !important; background: transparent !important; }
 html body main article.message span.tag.read-box::before { content: ""; display: inline-flex; justify-content: center; align-items: center; width: 1.2em; height: 1.2em; border: 2px solid currentColor; border-radius: 4px; flex: none; }
 html body main article.message span.tag.read-box.ticked::before { content: "\2713"; }
+
+/* Messages: the "Read" box can be tapped */
+html body main article.message .tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e) { display: flex !important; justify-content: center !important; align-items: center !important; gap: 10px !important; width: fit-content !important; min-height: 48px !important; margin: 8px auto !important; padding: 8px 20px !important; background: transparent !important; color: inherit !important; font: inherit !important; font-weight: 700 !important; }
+html body main article.message button.tag.read-box:not(#a) { border: 2px solid currentColor !important; border-radius: 12px !important; cursor: pointer; }
+html body main article.message button.tag.read-box::before { content: ""; width: 1.2em; height: 1.2em; border: 2px solid currentColor; border-radius: 4px; flex: none; }
+
+html body main article.message button.tag.read-box.ticked::before { content: "\2713"; display: inline-flex; justify-content: center; align-items: center; }
+
+/* Messages: no outer box around the tick box and "Read" */
+html body main article.message .tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+
+/* Web view: message icon centred beside the text, Read box lined up left */
+@media (min-width: 601px) {
+  html body main article.message > .message-body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { display: grid !important; grid-template-columns: 120px minmax(0, 1fr) !important; column-gap: 24px !important; align-items: center !important; }
+  html body main article.message .message-body > img.activity-icon:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { grid-column: 1 !important; grid-row: 1 !important; align-self: center !important; width: 120px !important; height: 120px !important; object-fit: contain !important; margin: 0 !important; }
+  html body main article.message .message-content:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { grid-column: 2 !important; grid-row: 1 !important; text-align: left !important; }
+  html body main article.message .message-content .tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { justify-content: flex-start !important; margin: 0 0 8px 0 !important; padding-left: 0 !important; }
+  html body main article.message .message-content > form:not(#a) { margin-left: 0 !important; }
+}
+
+/* Messages: hide "I have read this" */
+html body main article.message button.page-button[data-i="readThis"]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) { display: none !important; }
+
+/* Web view: slightly bigger text in message cards */
+@media (min-width: 601px) {
+  html body main article.message .message-content h2:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { font-size: 1.35rem !important; }
+  html body main article.message .message-content p:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h),
+  html body main article.message .message-content p :is(strong, time, span):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { font-size: 1.15rem !important; line-height: 1.45 !important; }
+  html body main article.message .message-content .tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { font-size: 1.2rem !important; }
+}
