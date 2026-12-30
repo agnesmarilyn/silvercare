@@ -26,8 +26,7 @@
       {% set parts = medicine.instructions.split(':') %}
 <details class="med-menu">
 <summary class="page-button" data-i="medEdit">{{ translations.en.medEdit }}</summary>
-<details class="med-edit" open>
-<summary class="page-button" data-i="medEdit">{{ translations.en.medEdit }}</summary>
+<div class="med-edit">
 <form class="med-form" method="post" action="/reminders/medicines/{{ medicine.id }}/edit" id="edit-{{ medicine.id }}">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 <label data-i="medName">{{ translations.en.medName }}</label>
@@ -42,7 +41,7 @@
 </select>
 
 </form>
-</details>
+</div>
 <div class="med-actions">
 <button class="page-button" type="submit" form="edit-{{ medicine.id }}" data-i="medSave">{{ translations.en.medSave }}</button>
 <details class="med-confirm">
