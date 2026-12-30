@@ -1185,3 +1185,18 @@ html body main input.file-input:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) 
 @media (max-width: 600px) {
   html body main h1 ~ p:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) { text-align: left !important; }
 }
+
+/* Mobile view: more space inside cards */
+@media (max-width: 600px) {
+  html body main :is(article, section, div, fieldset):has(> h2):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { padding-left: 24px !important; padding-right: 24px !important; box-sizing: border-box !important; }
+}
+
+/* Web view: card text a bit to the right */
+@media (min-width: 601px) {
+  html body main :is(article, section, div, fieldset):has(> h2):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { padding-left: 16px !important; box-sizing: border-box !important; }
+}
+
+/* Web view: balance top and bottom space in cards */
+@media (min-width: 601px) {
+  html body main :is(article, section, div, fieldset):has(> h2):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { padding-bottom: 8px !important; }
+}
