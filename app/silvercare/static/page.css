@@ -893,3 +893,67 @@ html body a.tile[href="/caregivers"] img[data-tile-icon] { transform: scale(1.6)
   html body main :has(> label > input[type="radio"]):not(#a):not(#b) { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
   html body main :has(> label > input[type="radio"]) > legend { grid-column: 1 / -1; }
 }
+
+/* Mobile: Tamil, Malay and Chinese fixes */
+@media (max-width: 600px) {
+  /* Greeting on row 1, name on row 2 */
+  html body main h1 [data-i="hello"] { display: block !important; }
+  html body main h1:has([data-i="hello"]):not(#a):not(#b):not(#c) { font-size: 6vw !important; }
+
+  /* "Beli" on row 1, "Barangan Dapur" on row 2 */
+  html:lang(ms) body main [data-i="groceryShopping"]:not(#a) { white-space: pre-line !important; }
+
+  /* Button text in the middle, not at the top */
+  html body main :is(a, button):is([data-i="findAnother"], :has([data-i="findAnother"])):not(#a):not(#b):not(#c) { display: flex !important; align-items: center !important; justify-content: center !important; line-height: 1.3 !important; padding: 14px !important; }
+
+  /* Get Help: keep text box and button inside */
+  html body main :is(form, fieldset):not(#a):not(#b):not(#c) { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }
+  html body main :is(textarea, form button[type="submit"]):not(#a):not(#b):not(#c) { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; margin-left: 0 !important; margin-right: 0 !important; }
+  html:lang(ta) body main label:has(> input[type="radio"]):not(#a) { font-size: 3.5vw !important; }
+  html:lang(ta) body main :has(> label > input[type="radio"]):not(#a):not(#b):not(#c) { padding-left: 8px !important; padding-right: 8px !important; }
+
+  /* Save, Edit and Delete: same width, one line */
+  html body main :is(a, button, summary):is([data-i="medSave"], [data-i="cgSave"], [data-i="medEdit"], [data-i="cgEdit"], [data-i="medRemove"], [data-i="cgRemove"], [data-i="medYesDelete"], [data-i="cgConfirm"], :has([data-i="medSave"], [data-i="cgSave"], [data-i="medEdit"], [data-i="cgEdit"], [data-i="medRemove"], [data-i="cgRemove"], [data-i="medYesDelete"], [data-i="cgConfirm"])):not(#a):not(#b):not(#c):not(#d) { display: flex !important; justify-content: center !important; align-items: center !important; width: 80% !important; min-height: 56px !important; margin: 8px auto !important; white-space: nowrap !important; box-sizing: border-box !important; }
+
+  /* Keep hidden items hidden */
+  html body main [hidden]:not(#a):not(#b):not(#c):not(#d):not(#e) { display: none !important; }
+}
+
+/* Mobile: medicine and caregiver buttons */
+@media (max-width: 600px) {
+  html body main details.med-edit > summary:not(#a):not(#b):not(#c):not(#d):not(#e) { display: none !important; }
+  html body main .med-actions:not(#a):not(#b) { display: flex !important; flex-direction: column !important; align-items: stretch !important; width: 100% !important; }
+  html body main .med-actions > details:not(#a):not(#b) { width: 100% !important; margin: 0 !important; }
+  html body main .med-actions .page-button:not(#a):not(#b):not(#c):not(#d):not(#e),
+  html body main summary.med-delete:not(#a):not(#b):not(#c):not(#d):not(#e) { display: flex !important; justify-content: center !important; align-items: center !important; width: 80% !important; height: 60px !important; margin: 8px auto !important; box-sizing: border-box !important; }
+  html:lang(zh) body main button.med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { width: 6.5em !important; height: auto !important; min-height: 70px !important; padding: 8px !important; white-space: normal !important; word-break: keep-all !important; }
+  html body main a.page-button[data-i="findAnother"]:not(#a):not(#b):not(#c):not(#d):not(#e) { display: flex !important; justify-content: center !important; align-items: center !important; position: static !important; transform: none !important; width: 80% !important; min-height: 60px !important; margin: 8px auto !important; box-sizing: border-box !important; }
+}
+
+/* Mobile: both "Yes, delete" buttons look the same */
+@media (max-width: 600px) {
+  html body main button.page-button.med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { display: flex !important; justify-content: center !important; align-items: center !important; width: 190px !important; height: 70px !important; min-height: 70px !important; margin: 8px auto !important; padding: 8px !important; white-space: nowrap !important; font-family: Arial, "Noto Sans", sans-serif !important; font-size: 20px !important; font-weight: 700 !important; color: #a30000 !important; background: transparent !important; border: 2px solid #a30000 !important; border-radius: 16px !important; box-sizing: border-box !important; }
+  html body main button.med-delete span[data-i="medYesDelete"] { font: inherit !important; color: inherit !important; }
+}
+
+/* Mobile: Delete and "Yes, delete" boxes the same size */
+@media (max-width: 600px) {
+  html body main summary.med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h),
+  html body main button.med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { display: flex !important; justify-content: center !important; align-items: center !important; text-align: center !important; width: 220px !important; max-width: 100% !important; height: 70px !important; min-height: 70px !important; margin: 8px auto !important; padding: 6px !important; font-size: 20px !important; white-space: normal !important; line-height: 1.3 !important; box-sizing: border-box !important; }
+}
+
+/* Mobile: Delete and confirm boxes locked to one size */
+@media (max-width: 600px) {
+  html body main details:has(button.med-delete):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) { display: block !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  html body main details:has(button.med-delete) > form:not(#a):not(#b) { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  html body main details:has(button.med-delete) > summary:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i),
+  html body main details button.med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) { display: flex !important; justify-content: center !important; align-items: center !important; width: 220px !important; min-width: 220px !important; max-width: 220px !important; height: 70px !important; min-height: 70px !important; max-height: 70px !important; margin: 8px auto !important; padding: 0 !important; border-width: 2px !important; border-radius: 16px !important; font-size: 20px !important; box-sizing: border-box !important; transform: none !important; }
+}
+
+/* Mobile: all Edit, Save and Delete boxes one size */
+@media (max-width: 600px) {
+  html body main details > summary.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j),
+  html body main details button.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j),
+  html body main .med-actions > button.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { display: flex !important; justify-content: center !important; align-items: center !important; width: 220px !important; min-width: 220px !important; max-width: 220px !important; height: 70px !important; min-height: 70px !important; max-height: 70px !important; margin: 8px auto !important; padding: 0 !important; border-radius: 16px !important; font-size: 20px !important; box-sizing: border-box !important; }
+  html body main details.med-edit > summary.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) { display: none !important; }
+}
