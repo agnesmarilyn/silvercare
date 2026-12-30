@@ -1150,3 +1150,16 @@ html body main input.file-input:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) 
   html body header.top .top-actions:not(#a):not(#b):not(#c) { flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: nowrap !important; gap: 6px !important; }
   html body header.top .top-actions > :not([hidden]):not(#a):not(#b):not(#c) { min-width: 0 !important; min-height: 48px !important; padding: 6px !important; font-size: 3.2vw !important; text-align: center !important; white-space: normal !important; }
 }
+
+/* Mobile view: shorter header buttons */
+@media (max-width: 600px) {
+  html body header.top .top-actions > :not([hidden]):not(#a):not(#b):not(#c) { min-height: 44px !important; height: auto !important; align-self: center !important; padding: 4px 14px !important; line-height: 1.2 !important; border-radius: 12px !important; }
+}
+
+/* Mobile view: buttons on their own row, words never split */
+@media (max-width: 600px) {
+  html body header.top:not(#a):not(#b):not(#c):not(#d) { flex-wrap: wrap !important; }
+  html body header.top .top-actions:not(#a):not(#b):not(#c):not(#d) { flex: 1 0 100% !important; width: 100% !important; flex-wrap: wrap !important; justify-content: flex-end !important; }
+  html body header.top .top-actions > :not([hidden]):not(#a):not(#b):not(#c):not(#d),
+  html body header.top .top-actions > :not([hidden]):not(#a):not(#b):not(#c):not(#d) * { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; font-size: 16px !important; }
+}
