@@ -1191,3 +1191,10 @@ html body main input.file-input:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) 
   html body main article.today-event:has(form[action^="/caregivers/"]):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { padding-left: 20px !important; }
   html body main article:has(form[action^="/caregivers/"]) > .med-item:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { padding-left: 0 !important; margin-left: 0 !important; }
 }
+
+/* Mobile view: category picture below the booked label */
+@media (max-width: 600px) {
+  html body .category-tiles > .tile:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; height: auto !important; }
+  html body .category-tiles > .tile > .category-badge:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { position: static !important; transform: none !important; margin: 0 0 8px 0 !important; max-width: 100% !important; text-align: center !important; }
+  html body .category-tiles > .tile > img[data-tile-icon]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { position: static !important; transform: none !important; margin: 0 auto 8px auto !important; }
+}
