@@ -88,6 +88,21 @@ class SqlMessageStore:
         finally:
             connection.close()
 
+    def mark_unread(self, senior_id, message_id):
+        """Untick: mark the message as not read."""
+        connection = self._connect()
+        try:
+            cursor = connection.cursor()
+            cursor.execute(
+                "UPDATE messages SET read_at = NULL WHERE id = ? AND senior_id = ? AND read_at IS NOT NULL",
+                (message_id, senior_id),
+            )
+            changed = cursor.rowcount > 0
+            connection.commit()
+            return changed
+        finally:
+            connection.close()
+
     def told(self, activity_id):
         """Everyone told about a cancelled event: name, phone (or None) and whether they read it."""
         rows = self._rows(
@@ -166,3 +181,21 @@ def read(message_id):
     _store().mark_read(user["id"], message_id, _now())
     # A message that is not theirs, or already read, is treated the same: nothing happens.
     return redirect("/" if request.form.get("return_to") == "home" else "/messages")
+
+
+@bp.post("/messages/<int:message_id>/unread")
+@login_required
+def untick(message_id):
+    user = _senior()
+    _store().mark_unread(user["id"], message_id)
+    return redirect("/" if request.form.get("return_to") == "home" else "/messages")
+
+
+@bp.after_app_request
+def keep_and_with_video(response):
+    """Keep "and Video" together, so a long title wraps before "and"."""
+    is_page = response.mimetype == "text/html" and not response.direct_passthrough
+    if is_page and not request.path.startswith("/admin"):
+        text = response.get_data(as_text=True)
+        response.set_data(text.replace("Image and Video", "Image and\u00a0Video"))
+    return response

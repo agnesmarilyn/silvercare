@@ -957,3 +957,132 @@ html body a.tile[href="/caregivers"] img[data-tile-icon] { transform: scale(1.6)
   html body main .med-actions > button.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { display: flex !important; justify-content: center !important; align-items: center !important; width: 220px !important; min-width: 220px !important; max-width: 220px !important; height: 70px !important; min-height: 70px !important; max-height: 70px !important; margin: 8px auto !important; padding: 0 !important; border-radius: 16px !important; font-size: 20px !important; box-sizing: border-box !important; }
   html body main details.med-edit > summary.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) { display: none !important; }
 }
+
+/* Web view: no arrows on Caregivers Edit and Delete */
+@media (min-width: 601px) {
+  html body main article details > summary.page-button { list-style: none !important; }
+  html body main article details > summary.page-button::-webkit-details-marker { display: none !important; }
+  html body main article details > summary.page-button::marker { content: "" !important; }
+}
+
+/* Web view: My Caregivers card */
+@media (min-width: 601px) {
+  /* Photo and details on the left, Edit above Delete on the right */
+  html body main article.today-event:has(form[action^="/caregivers/"]):not(#a):not(#b):not(#c) { display: grid !important; grid-template-columns: 1fr 260px !important; grid-template-rows: auto auto !important; column-gap: 24px !important; row-gap: 12px !important; align-content: center !important; align-items: start !important; }
+  html body main article:has(form[action^="/caregivers/"]) > .med-item:not(#a):not(#b):not(#c) { grid-column: 1 !important; grid-row: 1 / span 2 !important; justify-self: start !important; display: flex !important; flex-direction: column !important; align-items: center !important; text-align: center !important; width: max-content !important; max-width: 100% !important; }
+  html body main article:has(form[action^="/caregivers/"]) > .med-item :is(img, h2, p):not(#a):not(#b):not(#c) { margin-left: auto !important; margin-right: auto !important; text-align: center !important; }
+  html body main article:has(form[action^="/caregivers/"]) > details:not(#a):not(#b):not(#c) { grid-column: 2 !important; width: 100% !important; margin: 0 !important; }
+
+  /* No arrows */
+  html body main article:has(form[action^="/caregivers/"]) > details > summary:not(#a):not(#b):not(#c) { display: flex !important; justify-content: center !important; list-style: none !important; width: 100% !important; box-sizing: border-box !important; }
+  html body main article:has(form[action^="/caregivers/"]) > details > summary:not(#a):not(#b):not(#c)::before,
+  html body main article:has(form[action^="/caregivers/"]) > details > summary:not(#a):not(#b):not(#c)::after { content: none !important; }
+  html body main article:has(form[action^="/caregivers/"]) > details > summary::-webkit-details-marker { display: none !important; }
+}
+
+/* Web view: Edit and Delete centred in the card, small gap */
+@media (min-width: 601px) {
+  html body main article.today-event:has(form[action^="/caregivers/"]):not(#a):not(#b):not(#c) { grid-template-rows: 1fr auto auto 1fr !important; row-gap: 0 !important; align-content: stretch !important; }
+  html body main article:has(form[action^="/caregivers/"]) > .med-item:not(#a):not(#b):not(#c) { grid-row: 1 / span 4 !important; }
+  html body main article:has(form[action^="/caregivers/"]) > details:nth-of-type(1):not(#a):not(#b):not(#c) { grid-row: 2 !important; margin: 0 0 12px !important; }
+  html body main article:has(form[action^="/caregivers/"]) > details:nth-of-type(2):not(#a):not(#b):not(#c) { grid-row: 3 !important; margin: 0 !important; }
+  html body main article:has(form[action^="/caregivers/"]) > details > summary:not(#a):not(#b):not(#c):not(#d) { margin: 0 !important; }
+}
+
+/* Web view: narrower Edit and Delete */
+@media (min-width: 601px) {
+  html body main article.today-event:has(form[action^="/caregivers/"]):not(#a):not(#b):not(#c) { grid-template-columns: 1fr 170px !important; }
+  html body main article.today-event:has(form[action^="/caregivers/"]):has(details[open]):not(#a):not(#b):not(#c) { grid-template-columns: 1fr 320px !important; }
+}
+
+/* Web view: photo, text and buttons grouped in the centre of the card */
+@media (min-width: 601px) {
+  html body main article.today-event:has(form[action^="/caregivers/"]):not(#a):not(#b):not(#c):not(#d) { grid-template-columns: max-content 170px !important; justify-content: center !important; column-gap: 56px !important; }
+  html body main article.today-event:has(form[action^="/caregivers/"]):has(details[open]):not(#a):not(#b):not(#c):not(#d) { grid-template-columns: max-content 320px !important; }
+  html body main article:has(form[action^="/caregivers/"]) > .med-item:not(#a):not(#b):not(#c):not(#d) { align-self: center !important; justify-content: center !important; margin: 0 !important; }
+}
+
+/* Web view: photo and text at left, buttons at right */
+@media (min-width: 601px) {
+  html body main article.today-event:has(form[action^="/caregivers/"]):not(#a):not(#b):not(#c):not(#d):not(#e) { justify-content: space-between !important; padding-left: 32px !important; padding-right: 32px !important; }
+}
+
+/* Web view: equal space above and below the Caregivers card content */
+@media (min-width: 601px) {
+  html body main article.today-event:has(form[action^="/caregivers/"]):not(#a):not(#b):not(#c):not(#d):not(#e) { padding-top: 24px !important; padding-bottom: 24px !important; min-height: 0 !important; }
+  html body main article:has(form[action^="/caregivers/"]) > .med-item:not(#a):not(#b):not(#c):not(#d):not(#e) { padding-top: 0 !important; padding-bottom: 0 !important; }
+  html body main article:has(form[action^="/caregivers/"]) > .med-item > :first-child:not(#a):not(#b):not(#c):not(#d):not(#e) { margin-top: 0 !important; }
+  html body main article:has(form[action^="/caregivers/"]) > .med-item > :last-child:not(#a):not(#b):not(#c):not(#d):not(#e) { margin-bottom: 0 !important; }
+}
+
+/* Web view: nudge photo and text down to balance the space */
+@media (min-width: 601px) {
+  html body main article:has(form[action^="/caregivers/"]) > .med-item:not(#a):not(#b):not(#c):not(#d):not(#e) { position: relative !important; top: 3px !important; }
+}
+
+/* Web view: same font for Edit, Save and Delete */
+@media (min-width: 601px) {
+  html body main details > summary.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f),
+  html body main .med-form button.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f),
+  html body main .med-actions button.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { font-family: Arial, "Noto Sans", sans-serif !important; font-size: 24px !important; font-weight: 700 !important; }
+}
+
+/* Web view: Edit, Delete, Save and Yes, delete the same size */
+@media (min-width: 601px) {
+  html body main article details > summary.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),
+  html body main article details button.page-button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; height: 72px !important; min-height: 72px !important; margin-left: 0 !important; margin-right: 0 !important; padding: 0 8px !important; border-radius: 16px !important; font-family: Arial, "Noto Sans", sans-serif !important; font-size: 24px !important; font-weight: 700 !important; line-height: 1.2 !important; text-align: center !important; box-sizing: border-box !important; }
+  html body main article details .page-button > span:not(#a):not(#b) { font: inherit !important; }
+}
+
+/* Messages: tick box beside "Read" */
+html body main article.message span.tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e) { display: flex !important; justify-content: center !important; align-items: center !important; gap: 10px !important; width: fit-content !important; margin: 8px auto !important; background: transparent !important; }
+html body main article.message span.tag.read-box::before { content: ""; display: inline-flex; justify-content: center; align-items: center; width: 1.2em; height: 1.2em; border: 2px solid currentColor; border-radius: 4px; flex: none; }
+html body main article.message span.tag.read-box.ticked::before { content: "\2713"; }
+
+/* Messages: the "Read" box can be tapped */
+html body main article.message .tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e) { display: flex !important; justify-content: center !important; align-items: center !important; gap: 10px !important; width: fit-content !important; min-height: 48px !important; margin: 8px auto !important; padding: 8px 20px !important; background: transparent !important; color: inherit !important; font: inherit !important; font-weight: 700 !important; }
+html body main article.message button.tag.read-box:not(#a) { border: 2px solid currentColor !important; border-radius: 12px !important; cursor: pointer; }
+html body main article.message button.tag.read-box::before { content: ""; width: 1.2em; height: 1.2em; border: 2px solid currentColor; border-radius: 4px; flex: none; }
+
+html body main article.message button.tag.read-box.ticked::before { content: "\2713"; display: inline-flex; justify-content: center; align-items: center; }
+
+/* Messages: no outer box around the tick box and "Read" */
+html body main article.message .tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+
+/* Web view: message icon centred beside the text, Read box lined up left */
+@media (min-width: 601px) {
+  html body main article.message > .message-body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { display: grid !important; grid-template-columns: 120px minmax(0, 1fr) !important; column-gap: 24px !important; align-items: center !important; }
+  html body main article.message .message-body > img.activity-icon:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { grid-column: 1 !important; grid-row: 1 !important; align-self: center !important; width: 120px !important; height: 120px !important; object-fit: contain !important; margin: 0 !important; }
+  html body main article.message .message-content:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { grid-column: 2 !important; grid-row: 1 !important; text-align: left !important; }
+  html body main article.message .message-content .tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { justify-content: flex-start !important; margin: 0 0 8px 0 !important; padding-left: 0 !important; }
+  html body main article.message .message-content > form:not(#a) { margin-left: 0 !important; }
+}
+
+/* Messages: hide "I have read this" */
+html body main article.message button.page-button[data-i="readThis"]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) { display: none !important; }
+
+/* Web view: slightly bigger text in message cards */
+@media (min-width: 601px) {
+  html body main article.message .message-content h2:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { font-size: 1.35rem !important; }
+  html body main article.message .message-content p:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h),
+  html body main article.message .message-content p :is(strong, time, span):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { font-size: 1.15rem !important; line-height: 1.45 !important; }
+  html body main article.message .message-content .tag.read-box:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { font-size: 1.2rem !important; }
+}
+
+/* Web view: Full, booked and Cancel share one right-hand column */
+@media (min-width: 601px) {
+  html body main article.today-event > .card-actions:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: stretch !important; width: 200px !important; min-width: 200px !important; margin-left: auto !important; }
+  html body main article.today-event > .card-actions .tag:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; text-align: center !important; box-sizing: border-box !important; }
+}
+
+/* Web view: booked message on two lines, shorter line first */
+@media (min-width: 601px) {
+  html body main [data-i="youAreBooked"]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { white-space: pre-line !important; }
+}
+
+/* Activity cards: places box and Book/Cancel button the same size */
+html body main article.today-event > .card-actions:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 10px !important; }
+html body main article.today-event > .card-actions form:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+html body main article.today-event > .card-actions :is(.tag, .page-button):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; min-height: 60px !important; margin: 0 !important; padding: 8px !important; border-radius: 16px !important; text-align: center !important; box-sizing: border-box !important; }
+
+
