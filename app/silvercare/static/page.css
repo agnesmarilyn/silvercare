@@ -1086,3 +1086,117 @@ html body main article.today-event > .card-actions form:not(#a):not(#b):not(#c):
 html body main article.today-event > .card-actions :is(.tag, .page-button):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; min-height: 60px !important; margin: 0 !important; padding: 8px !important; border-radius: 16px !important; text-align: center !important; box-sizing: border-box !important; }
 
 
+
+/* Mobile view: centre the text in message boxes */
+@media (max-width: 600px) {
+  html body main p.page-message:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { text-align: center !important; justify-content: center !important; }
+}
+
+/* Web view: centre the text in message boxes */
+@media (min-width: 601px) {
+  html body main p.page-message:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { text-align: center !important; justify-content: center !important; }
+}
+
+/* Web view: medicine Delete below Save */
+@media (min-width: 601px) {
+  html body main article .med-actions:not(#a):not(#b) { display: flex !important; flex-direction: column !important; align-items: stretch !important; width: 100% !important; gap: 8px !important; }
+  html body main article .med-actions > details:not(#a):not(#b) { width: 100% !important; margin: 0 !important; }
+}
+
+/* Medicine cards: all the same width */
+html body main .today-list > article.today-event:has(.med-item):not(#a):not(#b) { align-self: stretch !important; width: 100% !important; box-sizing: border-box !important; }
+
+/* Delete buttons: red in every language */
+html body main .med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: #a30000 !important; border-color: #a30000 !important; }
+html body.dark main .med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: #ff6b6b !important; border-color: #ff6b6b !important; }
+
+/* Delete buttons: green in every language (replaces the red) */
+html body main .med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j),
+html body.dark main .med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: var(--green) !important; border-color: var(--green) !important; }
+
+/* Chinese "booked" label on one line */
+html:lang(zh) body main [data-i="youAreBooked"]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { white-space: nowrap !important; }
+
+/* "Yes, delete" button: red */
+html body main button.med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: #a30000 !important; border-color: #a30000 !important; }
+html body.dark main button.med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: #ff6b6b !important; border-color: #ff6b6b !important; }
+
+/* Translated file button */
+html body main input.file-input:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; }
+.file-button { display: inline-block; padding: 10px 18px; border: 2px solid var(--green); border-radius: 12px; cursor: pointer; }
+.file-input:focus-visible + .file-button { outline: 4px solid var(--focus); }
+
+/* Mobile view: centre card headings */
+@media (max-width: 600px) {
+  html body main .today-event :is(h2, h3):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { text-align: center !important; align-self: center !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+}
+
+/* Mobile view: help choices in one column for Malay and Tamil */
+@media (max-width: 600px) {
+  html:lang(ms) body main :has(> label > input[type="radio"]):not(#a):not(#b):not(#c):not(#d),
+  html:lang(ta) body main :has(> label > input[type="radio"]):not(#a):not(#b):not(#c):not(#d) { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* Mobile view: logo on the left, buttons on the right */
+@media (max-width: 600px) {
+  html body header.top:not(#a):not(#b) { flex-direction: row !important; flex-wrap: wrap !important; justify-content: space-between !important; align-items: center !important; gap: 10px !important; }
+  html body header.top .top-actions:not(#a):not(#b) { width: auto !important; margin: 0 0 0 auto !important; justify-content: flex-end !important; }
+}
+
+/* Mobile view: logo and buttons on one row */
+@media (max-width: 600px) {
+  html body header.top:not(#a):not(#b):not(#c) { flex-wrap: nowrap !important; gap: 6px !important; }
+  html body header.top .brand:not(#a):not(#b):not(#c) { white-space: nowrap !important; flex: 0 0 auto !important; }
+  html body header.top .top-actions:not(#a):not(#b):not(#c) { flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: nowrap !important; gap: 6px !important; }
+  html body header.top .top-actions > :not([hidden]):not(#a):not(#b):not(#c) { min-width: 0 !important; min-height: 48px !important; padding: 6px !important; font-size: 3.2vw !important; text-align: center !important; white-space: normal !important; }
+}
+
+/* Mobile view: shorter header buttons */
+@media (max-width: 600px) {
+  html body header.top .top-actions > :not([hidden]):not(#a):not(#b):not(#c) { min-height: 44px !important; height: auto !important; align-self: center !important; padding: 4px 14px !important; line-height: 1.2 !important; border-radius: 12px !important; }
+}
+
+/* Mobile view: buttons on their own row, words never split */
+@media (max-width: 600px) {
+  html body header.top:not(#a):not(#b):not(#c):not(#d) { flex-wrap: wrap !important; }
+  html body header.top .top-actions:not(#a):not(#b):not(#c):not(#d) { flex: 1 0 100% !important; width: 100% !important; flex-wrap: wrap !important; justify-content: flex-end !important; }
+  html body header.top .top-actions > :not([hidden]):not(#a):not(#b):not(#c):not(#d),
+  html body header.top .top-actions > :not([hidden]):not(#a):not(#b):not(#c):not(#d) * { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; font-size: 16px !important; }
+}
+
+/* Mobile view: centre the logo, name and header buttons */
+@media (max-width: 600px) {
+  html body header.top .brand:not(#a):not(#b):not(#c):not(#d) { display: flex !important; flex: 1 0 100% !important; width: 100% !important; justify-content: center !important; margin-left: 0 !important; margin-right: 0 !important; }
+  html body header.top .top-actions:not(#a):not(#b):not(#c):not(#d):not(#e) { justify-content: center !important; margin: 0 !important; }
+}
+
+/* Mobile view: centre page and card headings */
+@media (max-width: 600px) {
+  html body main :is(h1, h2, h3):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { text-align: center !important; justify-content: center !important; align-self: center !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; }
+}
+
+/* Mobile view: centre the lines above and below the page title */
+@media (max-width: 600px) {
+  html body main :has(+ h1):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j),
+  html body main h1 ~ p:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { display: block !important; width: 100% !important; text-align: center !important; align-self: center !important; margin-left: auto !important; margin-right: auto !important; }
+}
+
+/* Mobile view: text below the page title stays left-aligned */
+@media (max-width: 600px) {
+  html body main h1 ~ p:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) { text-align: left !important; }
+}
+
+/* Mobile view: more space inside cards */
+@media (max-width: 600px) {
+  html body main :is(article, section, div, fieldset):has(> h2):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { padding-left: 24px !important; padding-right: 24px !important; box-sizing: border-box !important; }
+}
+
+/* Web view: card text a bit to the right */
+@media (min-width: 601px) {
+  html body main :is(article, section, div, fieldset):has(> h2):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { padding-left: 16px !important; box-sizing: border-box !important; }
+}
+
+/* Web view: balance top and bottom space in cards */
+@media (min-width: 601px) {
+  html body main :is(article, section, div, fieldset):has(> h2):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { padding-bottom: 8px !important; }
+}

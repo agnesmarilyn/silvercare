@@ -40,7 +40,7 @@
             <p class="page-message" role="status" data-i="{{ message }}">{{ translations.en[message] }}</p>
           {% else %}
             <p class="page-message{% if category == 'error' %} page-message--error{% endif %}"
-               {% if category == 'error' %}role="alert"{% else %}role="status"{% endif %}>{{ message }}</p>
+               {% if category == 'error' %}role="alert"{% else %}role="status"{% endif %}>{% set keys = {"Your booking has been cancelled.": "flashBookingCancelled", "That booking could not be cancelled.": "flashBookingNotCancelled", "Your place has been booked.": "flashBooked", "Your request has been sent. We will contact you as soon as possible.": "flashRequestSent", "Your request is cancelled.": "flashRequestCancelled", "That request could not be cancelled.": "flashRequestNotCancelled"} %}<span{% if message in keys %} data-i="{{ keys[message] }}"{% endif %}>{{ message }}</span></p>
           {% endif %}
         {% endfor %}
         {% block body %}{% endblock %}
