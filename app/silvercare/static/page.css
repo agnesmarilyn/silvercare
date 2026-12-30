@@ -1169,3 +1169,8 @@ html body main input.file-input:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) 
   html body header.top .brand:not(#a):not(#b):not(#c):not(#d) { display: flex !important; flex: 1 0 100% !important; width: 100% !important; justify-content: center !important; margin-left: 0 !important; margin-right: 0 !important; }
   html body header.top .top-actions:not(#a):not(#b):not(#c):not(#d):not(#e) { justify-content: center !important; margin: 0 !important; }
 }
+
+/* Mobile view: centre page and card headings */
+@media (max-width: 600px) {
+  html body main :is(h1, h2, h3):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { text-align: center !important; justify-content: center !important; align-self: center !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; }
+}
