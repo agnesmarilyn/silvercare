@@ -1186,17 +1186,15 @@ html body main input.file-input:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) 
   html body main h1 ~ p:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) { text-align: left !important; }
 }
 
-/* Mobile view: more space inside cards */
+/* Web view: caregiver photo and text further left */
+@media (min-width: 601px) {
+  html body main article.today-event:has(form[action^="/caregivers/"]):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { padding-left: 20px !important; }
+  html body main article:has(form[action^="/caregivers/"]) > .med-item:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { padding-left: 0 !important; margin-left: 0 !important; }
+}
+
+/* Mobile view: category picture below the booked label */
 @media (max-width: 600px) {
-  html body main :is(article, section, div, fieldset):has(> h2):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { padding-left: 24px !important; padding-right: 24px !important; box-sizing: border-box !important; }
-}
-
-/* Web view: card text a bit to the right */
-@media (min-width: 601px) {
-  html body main :is(article, section, div, fieldset):has(> h2):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { padding-left: 16px !important; box-sizing: border-box !important; }
-}
-
-/* Web view: balance top and bottom space in cards */
-@media (min-width: 601px) {
-  html body main :is(article, section, div, fieldset):has(> h2):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { padding-bottom: 8px !important; }
+  html body .category-tiles > .tile:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; height: auto !important; }
+  html body .category-tiles > .tile > .category-badge:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { position: static !important; transform: none !important; margin: 0 0 8px 0 !important; max-width: 100% !important; text-align: center !important; }
+  html body .category-tiles > .tile > img[data-tile-icon]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { position: static !important; transform: none !important; margin: 0 auto 8px auto !important; }
 }
