@@ -4,7 +4,7 @@
 
 {% block body %}
 {% set type_keys = {"Call me": "helpCallMe", "Ride": "helpRide", "Home help": "helpHomeHelp", "Other": "helpOther"} %}
-{% set status_keys = {"Open": "statusOpen", "In progress": "statusInProgress", "Done": "statusDone", "Closed": "statusClosed"} %}
+{% set status_keys = {"Submitted": "statusSubmitted", "Completed": "statusCompleted", "Declined": "statusDeclined", "Cancelled": "statusCancelled", "Open": "statusOpen", "In progress": "statusInProgress", "Done": "statusDone", "Closed": "statusClosed"} %}
 <section class="today">
   <h1 data-i="myCareRequests">Get Help</h1>
   {% if problems %}

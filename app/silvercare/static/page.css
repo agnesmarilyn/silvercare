@@ -1109,3 +1109,30 @@ html body main .today-list > article.today-event:has(.med-item):not(#a):not(#b) 
 /* Delete buttons: red in every language */
 html body main .med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: #a30000 !important; border-color: #a30000 !important; }
 html body.dark main .med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: #ff6b6b !important; border-color: #ff6b6b !important; }
+
+/* Delete buttons: green in every language (replaces the red) */
+html body main .med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j),
+html body.dark main .med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: var(--green) !important; border-color: var(--green) !important; }
+
+/* Chinese "booked" label on one line */
+html:lang(zh) body main [data-i="youAreBooked"]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { white-space: nowrap !important; }
+
+/* "Yes, delete" button: red */
+html body main button.med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: #a30000 !important; border-color: #a30000 !important; }
+html body.dark main button.med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: #ff6b6b !important; border-color: #ff6b6b !important; }
+
+/* Translated file button */
+html body main input.file-input:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; }
+.file-button { display: inline-block; padding: 10px 18px; border: 2px solid var(--green); border-radius: 12px; cursor: pointer; }
+.file-input:focus-visible + .file-button { outline: 4px solid var(--focus); }
+
+/* Mobile view: centre card headings */
+@media (max-width: 600px) {
+  html body main .today-event :is(h2, h3):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { text-align: center !important; align-self: center !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+}
+
+/* Mobile view: help choices in one column for Malay and Tamil */
+@media (max-width: 600px) {
+  html:lang(ms) body main :has(> label > input[type="radio"]):not(#a):not(#b):not(#c):not(#d),
+  html:lang(ta) body main :has(> label > input[type="radio"]):not(#a):not(#b):not(#c):not(#d) { grid-template-columns: minmax(0, 1fr) !important; }
+}

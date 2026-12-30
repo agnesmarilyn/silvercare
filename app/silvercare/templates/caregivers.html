@@ -10,7 +10,7 @@
 {% for r in relationships %}<option value="{{ r }}" data-i="cgRel_{{ r }}" {% if c.relationship == r %}selected{% endif %}>{{ translations.en['cgRel_' ~ r] }}</option>{% endfor %}
 </select></label>
 <label>{{ t('cgPhone') }} <input name="phone" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" value="{{ c.phone }}"></label>
-<label>{{ t('cgPhoto') }} <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+<label>{{ t('cgPhoto') }} <input class="file-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp" onchange="this.parentNode.querySelector('.file-name').textContent = this.files.length ? this.files[0].name : ''"><span class="file-button">{{ t('cgChooseFile') }}</span> <span class="file-name"></span></label>
 {% endmacro %}
 <link rel="stylesheet" href="{{ url_for('static', filename='medicines.css') }}">
 <section class="today">
