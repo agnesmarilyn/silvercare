@@ -7,17 +7,18 @@
   <div class="today-list">
     {% for booking in bookings %}
     <article class="today-event">
-      <div class="my-plan-activity">
+      <div>
         {% if booking.icon %}<img class="activity-icon" alt="" src="{{ url_for('static', filename='art/' + booking.icon) }}">{% endif %}
-        <div class="my-plan-details">
+        
           <h2 data-db="act:{{ booking.title }}">{{ booking.title|replace('Generative AI', 'Gen AI') }}</h2>
           <p><time data-datetime="{{ booking.starts_at_iso }}">{{ booking.when }}</time><br><span data-db="plc:{{ booking.place }}">{{ booking.place }}</span></p>
         </div>
-      </div>
+      <div class="card-actions">
       <form method="post" action="/bookings/{{ booking.id }}/cancel">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <button class="page-button" type="submit"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden" data-db="act:{{ booking.title }}"> {{ booking.title }}</span></button>
       </form>
+      </div>
     </article>
     {% endfor %}
   </div>
