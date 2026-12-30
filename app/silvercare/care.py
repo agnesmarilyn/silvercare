@@ -159,7 +159,7 @@ def submit():
         problem = f"You already have {MAX_OPEN} open requests. Please wait for one to be finished first."
         return _page(user, kind=kind, message=message, problems=[problem], status=400)
     _audit(user, "care_request.create", request_id)
-    flash("Your request has been sent. We will be in touch.")
+    flash("Your request has been sent. We will contact you as soon as possible.")
     return redirect("/care")
 
 

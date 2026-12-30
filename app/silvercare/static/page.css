@@ -1086,3 +1086,13 @@ html body main article.today-event > .card-actions form:not(#a):not(#b):not(#c):
 html body main article.today-event > .card-actions :is(.tag, .page-button):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; min-height: 60px !important; margin: 0 !important; padding: 8px !important; border-radius: 16px !important; text-align: center !important; box-sizing: border-box !important; }
 
 
+
+/* Mobile view: centre the text in message boxes */
+@media (max-width: 600px) {
+  html body main p.page-message:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { text-align: center !important; justify-content: center !important; }
+}
+
+/* Web view: centre the text in message boxes */
+@media (min-width: 601px) {
+  html body main p.page-message:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) { text-align: center !important; justify-content: center !important; }
+}
