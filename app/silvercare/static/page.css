@@ -1105,3 +1105,7 @@ html body main article.today-event > .card-actions :is(.tag, .page-button):not(#
 
 /* Medicine cards: all the same width */
 html body main .today-list > article.today-event:has(.med-item):not(#a):not(#b) { align-self: stretch !important; width: 100% !important; box-sizing: border-box !important; }
+
+/* Delete buttons: red in every language */
+html body main .med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: #a30000 !important; border-color: #a30000 !important; }
+html body.dark main .med-delete:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) { color: #ff6b6b !important; border-color: #ff6b6b !important; }
