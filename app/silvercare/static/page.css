@@ -1136,3 +1136,17 @@ html body main input.file-input:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) 
   html:lang(ms) body main :has(> label > input[type="radio"]):not(#a):not(#b):not(#c):not(#d),
   html:lang(ta) body main :has(> label > input[type="radio"]):not(#a):not(#b):not(#c):not(#d) { grid-template-columns: minmax(0, 1fr) !important; }
 }
+
+/* Mobile view: logo on the left, buttons on the right */
+@media (max-width: 600px) {
+  html body header.top:not(#a):not(#b) { flex-direction: row !important; flex-wrap: wrap !important; justify-content: space-between !important; align-items: center !important; gap: 10px !important; }
+  html body header.top .top-actions:not(#a):not(#b) { width: auto !important; margin: 0 0 0 auto !important; justify-content: flex-end !important; }
+}
+
+/* Mobile view: logo and buttons on one row */
+@media (max-width: 600px) {
+  html body header.top:not(#a):not(#b):not(#c) { flex-wrap: nowrap !important; gap: 6px !important; }
+  html body header.top .brand:not(#a):not(#b):not(#c) { white-space: nowrap !important; flex: 0 0 auto !important; }
+  html body header.top .top-actions:not(#a):not(#b):not(#c) { flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: nowrap !important; gap: 6px !important; }
+  html body header.top .top-actions > :not([hidden]):not(#a):not(#b):not(#c) { min-width: 0 !important; min-height: 48px !important; padding: 6px !important; font-size: 3.2vw !important; text-align: center !important; white-space: normal !important; }
+}
