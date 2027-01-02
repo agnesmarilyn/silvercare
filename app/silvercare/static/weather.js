@@ -229,3 +229,4 @@ new MutationObserver(refreshAll).observe(document.documentElement, {
   if (document.fonts) document.fonts.ready.then(fit);
   fit();
 })();
+
