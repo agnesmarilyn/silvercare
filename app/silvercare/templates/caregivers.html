@@ -1,0 +1,54 @@
+{% extends "site_page.html" %}
+{% block title %}My Caregivers{% endblock %}
+{% block body %}
+{% macro t(key) %}<span data-i="{{ key }}">{{ translations.en[key] }}</span>{% endmacro %}
+{% macro fields(c) %}
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>{{ t('cgName') }} <input name="name" maxlength="100" required value="{{ c.name }}"></label>
+<label>{{ t('cgRelationship') }}
+<select name="relationship" required><option value="">-</option>
+{% for r in relationships %}<option value="{{ r }}" data-i="cgRel_{{ r }}" {% if c.relationship == r %}selected{% endif %}>{{ translations.en['cgRel_' ~ r] }}</option>{% endfor %}
+</select></label>
+<label>{{ t('cgPhone') }} <input name="phone" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" value="{{ c.phone }}"></label>
+<label>{{ t('cgPhoto') }} <input class="file-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp" onchange="this.parentNode.querySelector('.file-name').textContent = this.files.length ? this.files[0].name : ''"><span class="file-button">{{ t('cgChooseFile') }}</span> <span class="file-name"></span></label>
+{% endmacro %}
+<link rel="stylesheet" href="{{ url_for('static', filename='medicines.css') }}">
+<section class="today">
+  <h1 data-i="cgTitle">{{ translations.en.cgTitle }}</h1>
+  {% if photo_error %}<p role="alert" data-i="cgPhotoError">{{ translations.en.cgPhotoError }}</p>{% endif %}
+  <div class="today-list">
+    {% for c in caregivers %}
+    <article class="today-event">
+      <div class="med-item">
+        {% if c.has_photo %}<img src="/caregivers/{{ c.id }}/photo" alt="" width="120" height="120">{% endif %}
+        <h2>{{ c.name }}</h2>
+        <p>{{ t('cgRel_' ~ c.relationship) }}</p>
+        {% if c.phone %}<p><a href="tel:{{ c.phone }}">{{ c.phone }}</a></p>{% endif %}
+      </div>
+      <details>
+        <summary class="page-button">{{ t('cgEdit') }}</summary>
+        <form class="med-form" method="post" enctype="multipart/form-data" action="/caregivers/{{ c.id }}/edit">
+          {{ fields(c) }}
+          <button class="page-button" type="submit">{{ t('cgSave') }}</button>
+        </form>
+      </details>
+      <details>
+        <summary class="page-button med-delete">{{ t('cgRemove') }}</summary>
+        <form method="post" action="/caregivers/{{ c.id }}/remove">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="page-button med-delete" type="submit">{{ t('cgConfirm') }}</button>
+        </form>
+      </details>
+    </article>
+    {% else %}
+    <p data-i="cgNone">{{ translations.en.cgNone }}</p>
+    {% endfor %}
+    {% if caregivers|length < limit %}
+    <form class="med-form" method="post" enctype="multipart/form-data" action="/caregivers">
+      {{ fields({'name': '', 'relationship': '', 'phone': ''}) }}
+      <button class="page-button" type="submit">{{ t('cgAdd') }}</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

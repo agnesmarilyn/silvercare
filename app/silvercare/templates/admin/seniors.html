@@ -1,0 +1,31 @@
+{% extends "site_page.html" %}
+{% block title %}Seniors{% endblock %}
+{% block body %}
+<section class="today">
+  <h1>Seniors</h1>
+  <form class="care-form" method="get" action="/admin/seniors">
+    <label for="q">Search by name or username</label>
+    <input id="q" name="q" value="{{ query }}" maxlength="100">
+    <button class="page-button" type="submit">Search</button>
+  </form>
+  {% if seniors %}
+  <p>{{ total }} found.</p>
+  <div class="today-list">
+    {% for s in seniors %}
+    <a class="today-event" href="/admin/seniors/{{ s.id }}">
+      <div>
+        <h2>{{ s.display_name }}</h2>
+        <p>{{ s.username }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <div class="confirm-row">
+    {% if has_previous %}<a class="page-button" href="/admin/seniors?page={{ page - 1 }}&amp;q={{ query|urlencode }}">Previous</a>{% endif %}
+    {% if has_next %}<a class="page-button" href="/admin/seniors?page={{ page + 1 }}&amp;q={{ query|urlencode }}">Next</a>{% endif %}
+  </div>
+  {% else %}
+  <p>No seniors found.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,5 +1,137 @@
 # Bug fixes
 
+## 2026-12-22: nobody could sign in because the free database allowance ran out
+
+- **Problem:** signing in showed "Internal Server Error" from 2026-12-22 15:27
+  Singapore time. The public pages still loaded.
+- **Cause:** the database had used its 100,000 free vCore seconds for December, so
+  Azure paused it until 2027-01-01. Every error in the log said so; no code change
+  caused it. The database uses about 40 vCore seconds for each minute awake and stays awake
+  about 17 minutes after each use, and opening the sign-in page was enough to wake it.
+- **Fix:** the website moves to a second free database, `silvercare2`, and the sign-in
+  page no longer wakes the database when it opens.
+- **Verified live:** on 2026-12-22 the earlier data was copied to `silvercare2` from a
+  restored backup, every row matched, and the owner signed in on the live site.
+- **Regression risk:** medium. `silvercare2` can run out in the same way. Signing in waits longer
+  after a quiet spell, which card 50 had improved; the waiting message from card 51 covers it.
+  Running out still shows the bare error page, because that message is not treated as a
+  waking database.
+
+## 2026-12-22: self-help links used inline styles blocked by the site policy
+
+- **Problem:** internet banking, grocery shopping and medical plan links set
+  presentation with inline `style` attributes, which the site's content security
+  policy blocks.
+- **Cause:** these templates added inline declarations instead of using the
+  existing external stylesheet.
+- **Fix:** removed the inline attributes and added named styling rules to
+  `site.css` for bank logos and medical links/icons. Link and image layout
+  remains defined by the stylesheet.
+- **Regression risk:** low. The changes preserve the previous values; automated
+  validation was not run because Azure CLI is unavailable in this environment.
+
+## 2026-12-18: seeding would have put bus directions in activity titles (PR 97, not released)
+
+- **Problem:** PR 97's CI failed 6 tests. Four were `KeyError: 'Craft hour'` in the
+  seed tests: after seeding, no activity had that title.
+- **Cause:** the new `INSERT INTO activities` in `seed_demo.py` listed `title`
+  before `getting_there, step_free`, but passed the title value last. Each new
+  demo activity would have stored its bus directions as its title. The other two
+  failures were tests not yet updated for the two new columns.
+- **Fix:** the INSERT columns now follow the value order. A new test,
+  `test_seed_puts_each_activity_value_in_its_own_column`, checks title, place,
+  getting there and step-free after seeding; it fails with the old order. The
+  activity-row and schema-count tests now include the new columns.
+- **Regression risk:** low. Caught before merge; the live database was never
+  seeded with the wrong order.
+
+## 2026-12-18: editing an activity could fail with a database permission error
+
+- **Problem:** saving an edited activity on the admin screen runs
+  `UPDATE activities SET title, place, starts_at, capacity, category`, but
+  `grants.sql` let the website role `silvercare_app` update only `title, place,
+  starts_at, capacity, sort_order`. Since 2026-12-16 the website is only in that
+  role, so on the live database the save is expected to be refused.
+- **Cause:** PR 87 (activity categories) added `category` to
+  `SqlAdminStore.update_activity` in `admin.py` without adding it to the grant.
+  The existing test only checked the `users` updates against their grant.
+- **Fix:** `category` is added to the activities UPDATE grant. A new test,
+  `test_every_update_the_website_runs_is_on_granted_columns`, reads every
+  `UPDATE <table> SET` in `silvercare/*.py` and fails if a column is not granted;
+  it failed on `admin.py` / `activities.category` before the fix.
+- **Verified live:** `grants.sql` was reapplied to the live database on
+  2026-12-18 (22 statements; `silvercare_app` may now update `category`), and an
+  administrator edited and saved an activity on the live site.
+- **Regression risk:** low. The grant is widened by one column the admin screen
+  already needed; it gives the website nothing it was not meant to have.
+
+## 2026-12-18: home-page sample dates contradicted the demo window
+
+- **Problem:** after the demo activities moved to 15-27 Feb 2027, the home page
+  sample text in `translations.json` still said "COMING UP · 16 Dec 26" and
+  "16 Dec 26" in English, Chinese, Malay and Tamil.
+- **Cause:** PR 90 changed the activity dates in `demo_data.py` but did not update
+  the static sample-date strings in `translations.json`.
+- **Fix:** those strings now show February 2027 dates (16 Feb 27 and Wednesday
+  17 Feb 27) in all four languages.
+- **Regression risk:** none. These are display strings only; the activity dates
+  themselves come from `demo_data.py`.
+
+## 2026-12-18: buttons stayed white in dark mode
+
+- **Problem:** with Dark mode on, buttons such as Sign out stayed white, with pale
+  text that was hard to read.
+- **Cause:** `page.css` and `not_found.css` set `background: white` on buttons
+  instead of the theme colour `var(--surface)`, so dark mode could not change it.
+  A few cards and messages also had fixed light colours.
+- **Fix:** those backgrounds use `var(--surface)`, the badge text uses the theme,
+  and dark colours were added for the remaining fixed ones. A test now fails if
+  either stylesheet sets a fixed white background.
+- **Regression risk:** new styles must use the theme variables (`--surface`,
+  `--ink`, `--green`), not fixed colours. The bank logo cards stay white on purpose,
+  because the logos need a white background.
+
+## 2026-12-17: PR 78 replaced working pages with a fixed demo
+
+- **Problem:** after PR 78 the signed-in home page showed a fixed demo (no name, no
+  real bookings or reminder) and Find Activities lost its Book button. The tests
+  had been rewritten to match, so the pipeline still passed.
+- **Cause:** the design work was built as a standalone page and replaced
+  `home.html` and `activities/list.html` instead of restyling them. The activity
+  picture `chair-yoga-seniors.svg` was also swapped for a PNG while `home.py` still
+  named the SVG.
+- **Fix:** the earlier templates and tests are back; the design was re-applied on
+  top (see changelog). `home.py` names the PNG, and a test now checks that every
+  activity picture exists. New tests cover the tile icons, the Light mode button,
+  the self-help pages and that they need a sign-in.
+- **Regression risk:** a new look must not replace a page's data. Do not weaken a
+  test to make a change pass; the home and activities tests check real bookings,
+  names and the Book form.
+
+## 2026-12-17: deleting an activity with a cancelled booking gave a server error
+
+- **Problem:** an administrator deleting an activity that someone had booked and
+  then cancelled got a server error page instead of a message.
+- **Cause:** the delete only counted bookings with status `Booked`. A cancelled
+  booking stays as a row (the website may not delete it), and its foreign key
+  to the activity makes the database refuse the delete, which the code did not
+  handle. Found in a code review of `main`.
+- **Fix:** `SqlAdminStore.delete_activity` now deletes only when no booking row of
+  any status exists, in one statement, and reports `booked` otherwise. Tests in
+  `app/tests/test_admin.py` cover a cancelled-only activity, an unbooked one and a
+  missing one.
+- **Regression risk:** low. An activity with any booking history now cannot be
+  deleted; edit it instead.
+
+## 2026-12-17: one gunicorn worker let a waking database stall the whole site
+
+- **Problem:** the container ran gunicorn's default of one worker, so one request
+  waiting for a paused database (up to about 19 seconds) blocked every other
+  request, including `/health`, and could fail the container health check.
+- **Fix:** the Dockerfile now sets `--workers=2 --threads=4 --timeout=30`.
+- **Regression risk:** low. Not yet verified in a running container; the next
+  image check and deploy will show it. Memory use rises with a second worker.
+
 ## 2026-12-17: deploying the container registry failed with MissingSubscriptionRegistration
 
 - **Problem:** after the registry pull request was merged, the Deploy stage
@@ -48,10 +180,10 @@
   afterwards, which replaced the whole page.
 - **Fix:** `login-wait.js` checks `/health/database` before sending the form. If the
   database is asleep it shows a waiting message on the same page, keeps the typed
-  details in the form, and sends the form when the database is ready. If the check
-  fails, the form is sent anyway so the server decides (fail safe).
-- **Regression risk:** low to medium, because it changes how the sign-in form is
-  sent. Tests cover the page, the script and the translations. Checked by hand in
+  details in the form, and sends the form when the database is ready. If the
+  check fails, the form is sent anyway so the server decides (fail safe).
+- **Regression risk:** low to medium, because it changes how the sign-in form
+  is sent. Tests cover the page, the script and the translations. Checked by hand in
   a browser with a fake database that wakes after 12 seconds: the page waited,
   checked every 5 seconds, then signed in with a single `POST /login`. Not yet
   checked against the real paused database.
@@ -115,6 +247,7 @@
   SilverCare logo SVG as the favicon.
 - **Regression risk:** low. A test checks the favicon link on all three page
   types, and the existing logo asset is already served as SVG.
+
 ## 2026-12-16: the database permissions file was rejected by Azure SQL
 
 - **Problem:** running `db.apply_grants` (section 6, step 2) failed with

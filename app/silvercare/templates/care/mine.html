@@ -1,48 +1,106 @@
 {% extends "site_page.html" %}
-{% block title %}Ask for help{% endblock %}
+
+{% block title %}Get Help{% endblock %}
+
 {% block body %}
+{% set type_keys = {"Call me": "helpCallMe", "Ride": "helpRide", "Home help": "helpHomeHelp", "Other": "helpOther"} %}
+{% set status_keys = {"Submitted": "statusSubmitted", "Completed": "statusCompleted", "Declined": "statusDeclined", "Cancelled": "statusCancelled", "Open": "statusOpen", "In progress": "statusInProgress", "Done": "statusDone", "Closed": "statusClosed"} %}
 <section class="today">
-  <h1 data-i="navCare">{{ translations.en.navCare }}</h1>
+  <h1 data-i="myCareRequests">Get Help</h1>
   {% if problems %}
-  <div class="page-message" role="alert">
-    {% for problem in problems %}<p>{{ problem }}</p>{% endfor %}
+  <div class="alert" role="alert">
+    <ul>
+      {% for problem in problems %}
+      <li>{{ problem }}</li>
+      {% endfor %}
+    </ul>
   </div>
   {% endif %}
-  <form class="care-form" method="post" action="/care">
+
+  <form method="post" action="/care" class="care-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <fieldset>
-      <legend data-i="careHeading">{{ translations.en.careHeading }}</legend>
-      {% for option in types %}
-      <label class="care-choice"><input type="radio" name="type" value="{{ option }}"{% if option == kind %} checked{% endif %}> {{ option }}</label>
+      <legend data-i="careHeading">What help do you need</legend>
+      {% for kind_option in types %}
+      <label>
+        <input type="radio" name="type" value="{{ kind_option }}" {% if kind == kind_option %}checked{% endif %}>
+        <span data-i="{{ type_keys.get(kind_option, '') }}">{{ kind_option }}</span>
+      </label>
       {% endfor %}
     </fieldset>
-    <label for="message" data-i="careMessageLabel">{{ translations.en.careMessageLabel }}</label>
-    <textarea id="message" name="message" rows="4" maxlength="{{ max_message }}" required>{{ message }}</textarea>
-    <button class="page-button" type="submit" data-i="send">{{ translations.en.send }}</button>
+
+    <label for="care-message" data-i="careMessageLabel">Message</label>
+    <textarea id="care-message" name="message" maxlength="{{ max_message }}">{{ message }}</textarea>
+    <button type="submit" data-i="sendRequest">Send</button>
   </form>
 
-  <h2 class="care-heading" data-i="yourRequests">{{ translations.en.yourRequests }}</h2>
   {% if requests %}
   <div class="today-list">
     {% for item in requests %}
     <article class="today-event">
       <div>
-        <span class="tag">{{ item.status }}</span>
-        <h3>{{ item.type }}</h3>
+        <span class="tag" data-i="{{ status_keys.get(item.status, '') }}">{{ item.status }}</span>
+        <h3 data-i="{{ type_keys.get(item.type, '') }}">{{ item.type }}</h3>
         <p>{{ item.message }}</p>
         <p><span data-i="sent">{{ translations.en.sent }}</span> <time data-datetime="{{ item.created_at_iso }}">{{ item.when }}</time></p>
       </div>
-      {% if item.status == "Submitted" %}
-      <form method="post" action="/care/{{ item.id }}/cancel">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="page-button" type="submit"><span data-i="cancelButton">{{ translations.en.cancelButton }}</span><span class="visually-hidden"> {{ item.type }} request</span></button>
-      </form>
-      {% endif %}
     </article>
     {% endfor %}
   </div>
   {% else %}
-  <p data-i="noCare">{{ translations.en.noCare }}</p>
+  <p data-i="noCare">You have not asked for help yet.</p>
   {% endif %}
+
+  <section class="self-help">
+    <style>
+  /* Malay only: Self Help tiles use the full width */
+  html:lang(ms) .phrasegrid:has(a[target="_blank"]) { grid-template-columns: 1fr !important; }
+
+  /* Web: keep each label on one line */
+  @media (min-width: 601px) {
+    html:lang(ms) .phrasegrid a[target="_blank"] span { white-space: nowrap; }
+  }
+
+  /* Mobile: slightly smaller text so it fits better */
+  @media (max-width: 600px) {
+    html:lang(ms) .phrasegrid a[target="_blank"] span {
+      font-size: clamp(14px, 4.2vw, 18px) !important;
+      letter-spacing: 0;
+    }
+  }
+</style>
+<style>
+  /* All languages: keep icon beside its text, centred together */
+  .phrasegrid a.phrase[target="_blank"] {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+  }
+  .phrasegrid a.phrase[target="_blank"] img {
+    position: static !important;
+    margin: 0 !important;
+    transform: none !important;
+    flex: 0 0 auto !important;
+  }
+  .phrasegrid a.phrase[target="_blank"] span {
+    flex: 0 1 auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    text-align: center;
+  }
+</style>
+<h2 data-i="selfHelp">Self Help</h2>
+    <div class="phrasegrid">
+      <a class="phrase" style="justify-content: center !important; text-align: center;" href="https://www.mytransport.sg/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/silvercare_icons-new/public-transport.png') }}" alt="" width="28" height="28"> <span style="flex: 0 1 auto;" data-i="publicTransport">Public Transport</span></a>
+      <a class="phrase" style="justify-content: center !important; text-align: center;" href="https://food.grab.com/sg/en/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/silvercare_icons-new/food-ordering.png') }}" alt="" width="28" height="28"> <span style="flex: 0 1 auto;" data-i="grabFood">Grab Food</span></a>
+      <a class="phrase" style="justify-content: center !important; text-align: center;" href="/grocery-shopping"><img class="reminder-icon" src="{{ url_for('static', filename='art/silvercare_icons-new/online-shopping.png') }}" alt="" width="28" height="28"> <span style="flex: 0 1 auto; white-space: pre-line; min-width: 0; overflow-wrap: break-word; line-height: 1.25;" data-i="groceryShopping">Grocery Shopping</span></a>
+      <a class="phrase" style="justify-content: center !important; text-align: center;" href="/internet-banking"><img class="reminder-icon" src="{{ url_for('static', filename='art/silvercare_icons-new/internet-banking.png') }}" alt="" width="28" height="28"> <span style="flex: 0 1 auto;" data-i="internetBanking">Internet Banking</span></a>
+      <a class="phrase" style="justify-content: center !important; text-align: center;" href="https://www.mewatch.sg/" target="_blank" rel="noopener noreferrer"><img class="reminder-icon" src="{{ url_for('static', filename='art/silvercare_icons-new/mw.png') }}" alt="" width="28" height="28"> <span style="flex: 0 1 auto;" data-i="meWatch">meWATCH</span></a>
+      <a class="phrase" style="justify-content: center !important; text-align: center;" href="https://www.youtube.com/"><img class="reminder-icon" src="{{ url_for('static', filename='art/silvercare_icons-new/YouTube.png') }}" alt="" width="28" height="28"> <span style="flex: 0 1 auto;" data-i="youTube">YouTube</span></a>
+    </div>
+  </section>
 </section>
 {% endblock %}

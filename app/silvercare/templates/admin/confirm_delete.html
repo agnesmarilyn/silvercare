@@ -1,0 +1,21 @@
+{% extends "site_page.html" %}
+{% block title %}Delete activity{% endblock %}
+{% block body %}
+<section class="today">
+  <h1>Delete {{ activity.title }}?</h1>
+  <article class="today-event">
+    <div>
+      <h2>{{ activity.title }}</h2>
+      <p>{{ activity.when }}<br>{{ activity.place }}</p>
+      <p class="confirm-question">Are you sure? This cannot be undone. An activity with bookings cannot be deleted.</p>
+      <div class="confirm-row">
+        <form method="post" action="/admin/activities/{{ activity.id }}/delete">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="page-button page-button--danger" type="submit">Yes, delete</button>
+        </form>
+        <a class="page-button" href="/admin/activities">No, keep it</a>
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}

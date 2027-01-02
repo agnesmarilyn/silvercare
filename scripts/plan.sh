@@ -3,7 +3,7 @@
 set -euo pipefail
 source "$(dirname "$0")/terraform-init.sh"
 
-# The image scripts/push-image.sh just pushed for this commit.
+# The image the Checks stage pushed for this commit (scripts/push-image.sh).
 export TF_VAR_image_tag="${BUILD_SOURCEVERSION:?}"
 
 terraform plan -input=false -no-color -out=release.tfplan

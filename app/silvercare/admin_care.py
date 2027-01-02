@@ -18,6 +18,7 @@ from flask import (
 from silvercare import auth
 from silvercare.activities import when
 from silvercare.auth import admin_required, current_user
+from silvercare.details import NEED_NAMES, NEEDS, show_phone
 
 OPEN = ("Submitted", "In progress")
 # new status -> the statuses it may be set from
@@ -39,8 +40,18 @@ CHOICES = {
 }
 LIMIT = 200
 KEYS = ("id", "senior_name", "type", "message", "status", "created_at")
+# KEYS, then the senior's phone and one flag for each of NEEDS (all empty when they added nothing).
+ROW_KEYS = (*KEYS, "phone", *(f"needs_{need}" for need in NEEDS))
 
 bp = Blueprint("admin_care", __name__)
+
+
+def _request(row):
+    """A request as a dict: the senior's phone as eight digits or None, and their needs as words."""
+    found = dict(zip(ROW_KEYS, row, strict=True))
+    flags = {need: found.pop(f"needs_{need}") for need in NEEDS}
+    found["needs"] = [NEED_NAMES[need] for need in NEEDS if flags[need]]
+    return found
 
 
 class SqlAdminCareStore:
@@ -55,11 +66,13 @@ class SqlAdminCareStore:
         try:
             cursor = connection.cursor()
             cursor.execute(
-                f"SELECT TOP {int(LIMIT)} c.id, u.display_name, c.type, c.message, c.status, c.created_at "
+                f"SELECT TOP {int(LIMIT)} c.id, u.display_name, c.type, c.message, c.status, c.created_at, "
+                "d.phone, d.needs_wheelchair, d.needs_walking, d.needs_hearing, d.needs_large_print "
                 "FROM care_requests c JOIN users u ON u.id = c.senior_id "
+                "LEFT JOIN senior_details d ON d.senior_id = c.senior_id "
                 "ORDER BY c.created_at DESC, c.id DESC"
             )
-            return [dict(zip(KEYS, row, strict=True)) for row in cursor.fetchall()]
+            return [_request(row) for row in cursor.fetchall()]
         finally:
             connection.close()
 
@@ -101,7 +114,12 @@ def no_cache(response):
 def requests_list():
     rows = current_app.config["ADMIN_CARE_STORE"].all()
     items = [
-        {**row, "when": when(row["created_at"]), "choices": CHOICES.get(row["status"], ())}
+        {
+            **row,
+            "phone": show_phone(row["phone"]) if row["phone"] else None,
+            "when": when(row["created_at"]),
+            "choices": CHOICES.get(row["status"], ()),
+        }
         for row in rows
     ]
     return render_template(

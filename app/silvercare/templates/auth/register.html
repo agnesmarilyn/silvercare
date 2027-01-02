@@ -1,21 +1,23 @@
-{% extends "auth/base.html" %}
+{% extends "site_public.html" %}
 {% block title %}Create an account{% endblock %}
 {% block body %}
-<h1>Create an account</h1>
-{% if problems %}
-<ul class="error" role="alert">
-  {% for problem in problems %}<li>{{ problem }}</li>{% endfor %}
-</ul>
-{% endif %}
-<form method="post" action="/register">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-  <label for="display_name">Your name</label>
-  <input id="display_name" name="display_name" value="{{ form.display_name }}" autocomplete="name" maxlength="100" required>
-  <label for="username">Username</label>
-  <input id="username" name="username" value="{{ form.username }}" autocomplete="username" maxlength="50" required>
-  <label for="password">Password (at least 12 characters)</label>
-  <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
-  <button type="submit">Create account</button>
-</form>
-<p>Already have an account? <a href="/login">Sign in</a></p>
+<section class="login-card">
+  <h1 data-i="registerTitle"><b>{{ translations.en.registerTitle }}</b></h1>
+  {% if problems %}
+  <div class="page-message page-message--error" role="alert">
+    {% for problem in problems %}<p>{{ problem }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  <form method="post" action="/register">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="login-field" for="display_name"><span data-i="registerName">{{ translations.en.registerName }}</span></label>
+    <input id="display_name" name="display_name" value="{{ form.display_name }}" autocomplete="name" maxlength="100" required>
+    <label class="login-field" for="username"><span data-i="registerUsername">{{ translations.en.registerUsername }}</span></label>
+    <input id="username" name="username" value="{{ form.username }}" autocomplete="username" maxlength="50" required>
+    <label class="login-field" for="password"><span data-i="registerPassword">{{ translations.en.registerPassword }}</span></label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+    <button class="login-button login-button--plain" type="submit" data-i="registerButton">{{ translations.en.registerButton }}</button>
+  </form>
+  <p class="login-small"><span data-i="haveAccount">{{ translations.en.haveAccount }}</span> <a href="/login" data-i="registerSignIn">{{ translations.en.registerSignIn }}</a></p>
+</section>
 {% endblock %}

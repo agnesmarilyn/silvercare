@@ -15,10 +15,11 @@ from flask import (
     redirect,
     render_template,
     request,
+    url_for,
 )
 
 from silvercare import auth
-from silvercare.activities import utc_iso, when
+from silvercare.activities import CATEGORY_KEYS, activity_icon, utc_iso, when
 from silvercare.auth import current_user, login_required
 
 BOOKED, ALREADY, FULL, CLOSED = "booked", "already", "full", "closed"
@@ -34,17 +35,17 @@ class SqlBookingStore:
         self._connect = connect
 
     def book(self, senior_id, activity_id, now):
-        """Book one place. Returns BOOKED, ALREADY, FULL or CLOSED (missing or already started)."""
+        """Book one place. Returns BOOKED, ALREADY, FULL or CLOSED (missing, started or cancelled)."""
         connection = self._connect()
         try:
             cursor = connection.cursor()
             # The lock hint makes other bookings for this activity wait here until we commit.
             cursor.execute(
-                "SELECT capacity, starts_at FROM activities WITH (UPDLOCK, HOLDLOCK) WHERE id = ?",
+                "SELECT capacity, starts_at, cancelled_at FROM activities WITH (UPDLOCK, HOLDLOCK) WHERE id = ?",
                 (activity_id,),
             )
             activity = cursor.fetchone()
-            if activity is None or activity[1] < now:
+            if activity is None or activity[1] < now or activity[2] is not None:
                 connection.rollback()
                 return CLOSED
             capacity = activity[0]
@@ -88,7 +89,7 @@ class SqlBookingStore:
         try:
             cursor = connection.cursor()
             cursor.execute(
-                "UPDATE bookings SET status = 'Cancelled' "
+                "UPDATE bookings SET status = 'Cancelled', attended = NULL "
                 "WHERE senior_id = ? AND activity_id = ? AND status = 'Booked' "
                 "AND activity_id IN (SELECT id FROM activities WHERE starts_at >= ?)",
                 (senior_id, activity_id, now),
@@ -127,6 +128,20 @@ def _audit(user, action, activity_id):
     current_app.config["STORE"].add_audit_event(user["id"], action, f"activities/{activity_id}")
 
 
+def _back(default):
+    """Where to go after booking or cancelling.
+
+    The activities page sends `return_to=activities` (and the category being viewed) so the
+    person stays there. Anything else goes to `default`. Only known category keys are used.
+    """
+    if request.form.get("return_to") == "activities":
+        category = request.form.get("category", "")
+        if category in CATEGORY_KEYS:
+            return redirect(url_for("activities.list_activities", category=category))
+        return redirect(url_for("activities.list_activities"))
+    return redirect(default)
+
+
 @bp.before_request
 def guard():
     if request.method == "POST":
@@ -149,6 +164,7 @@ def my_bookings():
         {
             "id": r["activity_id"],
             "title": r["title"],
+            "icon": activity_icon(r["title"]),
             "place": r["place"],
             "starts_at_iso": utc_iso(r["starts_at"]),
             "when": when(r["starts_at"]),
@@ -168,8 +184,8 @@ def book(activity_id):
     result = current_app.config["BOOKING_STORE"].book(user["id"], activity_id, now)
     if result == BOOKED:
         _audit(user, "booking.create", activity_id)
-        flash("You are booked. See you there!")
-        return redirect("/bookings")
+        flash("Your place has been booked.")
+        return _back("/bookings")
     flash(
         {
             ALREADY: "You have already booked this activity.",
@@ -178,7 +194,7 @@ def book(activity_id):
         }[result],
         "error",
     )
-    return redirect("/activities")
+    return _back("/activities")
 
 
 @bp.post("/bookings/<int:activity_id>/cancel")
@@ -188,7 +204,7 @@ def cancel(activity_id):
     now = current_app.config["CLOCK"]()
     if current_app.config["BOOKING_STORE"].cancel(user["id"], activity_id, now):
         _audit(user, "booking.cancel", activity_id)
-        flash("Your booking is cancelled.")
+        flash("Your booking has been cancelled.")
     else:
         flash("That booking could not be cancelled.", "error")
-    return redirect("/bookings")
+    return _back("/bookings")

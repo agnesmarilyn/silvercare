@@ -6,7 +6,7 @@ Like test_auth.py, these tests use an in-memory stand-in for the database.
 from datetime import datetime
 
 import pytest
-from test_auth import GOOD_PASSWORD, KEY, START, Browser, Clock, FakeStore
+from test_auth import GOOD_PASSWORD, KEY, START, Browser, Clock, FakeDetails, FakeStore
 
 from silvercare import create_app
 from silvercare.activities import SqlActivityStore
@@ -19,6 +19,7 @@ CRAFT = {
     "starts_at": datetime(2026, 12, 17, 6, 0),
     "capacity": 5,
     "booked": 2,
+    "category": "social",
 }
 FULL = {**CRAFT, "id": 2, "title": "Karaoke afternoon", "capacity": 20, "booked": 20}
 
@@ -55,6 +56,7 @@ def store():
 def browser(store, activities):
     app = create_app(
         store=store,
+        details_store=FakeDetails(store),
         activity_store=activities,
         booking_store=NoBookings(),
         clock=Clock(),
@@ -64,8 +66,8 @@ def browser(store, activities):
     return Browser(app)
 
 
-def page(browser):
-    response = browser.get("/activities")
+def page(browser, category="social"):
+    response = browser.get(f"/activities?category={category}")
     assert response.status_code == 200
     return response.get_data(as_text=True)
 
@@ -84,6 +86,44 @@ def test_signed_in_page_has_language_and_display_controls(browser):
 
 
 # --- who may see it ---------------------------------------------------------------------------
+
+
+def test_the_main_page_shows_a_card_for_each_category(browser):
+    browser.login("rani")
+    html = page(browser, category="")
+    for name in ("Exercise", "Learning", "Social &amp; Leisure", "Arts &amp; Music"):
+        assert name in html
+    assert "<h2 data-db=\"act:Craft hour\">" not in html  # activities appear only inside a category
+    assert 'href="/activities?category=social"' in html
+
+
+def test_a_category_card_counts_its_activities(browser):
+    browser.login("rani")
+    html = page(browser, category="")
+    assert 'data-n="2"' in html  # Craft hour and Karaoke are both "social"
+
+
+def test_a_category_page_lists_only_that_category(browser, activities):
+    activities.rows = [CRAFT, {**CRAFT, "id": 3, "title": "Tai chi", "category": "exercise"}]
+    browser.login("rani")
+    html = page(browser, category="exercise")
+    assert "Tai chi" in html
+    assert "<h2 data-db=\"act:Craft hour\">" not in html
+    assert "All activities" in html
+
+
+def test_an_unknown_category_shows_the_category_cards(browser):
+    browser.login("rani")
+    html = page(browser, category="nonsense")
+    assert "<h2 data-db=\"act:Craft hour\">" not in html
+    assert 'href="/activities?category=exercise"' in html
+
+
+def test_an_activity_without_a_category_counts_as_social(browser, activities):
+    row = {k: v for k, v in CRAFT.items() if k != "category"}
+    activities.rows = [row]
+    browser.login("rani")
+    assert "Craft hour" in page(browser, category="social")
 
 
 def test_a_visitor_who_is_not_signed_in_is_sent_to_sign_in(browser):
@@ -141,10 +181,12 @@ def test_places_left_never_goes_below_zero(browser, activities):
     activities.rows = [{**CRAFT, "booked": 9}]
     browser.login("rani")
     html = page(browser)
-    card = html.split("<article")[1]
-    before_title = card.split("Craft hour")[0]
-    places = before_title.split('<span class="tag"')[1].split(">", 1)[1].split("</span>")[0]
-    assert places.strip() == "Full"
+    title = '<h2 data-db="act:Craft hour">'
+    title_position = html.index(title)
+    card_start = html.rfind("<article", 0, title_position)
+    card_end = html.index("</article>", title_position)
+    card = html[card_start:card_end]
+    assert '<span class="tag" data-i="full">Full</span>' in card
 
 
 def test_it_asks_only_for_activities_from_now_on(browser, activities):
@@ -157,8 +199,8 @@ def test_a_past_activity_is_not_listed(browser, activities):
     activities.rows = [{**CRAFT, "starts_at": datetime(2026, 12, 1, 6, 0)}]
     browser.login("rani")
     html = page(browser)
-    assert "Craft hour" not in html
-    assert "No activities are planned yet" in html
+    assert "<h2 data-db=\"act:Craft hour\">" not in html
+    assert "No activities has been planned." in html
 
 
 def test_text_from_the_database_is_escaped(browser, activities):
@@ -235,6 +277,7 @@ def test_sql_store_counts_only_active_bookings_and_sorts_by_time():
 
 
 def test_sql_store_maps_rows_to_activities():
-    row = (1, "Craft hour", "Community Club, Room 2", datetime(2026, 12, 17, 6, 0), 5, 2)
+    row = (1, "Craft hour", "Community Club, Room 2", datetime(2026, 12, 17, 6, 0), 5, 2, "social",
+           "Bus 71 to Ang Mo Kio", True)
     store, _, _ = sql_store([row])
-    assert store.upcoming(START) == [CRAFT]
+    assert store.upcoming(START) == [{**CRAFT, "getting_there": "Bus 71 to Ang Mo Kio", "step_free": True}]

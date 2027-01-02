@@ -193,9 +193,10 @@ changes.
 At first the website's database user could read and write every table. Now it gets
 a role, `silvercare_app` (`app/silvercare/grants.sql`), that allows only what the
 code uses: read accounts, add accounts (the code adds only Seniors; SQL Server
-cannot limit INSERT to some columns), update the lockout counters, and read and
-add audit events. It cannot delete accounts or change or delete audit events. The
-administrator does this once, in this order, checking sign-in between steps.
+cannot limit INSERT to some columns), update the lockout counters, a name, a
+password and the session number (the code changes the last three only for Seniors),
+and read and add audit events. It cannot delete accounts, change a role or a
+username, or change or delete audit events. The administrator does this once, in this order, checking sign-in between steps.
 
 1. Open a temporary firewall rule for your computer (section 3, step 1).
 2. Create the role, then put the website in it. This needs `mssql-python` and
@@ -241,23 +242,88 @@ deploys. The activities page needs `SELECT` on `activities` and `bookings`.
 Bookings add `INSERT` on `bookings` and `UPDATE` of its `status` column only
 (cancelling keeps the row); `DELETE` is denied. Care requests add `SELECT` and `INSERT` on
 `care_requests`, `UPDATE` of `status` and `updated_at` only, and deny `DELETE`.
+The account page adds `SELECT`, `INSERT` and `UPDATE` on `senior_details`, and
+`UPDATE` of three more columns on `users`. Cancelling an event adds `UPDATE` of
+`cancelled_at` and `cancel_reason` on `activities`, and the `messages` table
+(`SELECT`, `INSERT`, `UPDATE` of `read_at` only, `DELETE` denied).
 Run new lines the same way before the change that needs them deploys.
 
 1. Open the temporary firewall rule (section 3, step 1).
 2. From the `app` folder, in a throwaway virtual environment, run
    `db.apply_grants(conn)` with the snippet from section 6, step 2, but without
-   the `ALTER ROLE ... ADD MEMBER` line (the website is already a member). The
-   file is safe to run again.
+   the `ALTER ROLE ... ADD MEMBER` line (the website is already a member). If
+   `schema.sql` changed too, run `db.apply_schema(conn)` first, because a
+   permission cannot name a column that does not exist yet. Both files are safe
+   to run again.
 3. Remove the firewall rule (section 3, step 4).
 
+## 8. The second database (`silvercare2`)
+
+The first database, `silvercare`, used up its free allowance on 2026-12-22 and is
+paused until 2027-01-01. The website has used `silvercare2` since that day. It was set
+up on 2026-12-22, so nothing here needs doing again unless another database is added.
+
+**What was done.** The earlier data was copied, not recreated with the demo data script:
+
+1. The administrator restored the backup of `silvercare` from 2026-12-22 07:25 UTC as
+   `silvercare-temp`. This works while the free database is paused at its limit, but
+   the restored copy cannot be free, so it is billed until it is deleted:
+
+```powershell
+az sql db restore -g rg-gen-capstone -s <sql_server_name> -n silvercare --dest-name silvercare-temp --time "2026-12-22T07:25:00" --edition GeneralPurpose --family Gen5 --capacity 1 --compute-model Serverless --min-capacity 0.5 --auto-pause-delay 60 --backup-storage-redundancy Local --zone-redundant false
+```
+
+2. The tables, the website's user and its limited role were created in `silvercare2`
+   (snippet below).
+3. All 408 rows in the 8 tables were copied with their original ID numbers, and every
+   row was compared with the backup. Keeping the numbers matters: a sign-in cookie
+   holds the account's number, so new numbers could open someone else's account.
+4. AndrewL and AgnesT were added as database owners (section 4).
+5. Sign-in was checked on the live site, then `silvercare-temp` and the temporary
+   firewall rule were deleted.
+
+`silvercare` is kept unchanged. It does not have anything added to `silvercare2` since.
+
+**To set up another empty database,** open a temporary firewall rule (section 3, step 1),
+then run this from the `app` folder of an up-to-date `main`, in a virtual environment with
+`mssql-python` and Flask. The website never gets the broad `db_datareader` and
+`db_datawriter` roles here, so section 6 is not needed:
+
+```python
+from silvercare import db
+
+APP = "<app_name>"
+
+conn = db.connect({
+    "SILVERCARE_SQL_SERVER": "<sql_server_name>.database.windows.net",
+    "SILVERCARE_SQL_DATABASE": "<database_name>",
+    "SILVERCARE_SQL_AUTH": "ActiveDirectoryDefault",
+})
+db.apply_schema(conn)
+db.apply_grants(conn)
+cursor = conn.cursor()
+cursor.execute(f"CREATE USER [{APP}] FROM EXTERNAL PROVIDER")
+cursor.execute(f"ALTER ROLE silvercare_app ADD MEMBER [{APP}]")
+conn.commit()
+print("tables, role and website user created")
+```
+
+If it is filled with demo data instead of a copy, accounts get new numbers. Change the
+session key first (section 5), or wait 8 hours after the last sign-in.
+
 ## Things to know
+
+- Each free database gets 100,000 vCore seconds a month. Awake, ours uses about 40 a
+  minute, so that is about 42 hours. One short visit costs about 690, because the
+  database stays awake for about 17 minutes afterwards. Do live checks in one
+  sitting, and test on your own computer where you can.
 
 - The database pauses soon after the site goes quiet. The Azure setting reads 60
   minutes, but it was seen pausing about 20 to 40 minutes after waking, so
   expect a pause after only a few minutes without visits. The first request afterwards waits
   for it to wake; `app/silvercare/db.py` retries for about two minutes.
-- The database has `prevent_destroy`, so Terraform will refuse to delete or
-  replace it. A person has to decide that.
+- Both databases have `prevent_destroy`, so Terraform will refuse to delete or
+  replace them. A person has to decide that.
 - The server allows "Azure services" through its firewall because the free plan's
   address is not fixed. Entra-only sign-in and TLS 1.2 are the protection.
 - Until section 6 is done, the app's database user can read and write every

@@ -1,0 +1,27 @@
+{% extends "site_page.html" %}
+{% block title %}Cancelled event{% endblock %}
+{% block body %}
+<section class="today">
+  <a class="page-button back-button" href="/admin/activities">Back to activities</a>
+  <h1>{{ activity.title }}</h1>
+  <p><span class="tag">Cancelled</span></p>
+  <p>{{ activity.when }}<br>{{ activity.place }}<br>Reason: {{ reason }}</p>
+  {% if told %}
+  <p>{{ told|length }} {% if told|length == 1 %}person was{% else %}people were{% endif %} told.
+  {% if unread %}<strong>Please call anyone who has not read it.</strong>{% else %}Everyone has read it.{% endif %}</p>
+  <div class="today-list">
+    {% for person in told %}
+    <article class="today-event">
+      <div>
+        <span class="tag">{% if person.read %}Read{% else %}Not read{% endif %}</span>
+        <h2>{{ person.senior }}</h2>
+        <p>{% if person.phone %}Phone: {{ person.phone }}{% else %}No phone number given{% endif %}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>Nobody was booked, so nobody needed telling.</p>
+  {% endif %}
+</section>
+{% endblock %}

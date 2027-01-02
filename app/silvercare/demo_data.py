@@ -1,10 +1,11 @@
 """Fictional demo data for the SilverCare proof of concept.
 
-Nothing here is real: names, places and messages are made up, and no medical,
-phone or identity details appear. Passwords are not stored here; the seed
+Nothing here is real: names, places, messages and phone numbers are made up, and no
+medical or identity details appear. Passwords are not stored here; the seed
 script hashes them when it runs.
 
-Dates are built from `today`, so "upcoming" is never empty. The same day and
+Reminders and audit events are built from `today`; activities use fixed
+February 2027 dates. The same day and
 seed always give the same data.
 """
 
@@ -27,21 +28,50 @@ SENIORS = [
     ("david.goh", "David Goh"),
 ]
 
-# title, place, days from today, hour in Singapore, capacity
-ACTIVITIES = [
-    ("Craft hour", "Community Club, Room 2", 2, 14, 5),
-    ("Tai chi in the park", "Bishan Park, Lawn A", 1, 8, 20),
-    ("Tea and chat", "Community Club, Hall B", 1, 15, 15),
-    ("Phone skills class", "Library, Meeting Room 3", 3, 10, 6),
-    ("Karaoke afternoon", "Community Club, Hall A", 4, 14, 20),
-    ("Walking club", "Riverside Walk, Gate 2", 5, 7, 12),
-    ("Chair yoga", "Active Ageing Centre", 6, 9, 10),
-    ("Board games", "Community Club, Room 1", 7, 15, 8),
-    ("Gardening morning", "Rooftop Garden", 9, 9, 8),
-    ("Movie matinee", "Community Club, Hall B", 12, 14, 25),
+# username, phone, what helps them, contact's name, relationship, contact's phone.
+# The other seniors have added nothing, so the demo shows both cases. The numbers are
+# made up: they run from 3000 0001 to 3000 0008.
+SENIOR_DETAILS = [
+    ("mei.lim", "30000001", {"walking", "large_print"}, "Daniel Lim", "son", "30000002"),
+    ("raj.kumar", "30000003", {"hearing"}, "Priya Kumar", "daughter", "30000004"),
+    ("grace.ong", "30000005", {"wheelchair"}, "Peter Ong", "spouse", "30000006"),
+    ("ahmad.hassan", "30000007", set(), "Siti Hassan", "friend", "30000008"),
 ]
+
+# title, place, day, hour in Singapore, capacity
+# Fixed to the 3rd and 4th weeks of February 2027 (15-27 Feb) for the demo.
+ACTIVITIES = [
+    ("Craft hour", "Ang Mo Kio Community Club, Room 2", date(2027, 2, 16), 14, 5),
+    ("Tai chi in the park", "Bishan Park, Lawn A", date(2027, 2, 15), 8, 20),
+    ("Tea and chat", "Ang Mo Kio Community Club, Hall B", date(2027, 2, 15), 15, 15),
+    ("Phone skills class", "Library, Meeting Room 3", date(2027, 2, 17), 10, 6),
+    ("Karaoke afternoon", "Ang Mo Kio Community Club, Hall A", date(2027, 2, 18), 14, 20),
+    ("Walking club", "Riverside Walk, Gate 2", date(2027, 2, 19), 7, 12),
+    ("Chair yoga", "Active Ageing Centre", date(2027, 2, 22), 9, 10),
+    ("Board games", "Ang Mo Kio Community Club, Room 1", date(2027, 2, 23), 15, 8),
+    ("Gardening morning", "Ang Mo Kio Community Club, Rooftop Garden", date(2027, 2, 25), 9, 8),
+    ("Movie matinee", "Community Club, Hall B", date(2027, 2, 27), 14, 25),
+]
+CATEGORY_OF = {"Craft hour": "arts", "Tai chi in the park": "exercise", "Tea and chat": "social", "Phone skills class": "learning", "Karaoke afternoon": "arts", "Walking club": "exercise", "Chair yoga": "exercise", "Board games": "social", "Gardening morning": "social", "Movie matinee": "arts"}
 FULL_ACTIVITY = "Craft hour"
 ALMOST_FULL_ACTIVITY = "Phone skills class"
+
+GETTING_THERE = {
+    "Craft hour": "Bus 71 or 133 to Ang Mo Kio; 5 minutes from Ang Mo Kio MRT",
+    "Tai chi in the park": "Bishan MRT exit B; cross to the park entrance",
+    "Tea and chat": "Bus 71 to Ang Mo Kio; near Ang Mo Kio MRT",
+    "Phone skills class": "Bus 130 to the library; 3 minutes from the stop",
+    "Karaoke afternoon": "Ang Mo Kio MRT; 4-minute walk",
+    "Walking club": "Bus 52 to the riverside; meet at Gate 2",
+    "Chair yoga": "Ang Mo Kio MRT; 2-minute walk",
+    "Board games": "Bus 71 to Ang Mo Kio; lift to Room 1",
+    "Gardening morning": "Ang Mo Kio MRT; lift to the rooftop",
+    "Movie matinee": "Bus 71 to Ang Mo Kio; Hall B is on level 1",
+}
+STEP_FREE = {
+    "Craft hour", "Tea and chat", "Phone skills class", "Karaoke afternoon",
+    "Board games", "Chair yoga", "Gardening morning", "Movie matinee",
+}
 
 # senior index, type, message, status
 CARE_REQUESTS = [
@@ -100,14 +130,29 @@ def build_demo_data(today: date, seed: int = SEED) -> dict:
         for username, name in SENIORS
     ]
 
+    senior_details = [
+        {
+            "username": username,
+            "phone": phone,
+            "needs": set(needs),
+            "contact_name": contact_name,
+            "contact_relationship": relationship,
+            "contact_phone": contact_phone,
+        }
+        for username, phone, needs, contact_name, relationship, contact_phone in SENIOR_DETAILS
+    ]
+
     activities = [
         {
             "title": title,
             "place": place,
-            "starts_at": _utc(today + timedelta(days=days), hour),
+            "starts_at": _utc(day, hour),
             "capacity": capacity,
+            "category": CATEGORY_OF[title],
+            "getting_there": GETTING_THERE[title],
+            "step_free": title in STEP_FREE,
         }
-        for title, place, days, hour, capacity in ACTIVITIES
+        for title, place, day, hour, capacity in ACTIVITIES
     ]
 
     bookings = []
@@ -162,6 +207,7 @@ def build_demo_data(today: date, seed: int = SEED) -> dict:
 
     return {
         "users": users,
+        "senior_details": senior_details,
         "activities": activities,
         "bookings": bookings,
         "care_requests": care_requests,

@@ -10,16 +10,18 @@
     {% for activity in activities %}
     <article class="today-event" draggable="true" data-id="{{ activity.id }}">
       <div>
-        <span class="tag">{{ activity.booked }} of {{ activity.capacity }} booked</span>
+        {% if activity.cancelled %}<span class="tag">Cancelled</span>{% else %}<span class="tag">{{ activity.booked }} of {{ activity.capacity }} booked</span>{% endif %}
         <h2>{{ activity.title }}</h2>
         <p>{{ activity.when }}<br>{{ activity.place }}</p>
       </div>
       <div>
+        {% if activity.cancelled %}
+        <a class="page-button" href="/admin/activities/{{ activity.id }}">Who was told<span class="visually-hidden"> about {{ activity.title }}</span></a>
+        {% else %}
         <a href="/admin/activities/{{ activity.id }}/edit">Edit</a>
-        <form method="post" action="/admin/activities/{{ activity.id }}/delete">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button class="page-button" type="submit">Delete</button>
-        </form>
+        {% if activity.can_cancel %}<a class="page-button" href="/admin/activities/{{ activity.id }}/cancel">Cancel event<span class="visually-hidden"> {{ activity.title }}</span></a>{% endif %}
+        {% endif %}
+        <a class="page-button" href="/admin/activities/{{ activity.id }}/delete">Delete<span class="visually-hidden"> {{ activity.title }}</span></a>
       </div>
     </article>
     {% endfor %}

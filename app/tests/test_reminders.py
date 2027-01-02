@@ -4,7 +4,8 @@ import re
 from datetime import datetime
 
 import pytest
-from test_auth import GOOD_PASSWORD, KEY, Browser, Clock, FakeStore
+from test_auth import GOOD_PASSWORD, KEY, Browser, Clock, FakeDetails, FakeStore
+from test_medicines import FakeMedicines
 
 from silvercare import create_app
 from silvercare.reminders import SqlReminderStore
@@ -49,7 +50,9 @@ def reminder_store():
 def browser(store, reminder_store):
     app = create_app(
         store=store,
+        details_store=FakeDetails(store),
         reminder_store=reminder_store,
+        medicine_store=FakeMedicines(),
         clock=Clock(),
         environ={"SILVERCARE_SECRET_KEY": KEY},
     )

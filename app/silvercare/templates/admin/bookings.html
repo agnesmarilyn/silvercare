@@ -1,22 +1,45 @@
 {% extends "site_page.html" %}
 {% block title %}Bookings{% endblock %}
+{% macro groups(items) %}
+<div class="today-list">
+  {% for g in items %}
+  <article class="today-event">
+    <div>
+      <h3>{{ g.title }}</h3>
+      <p>{{ g.when }}</p>
+      {% for p in g.people %}
+      <p class="booking-person">
+        {{ p.senior }}
+        {% if p.status != "Booked" %}<span class="tag">{{ p.status }}</span>
+        {% elif p.attended is true %}<span class="tag">Came</span>
+        {% elif p.attended is false %}<span class="tag">Did not come</span>{% endif %}
+      </p>
+      {% if p.can_mark %}
+      <div class="confirm-row">
+        <form method="post" action="/admin/bookings/{{ p.id }}/attended">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="came" value="yes">
+          <button class="page-button" type="submit">Came<span class="visually-hidden"> {{ p.senior }}</span></button>
+        </form>
+        <form method="post" action="/admin/bookings/{{ p.id }}/attended">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="came" value="no">
+          <button class="page-button" type="submit">Did not come<span class="visually-hidden"> {{ p.senior }}</span></button>
+        </form>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endmacro %}
 {% block body %}
 <section class="today">
   <h1>Bookings</h1>
-  {% if bookings %}
-  <div class="today-list">
-    {% for booking in bookings %}
-    <article class="today-event">
-      <div>
-        <span class="tag">{{ booking.status }}</span>
-        <h2>{{ booking.title }}</h2>
-        <p>{{ booking.when }}<br>{{ booking.senior }}</p>
-      </div>
-    </article>
-    {% endfor %}
-  </div>
-  {% else %}
-  <p>No bookings yet.</p>
-  {% endif %}
+  <h2 class="care-heading">Upcoming</h2>
+  {% if upcoming %}{{ groups(upcoming) }}{% else %}<p>No upcoming bookings.</p>{% endif %}
+  <h2 class="care-heading">Past 30 days</h2>
+  {% if past %}{{ groups(past) }}{% else %}<p>No bookings in the last 30 days.</p>{% endif %}
 </section>
 {% endblock %}

@@ -1,4 +1,4 @@
-"""What the signed-in senior's home page shows: the next bookings and the next reminder."""
+﻿"""What the signed-in senior's home page shows: the next bookings and the next reminder."""
 
 from datetime import UTC
 
@@ -6,11 +6,21 @@ from silvercare.activities import SINGAPORE, utc_iso, when
 
 # The picture for an activity, chosen from its title. Others get no picture.
 ICONS = (
-    ("yoga", "chair-yoga-seniors.svg"),
-    ("garden", "sunflower.png"),
-    ("kampung", "kampung-makan.png"),
-    ("makan", "kampung-makan.png"),
-    ("paint", "watercolour-palette.png"),
+    ("korea", "silvercare_icons-new/Korea.png"), ("flower arrangement", "silvercare_icons-new/FAC.png"), ("generative ai", "silvercare_icons-new/AI.png"), ("yoga", "silvercare_icons-new/Yoga.png"),
+    ("board game", "silvercare_icons-new/BG.png"),
+    ("walk", "silvercare_icons-new/walk.png"),
+    ("tea and chat", "silvercare_icons-new/TCC.png"),
+    ("teatime", "silvercare_icons-new/TCC.png"),
+    ("tai chi", "silvercare_icons-new/Taichi.png"),
+    ("garden", "silvercare_icons-new/sunflower.png"),
+    ("karaoke", "silvercare_icons-new/ktv.png"),
+    ("sing", "silvercare_icons-new/ktv.png"),
+    ("kampung", "silvercare_icons-new/kampung-makan.png"),
+    ("makan", "silvercare_icons-new/kampung-makan.png"),
+    ("paint", "silvercare_icons-new/watercolour-palette.png"),
+    ("garden", "silvercare_icons-new/sunflower.png"),
+    ("karaoke", "silvercare_icons-new/ktv.png"),
+    ("sing", "silvercare_icons-new/ktv.png"),
 )
 MAX_BOOKINGS = 2
 
@@ -56,3 +66,5 @@ def next_reminder(rows):
                 "pill": "medic" in title.lower(),
             }
     return None
+
+

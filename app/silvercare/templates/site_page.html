@@ -1,40 +1,80 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en-SG">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{% block title %}{% endblock %} · SilverCare SG</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='page.css') }}">
-  <script type="application/json" id="translations">{{ translations|tojson }}</script>
-  <script src="{{ url_for('static', filename='page.js') }}" defer></script>
-</head>
-<body>
-<div class="app">
-  <header class="top">
-    <a class="brand" href="/">
-      <img class="art-logo" alt="" src="{{ url_for('static', filename='art/logo.svg') }}">
-      <span>SilverCare</span>
-    </a>
-    <nav class="page-nav" aria-label="Main">
-      <a href="/" data-i="navHome">{{ translations.en.navHome }}</a>
-      <a href="/activities" data-i="navActivities">{{ translations.en.navActivities }}</a>
-      {% if user and user.role == "Senior" %}<a href="/bookings" data-i="navBookings">{{ translations.en.navBookings }}</a>{% endif %}
-      {% if user and user.role == "Senior" %}<a href="/care" data-i="navCare">{{ translations.en.navCare }}</a>{% endif %}
-      {% if user and user.role == "Senior" %}<a href="/reminders" data-i="navReminders">{{ translations.en.navReminders }}</a>{% endif %}
-      {% if user and user.role == "Administrator" %}<a href="/admin" data-i="navAdmin">{{ translations.en.navAdmin }}</a>{% endif %}
-      {% if user and user.role == "Administrator" %}<a href="/admin/care" data-i="navAdminCare">{{ translations.en.navAdminCare }}</a>{% endif %}
-      <a href="/account" data-i="yourAccount">{{ translations.en.yourAccount }}</a>
-    </nav>
-    <button class="language" id="openLang" data-i="language">{{ translations.en.language }}</button>
-  </header>
-  <main class="page">
-    {% for category, message in get_flashed_messages(with_categories=true) %}
-    <p class="page-message{% if category == 'error' %} page-message--error{% endif %}" {% if category == 'error' %}role="alert"{% else %}role="status"{% endif %}>{{ message }}</p>
-    {% endfor %}
-    {% block body %}{% endblock %}
-  </main>
-</div>
-{% include "_display_panel.html" %}
-</body>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon"
+          type="image/svg+xml"
+          href="{{ url_for('static', filename='art/logo.svg') }}">
+    <title>{% block title %}{% endblock %} · SilverCare SG</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='page.css') }}">
+    <script type="application/json" id="translations">{{ translations|tojson }}</script>
+    <script src="{{ url_for('static', filename='page.js') }}" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <a class="brand" href="/">
+          <img class="art-logo"
+               alt=""
+               src="{{ url_for('static', filename='art/logo.svg') }}">
+          <span>SilverCare</span>
+        </a>
+        <div class="top-actions">
+          <a class="help" href="/" data-i="navHome">{{ translations.en.navHome }}</a>
+          {% if user and user.role == "Senior" %}{% include "messages/_button.html" %}<a class="help" href="/care" data-i="needHelp">{{ translations.en.needHelp }}</a>{% endif %}
+        </div>
+      </header>
+      <main class="page">
+        {% if user and user.role == "Administrator" %}
+          {% set here = request.path %}
+          <nav class="page-nav admin-tabs" aria-label="Administration">
+            {% for path, name in (("/admin", "Overview"), ("/admin/seniors", "Seniors"), ("/admin/activities", "Activities"), ("/admin/bookings", "Bookings"), ("/admin/care", "Care requests"), ("/admin/log", "Activity log")) %}
+              <a href="{{ path }}"{% if here == path or (path != "/admin" and here.startswith(path + "/")) %} aria-current="page"{% endif %}>{{ name }}</a>
+            {% endfor %}
+          </nav>
+        {% endif %}
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+          {% if category == "key" %}
+            <p class="page-message" role="status" data-i="{{ message }}">{{ translations.en[message] }}</p>
+          {% else %}
+            <p class="page-message{% if category == 'error' %} page-message--error{% endif %}"
+               {% if category == 'error' %}role="alert"{% else %}role="status"{% endif %}>{% set keys = {"Your booking has been cancelled.": "flashBookingCancelled", "That booking could not be cancelled.": "flashBookingNotCancelled", "Your place has been booked.": "flashBooked", "Your request has been sent. We will contact you as soon as possible.": "flashRequestSent", "Your request is cancelled.": "flashRequestCancelled", "That request could not be cancelled.": "flashRequestNotCancelled"} %}<span{% if message in keys %} data-i="{{ keys[message] }}"{% endif %}>{{ message }}</span></p>
+          {% endif %}
+        {% endfor %}
+        {% block body %}{% endblock %}
+        {% if user and user.role == "Senior" %}
+          {% set here = request.path %}
+          <nav class="tiles page-tiles" aria-label="Main">
+            <a class="tile tile-with-icon{% if here.startswith('/bookings') %} is-current{% endif %}"
+               href="/bookings"{% if here.startswith('/bookings') %} aria-current="page"{% endif %}><img data-tile-icon
+                                                                                                         alt=""
+                                                                                                         src="{{ url_for('static', filename='art/silvercare_icons-new/My_Plan.png') }}"><span data-i="plans">{{ translations.en.plans }}</span></a>
+            <a class="tile tile-with-icon{% if here.startswith('/activities') %} is-current{% endif %}"
+               href="/activities"{% if here.startswith('/activities') %} aria-current="page"{% endif %}><img data-tile-icon
+                                                                                                             alt=""
+                                                                                                             src="{{ url_for('static', filename='art/silvercare_icons-new/Glass.png') }}"><span data-i="activities">{{ translations.en.activities }}</span></a>
+            <a href="/caregivers" class="tile tile-with-icon">
+              <img data-tile-icon
+                   alt=""
+                   src="{{ url_for('static', filename='art/silvercare_icons-new/Caregivers.png') }}"><span><span data-i="caregivers">{{ translations.en.caregivers }}</span></span></a>
+            <a class="tile tile-with-icon{% if here.startswith('/reminders') %} is-current{% endif %}"
+               href="/reminders"{% if here.startswith('/reminders') %} aria-current="page"{% endif %}><img data-tile-icon
+                                                                                                           alt=""
+                                                                                                           src="{{ url_for('static', filename='art/silvercare_icons-new/Medical_Plan.png') }}"><span data-i="medicationTab">{{ translations.en.medicationTab }}</span></a>
+            <a class="tile tile-with-icon{% if here.startswith('/care') %} is-current{% endif %}"
+               href="/care"{% if here.startswith('/care') %} aria-current="page"{% endif %}><img data-tile-icon
+                                                                                                 alt=""
+                                                                                                 src="{{ url_for('static', filename='art/silvercare_icons-new/Float.png') }}"><span data-i="help">{{ translations.en.help }}</span></a>
+          </nav>
+        {% endif %}
+        <div class="links">
+          <button class="language" id="openLang" data-i="language" type="button">{{ translations.en.language }}</button>
+          <a class="language" href="/account" data-i="yourAccount">{{ translations.en.yourAccount }}</a>
+        </div>
+      </main>
+    </div>
+    {% include "_display_panel.html" %}
+  </body>
 </html>

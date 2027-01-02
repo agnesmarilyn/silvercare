@@ -17,7 +17,10 @@
       <img class="art-logo" alt="" src="{{ url_for('static', filename='art/logo.svg') }}">
       <span>SilverCare</span>
     </a>
-    <a class="help" href="{% block help_link %}/help{% endblock %}" data-i="needHelp">{{ translations.en.needHelp }}</a>
+    <div class="top-actions">
+      {% if user is defined and user and user.role == "Senior" %}{% include "messages/_button.html" %}{% endif %}
+      <a class="help" href="{% block help_link %}/help{% endblock %}" data-i="needHelp">{{ translations.en.needHelp }}</a>
+    </div>
   </header>
   <main>
     {% block body %}{% endblock %}

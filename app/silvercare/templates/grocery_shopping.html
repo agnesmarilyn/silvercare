@@ -1,0 +1,36 @@
+﻿{%- set text = translations.en -%}
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SilverCare SG</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='art/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  <script type="application/json" id="translations">{{ translations|tojson }}</script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="art-logo" alt="" src="{{ url_for('static', filename='art/logo.svg') }}">
+      <span>SilverCare</span>
+    </div>
+    <a href="/?open=help" class="help">Need help?</a>
+  </header>
+  <main>
+    <section class="screen" id="screen-help">
+      <a class="back" href="/">&#8592; Home</a>
+      <h1>Grocery Shopping</h1>
+      <p class="hint">Select a supermarket for your grocery shopping.</p>
+      <div class="phrasegrid">
+        <a class="phrase" style="justify-content: center !important; text-align: center; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere;" href="https://www.fairprice.com.sg/" target="_blank" rel="noopener noreferrer">FairPrice</a>
+        <a class="phrase" style="justify-content: center !important; text-align: center; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere;" href="https://coldstorage.com.sg/" target="_blank" rel="noopener noreferrer">Cold Storage</a>
+        <a class="phrase" style="justify-content: center !important; text-align: center; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere;" href="https://shengsiong.com.sg/" target="_blank" rel="noopener noreferrer">Sheng Siong</a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
+

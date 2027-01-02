@@ -1,0 +1,5 @@
+{% if problems %}
+<div class="page-message page-message--error" role="alert">
+  {% for key in problems %}<p data-i="{{ key }}">{{ translations.en[key] }}</p>{% endfor %}
+</div>
+{% endif %}

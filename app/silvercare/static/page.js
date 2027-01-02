@@ -12,6 +12,7 @@ const STORAGE = {
 const languagePanel = document.getElementById("panel");
 const contrastButton = document.getElementById("contrast");
 const darkModeButton = document.getElementById("darkMode");
+const lightModeButton = document.getElementById("lightMode");
 
 let textSize = 22;
 
@@ -40,45 +41,109 @@ function fillTemplate(text, element) {
 function formatDateTime(value, options) {
   const locale = document.documentElement.lang || "en-SG";
   try {
-    return new Intl.DateTimeFormat(locale, {
+    const formatter = new Intl.DateTimeFormat(locale, {
       timeZone: "Asia/Singapore",
       ...options,
-    }).format(new Date(value));
+    });
+
+    const date = new Date(value);
+
+    if (locale.toLowerCase().startsWith("zh") && options.month) {
+      const chineseMonths = [
+        "\u4e00\u6708", "\u4e8c\u6708", "\u4e09\u6708", "\u56db\u6708",
+        "\u4e94\u6708", "\u516d\u6708", "\u4e03\u6708", "\u516b\u6708",
+        "\u4e5d\u6708", "\u5341\u6708", "\u5341\u4e00\u6708", "\u5341\u4e8c\u6708",
+      ];
+
+      const monthNumber = Number(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Singapore",
+          month: "numeric",
+        }).format(date)
+      );
+
+      return formatter.formatToParts(date)
+        .map((part) => {
+          if (part.type === "month") {
+            return chineseMonths[monthNumber - 1].slice(0, -1);
+          }
+          return part.value;
+        })
+        .join("");
+    }
+
+    return formatter.format(date);
   } catch {
     return value;
   }
 }
 
 function setLanguage(newLanguage) {
-  document.documentElement.lang = PAGE_LANGUAGES[newLanguage];
+  const dict = translations[newLanguage];
+  if (!dict) return;
+
+  document.documentElement.lang = PAGE_LANGUAGES[newLanguage] || newLanguage;
   document.querySelectorAll("[data-i]").forEach((element) => {
     const key = element.dataset.i;
-    let value = translations[newLanguage][key];
+    let value = Object.hasOwn(dict, key) ? dict[key] : undefined;
     if (value === undefined) {
       return;
     }
     if (element.dataset.n !== undefined) {
       const singular = `${key}One`;
-      if (element.dataset.n === "1" && Object.hasOwn(translations[newLanguage], singular)) {
-        value = translations[newLanguage][singular];
+      if (element.dataset.n === "1" && Object.hasOwn(dict, singular)) {
+        value = dict[singular];
       }
     }
     element.textContent = fillTemplate(value, element);
   });
+  // Titles and places come from the database in English. Look each one up in the
+  // language file; if there is no entry (for example a new activity), keep the
+  // text the server sent.
+  document.querySelectorAll("[data-db]").forEach((element) => {
+    if (element.dataset.original === undefined) {
+      element.dataset.original = element.textContent;
+    }
+    const original = element.dataset.original;
+    const key = element.dataset.db;
+    const hasVal = Object.hasOwn(dict, key) && dict[key] !== undefined && dict[key] !== "";
+    const leadingSpace = original.match(/^\s*/)[0];
+    element.textContent = hasVal ? leadingSpace + dict[key] : original;
+  });
+  document.querySelectorAll("[data-getting-there]").forEach((element) => {
+    const target = element.querySelector(".getting-there-text");
+    if (!target) return;
+    if (element.dataset.originalGt === undefined) {
+      element.dataset.originalGt = target.textContent;
+    }
+    const key = "gt:" + element.dataset.gettingThere;
+    const hasVal = Object.hasOwn(dict, key) && dict[key] !== undefined && dict[key] !== "";
+        const instruction = String(
+      hasVal ? dict[key] : element.dataset.originalGt
+    ).trim();
+
+    const fullStop = newLanguage === "zh" ? "\u3002" : ".";
+
+    target.textContent = instruction
+      ? instruction.replace(/[.\u3002]+$/, "") + fullStop
+      : "";
+  });
   document.querySelectorAll("[data-datetime]").forEach((element) => {
     element.textContent = formatDateTime(element.dataset.datetime, {
-      weekday: "short",
+      weekday: "long",
       day: "numeric",
       month: "short",
+      year: "numeric",
       hour: "numeric",
       minute: "2-digit",
     });
   });
   document.querySelectorAll("[data-date]").forEach((element) => {
     element.textContent = formatDateTime(element.dataset.date, {
-      weekday: "short",
+      weekday: "long",
       day: "numeric",
       month: "short",
+      year: "numeric",
     });
   });
   document.querySelectorAll("[data-time]").forEach((element) => {
@@ -105,13 +170,37 @@ function toggleContrast() {
   savePreference(STORAGE.contrast, String(isOn));
 }
 
-function toggleDarkMode() {
-  const isOn = document.body.classList.toggle("dark");
+function setDarkMode(isOn) {
+  document.body.classList.toggle("dark", isOn);
+  document.documentElement.classList.toggle("dark", isOn);
   darkModeButton.setAttribute("aria-pressed", String(isOn));
+  lightModeButton.setAttribute("aria-pressed", String(!isOn));
   savePreference(STORAGE.darkMode, String(isOn));
 }
 
+function toggleDarkMode() {
+  setDarkMode(!document.body.classList.contains("dark"));
+}
+
 document.getElementById("openLang").addEventListener("click", () => languagePanel.showModal());
+document.querySelectorAll("[data-open-language]").forEach((button) => {
+  button.addEventListener("click", () => languagePanel.showModal());
+});
+
+// A second tap on Save is ignored while the first is on its way. On the password form
+// it would carry the old session number, and sign the person out.
+document.querySelectorAll("form[data-send-once]").forEach((form) => {
+  let sent = false;
+  form.addEventListener("submit", (event) => {
+    if (sent) event.preventDefault();
+    sent = true;
+  });
+  // Coming back with the Back button must not leave the form stuck.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) sent = false;
+  });
+});
+
 document.getElementById("closeLang").addEventListener("click", () => languagePanel.close());
 languagePanel.addEventListener("click", (event) => {
   if (event.target === languagePanel) {
@@ -125,6 +214,7 @@ document.getElementById("larger").addEventListener("click", () => changeTextSize
 document.getElementById("smaller").addEventListener("click", () => changeTextSize(-2));
 contrastButton.addEventListener("click", toggleContrast);
 darkModeButton.addEventListener("click", toggleDarkMode);
+lightModeButton.addEventListener("click", () => setDarkMode(false));
 
 const savedLanguage = loadPreference(STORAGE.language);
 if (savedLanguage && Object.hasOwn(translations, savedLanguage)) {
@@ -147,6 +237,5 @@ if (loadPreference(STORAGE.contrast) === "true") {
 }
 
 if (loadPreference(STORAGE.darkMode) === "true") {
-  document.body.classList.add("dark");
-  darkModeButton.setAttribute("aria-pressed", "true");
+  setDarkMode(true);
 }

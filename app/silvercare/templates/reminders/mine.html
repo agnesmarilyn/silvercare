@@ -1,8 +1,78 @@
+
 {% extends "site_page.html" %}
-{% block title %}Reminders{% endblock %}
+{% block title %}My Medical Plan{% endblock %}
 {% block body %}
 <section class="today">
   <h1 data-i="navReminders">{{ translations.en.navReminders }}</h1>
+  <div class="phrasegrid medical-links">
+    <a class="phrase medical-link" style="justify-content: center !important; text-align: center;" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer">
+      <img src="{{ url_for('static', filename='art/silvercare_icons-new/pill.png') }}" alt="" class="reminder-icon">
+      <span style="flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere;" data-i="medicationRefill">{{ translations.en.medicationRefill }}</span>
+    </a>
+    <a class="phrase medical-link" style="justify-content: center !important; text-align: center;" href="https://www.healthhub.sg/" target="_blank" rel="noopener noreferrer">
+      <img src="{{ url_for('static', filename='art/silvercare_icons-new/clinic-appointment.png') }}" alt="" class="reminder-icon">
+      <span style="flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere;" data-i="bookMedicalAppointments">{{ translations.en.bookMedicalAppointments }}</span>
+    </a>
+  </div>
+  <link rel="stylesheet" href="{{ url_for('static', filename='medicines.css') }}">
+  <div class="today-list">
+    <h2 data-i="medMine">{{ translations.en.medMine }}</h2>
+    {% for medicine in medicines %}
+    <article class="today-event">
+      <div class="med-item">
+        <h2>{{ medicine.name }}</h2>
+        {% set slot, food = medicine.instructions.split(':')[0], medicine.instructions.split(':')[1:]|join %}{% if slot in ['morning', 'afternoon', 'night'] %}<p><span data-i="med_{{ slot }}">{{ translations.en['med_' ~ slot] }}</span>{% if food %} · <span data-i="medFood_{{ food }}">{{ translations.en['medFood_' ~ food] }}</span>{% endif %}</p>{% else %}<p data-i="medUnset">{{ translations.en.medUnset }}</p>{% endif %}
+      </div>
+      {% set parts = medicine.instructions.split(':') %}
+<details class="med-menu">
+<summary class="page-button" data-i="medEdit">{{ translations.en.medEdit }}</summary>
+<div class="med-edit">
+<form class="med-form" method="post" action="/reminders/medicines/{{ medicine.id }}/edit" id="edit-{{ medicine.id }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label data-i="medName">{{ translations.en.medName }}</label>
+<input name="name" maxlength="100" required value="{{ medicine.name }}">
+<label data-i="medWhen">{{ translations.en.medWhen }}</label>
+<select name="slot" required><option value="">-</option>
+{% for s in ['morning', 'afternoon', 'night'] %}<option value="{{ s }}" data-i="med_{{ s }}" {% if parts[0] == s %}selected{% endif %}>{{ translations.en['med_' ~ s] }}</option>{% endfor %}
+</select>
+<label data-i="medFood">{{ translations.en.medFood }}</label>
+<select name="food" required><option value="">-</option>
+{% for f in ['before', 'after'] %}<option value="{{ f }}" data-i="medFood_{{ f }}" {% if parts[1:] == [f] %}selected{% endif %}>{{ translations.en['medFood_' ~ f] }}</option>{% endfor %}
+</select>
+
+</form>
+</div>
+<div class="med-actions">
+<button class="page-button" type="submit" form="edit-{{ medicine.id }}" data-i="medSave">{{ translations.en.medSave }}</button>
+<details class="med-confirm">
+<summary class="page-button med-delete" data-i="medRemove">{{ translations.en.medRemove }}</summary>
+<form method="post" action="/reminders/medicines/{{ medicine.id }}/remove">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="page-button med-delete" type="submit"><span data-i="medYesDelete">{{ translations.en.medYesDelete }}</span><span class="visually-hidden"> {{ medicine.name }}</span></button>
+      </form>
+</details>
+</div>
+</details>
+    </article>
+    {% endfor %}
+    <form class="med-form" method="post" action="/reminders/medicines">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="med-name" data-i="medName">{{ translations.en.medName }}</label>
+      <input id="med-name" name="name" maxlength="100" required autocomplete="off">
+      <label for="med-how" data-i="medWhen">{{ translations.en.medWhen }}</label>
+      <select id="med-how" name="instructions" required>
+        <option value="">-</option>
+        {% for slot in ['morning', 'afternoon', 'night'] %}<option value="{{ slot }}" data-i="med_{{ slot }}">{{ translations.en['med_' ~ slot] }}</option>{% endfor %}
+      </select>
+      <label for="med-food" data-i="medFood">{{ translations.en.medFood }}</label>
+      <select id="med-food" name="food" required>
+        <option value="">-</option>
+        <option value="before" data-i="medFood_before">{{ translations.en.medFood_before }}</option>
+        <option value="after" data-i="medFood_after">{{ translations.en.medFood_after }}</option>
+      </select>
+      <button class="page-button" type="submit" data-i="medAdd">{{ translations.en.medAdd }}</button>
+    </form>
+  </div>
   {% if reminders %}
   <div class="today-list">
     {% for reminder in reminders %}
@@ -13,7 +83,7 @@
         {% else %}
         <span class="tag" data-i="reminderNew">{{ translations.en.reminderNew }}</span>
         {% endif %}
-        <h2>{{ reminder.title }}</h2>
+        <h2 data-reminder-title="{{ reminder.title }}">{{ reminder.title }}</h2>
         <p><time data-datetime="{{ reminder.remind_at_iso }}">{{ reminder.when }}</time></p>
       </div>
       {% if not reminder.seen %}
@@ -26,7 +96,62 @@
     {% endfor %}
   </div>
   {% else %}
-  <p data-i="noReminders">{{ translations.en.noReminders }}</p>
+  <p data-i="noReminders" hidden>{{ translations.en.noReminders }}</p>
   {% endif %}
 </section>
+
+<script>
+  (() => {
+    const REMINDER_LABELS = {
+      zh: {
+        "Morning walk": "早晨散步",
+        "Drink a glass of water": "喝一杯水",
+        "Call a family member": "拨电话给家人",
+        "Tea time": "茶点时间",
+        "Take your pills": "服药",
+        "Water the plants": "给植物浇水",
+        "Evening stretch": "晚间拉伸",
+      },
+      ms: {
+        "Morning walk": "Berjalan pagi",
+        "Drink a glass of water": "Minum segelas air",
+        "Call a family member": "Hubungi ahli keluarga",
+        "Tea time": "Waktu minum teh",
+        "Take your pills": "Makan ubat",
+        "Water the plants": "Siram tanaman",
+        "Evening stretch": "Regangan petang",
+      },
+      ta: {
+        "Morning walk": "காலை நடைப்பயிற்சி",
+        "Drink a glass of water": "ஒரு டம்ளர் தண்ணீர் குடியுங்கள்",
+        "Call a family member": "குடும்ப உறுப்பினரை அழையுங்கள்",
+        "Tea time": "தேநீர் நேரம்",
+        "Take your pills": "மாத்திரைகளை உட்கொள்ளுங்கள்",
+        "Water the plants": "செடிகளுக்குத் தண்ணீர் ஊற்றுங்கள்",
+        "Evening stretch": "மாலை உடற்பயிற்சி",
+      },
+    };
+
+    const getLang = () =>
+      (document.documentElement.lang || "en-SG").slice(0, 2).toLowerCase();
+
+    const applyReminderTranslations = () => {
+      const lang = getLang();
+      const dict = REMINDER_LABELS[lang];
+      document.querySelectorAll("[data-reminder-title]").forEach((el) => {
+        const key = el.dataset.reminderTitle;
+        el.textContent = (dict && dict[key]) || key;
+      });
+    };
+
+    applyReminderTranslations();
+    document.addEventListener("DOMContentLoaded", applyReminderTranslations);
+
+    const langAttrObserver = new MutationObserver(applyReminderTranslations);
+    langAttrObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+  })();
+</script>
 {% endblock %}

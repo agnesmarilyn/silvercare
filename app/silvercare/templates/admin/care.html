@@ -30,6 +30,7 @@
     <h3>{{ item.type }} · {{ item.senior_name }}</h3>
     <p>{{ item.message }}</p>
     <p>Sent {{ item.when }}</p>
+    <p>{% if item.phone %}Phone: {{ item.phone }}{% else %}No phone number given{% endif %}{% if item.needs %}<br>Needs: {{ item.needs|join(", ") }}{% endif %}</p>
   </div>
   {% if item.choices %}
   <div class="admin-actions">

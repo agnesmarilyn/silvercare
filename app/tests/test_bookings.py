@@ -128,8 +128,8 @@ def test_an_administrator_cannot_book_or_see_a_booking_list(browser, bookings):
 
 def test_an_administrator_sees_no_book_buttons(browser):
     browser.login("boss")
-    html = text(browser.get("/activities"))
-    assert "Craft hour" in html and "/book" not in html
+    html = text(browser.get("/activities?category=social"))
+    assert "Craft hour" in html and '/book"' not in html
 
 
 # --- booking -----------------------------------------------------------------------------------
@@ -141,24 +141,24 @@ def test_a_senior_can_book_and_sees_it_listed(browser):
     assert response.status_code == 302 and response.headers["Location"].endswith("/bookings")
     html = text(browser.get("/bookings"))
     assert "Craft hour" in html and "Thu 17 Dec, 2:00 pm" in html and "Community Club, Room 2" in html
-    assert "You are booked" in html
+    assert "Your place has been booked" in html
     assert 'data-datetime="2026-12-17T06:00:00+00:00"' in html
 
 
 def test_the_activities_page_shows_a_book_button_then_you_are_booked(browser):
     browser.login("rani")
-    assert 'action="/activities/1/book"' in text(browser.get("/activities"))
+    assert 'action="/activities/1/book"' in text(browser.get("/activities?category=social"))
     book(browser, 1)
-    html = text(browser.get("/activities"))
+    html = text(browser.get("/activities?category=social"))
     assert 'action="/activities/1/book"' not in html
-    assert "You are booked" in html
+    assert "Your place has been booked" in html
 
 
 def test_booking_twice_says_so_and_keeps_one_booking(browser, bookings):
     browser.login("rani")
     book(browser, 1)
     book(browser, 1)
-    assert "already booked" in text(browser.get("/activities"))
+    assert "already booked" in text(browser.get("/activities?category=social"))
     assert list(bookings.status.values()) == ["Booked"]
 
 
@@ -168,7 +168,7 @@ def test_the_last_place_goes_to_only_one_senior(browser, bookings):
     browser.client.get("/logout", base_url="https://localhost")
     browser.login("sam")
     book(browser, 2)
-    assert "is full" in text(browser.get("/activities"))
+    assert "is full" in text(browser.get("/activities?category=social"))
     assert bookings._taken(2) == 1
 
 
@@ -178,13 +178,13 @@ def test_a_full_activity_has_no_book_button(browser, bookings):
     browser.client.get("/logout", base_url="https://localhost")
     browser.login("sam")
     browser.client.application.config["ACTIVITY_STORE"].rows[1]["booked"] = 1
-    assert 'action="/activities/2/book"' not in text(browser.get("/activities"))
+    assert 'action="/activities/2/book"' not in text(browser.get("/activities?category=social"))
 
 
 def test_an_unknown_activity_cannot_be_booked(browser, bookings):
     browser.login("rani")
     book(browser, 999)
-    assert "can no longer be booked" in text(browser.get("/activities"))
+    assert "can no longer be booked" in text(browser.get("/activities?category=social"))
     assert bookings.status == {}
 
 
@@ -215,7 +215,7 @@ def test_a_senior_can_cancel_and_the_place_is_free_again(browser, bookings):
     browser.login("rani")
     book(browser, 2)
     cancel(browser, 2)
-    assert "no bookings yet" in text(browser.get("/bookings"))
+    assert "There isn&#39;t any booking yet." in text(browser.get("/bookings"))
     assert bookings._taken(2) == 0
 
 
@@ -260,10 +260,80 @@ def test_text_from_the_database_is_escaped_in_the_list(browser, bookings):
 
 def test_the_nav_links_to_my_bookings_for_seniors_only(browser):
     browser.login("rani")
-    assert 'href="/bookings"' in text(browser.get("/activities"))
+    assert 'href="/bookings"' in text(browser.get("/activities?category=social"))
     browser.client.get("/logout", base_url="https://localhost")
     browser.login("boss")
-    assert 'href="/bookings"' not in text(browser.get("/activities"))
+    assert 'href="/bookings"' not in text(browser.get("/activities?category=social"))
+
+
+# --- staying on the activities page -----------------------------------------------------------
+
+
+def book_from_activities(browser, activity_id, category="social"):
+    return browser.post(
+        f"/activities/{activity_id}/book",
+        {"csrf_token": csrf(browser), "return_to": "activities", "category": category},
+    )
+
+
+def cancel_from_activities(browser, activity_id, category="social"):
+    return browser.post(
+        f"/bookings/{activity_id}/cancel",
+        {"csrf_token": csrf(browser), "return_to": "activities", "category": category},
+    )
+
+
+def test_booking_from_the_activities_page_stays_on_that_category(browser, bookings):
+    browser.login("rani")
+    response = book_from_activities(browser, 1, "exercise")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/activities?category=exercise")
+    assert list(bookings.status.values()) == ["Booked"]
+
+
+def test_booking_without_return_to_still_goes_to_my_bookings(browser):
+    browser.login("rani")
+    assert book(browser, 1).headers["Location"].endswith("/bookings")
+
+
+def test_an_unknown_category_in_the_form_goes_to_the_category_cards(browser):
+    browser.login("rani")
+    response = book_from_activities(browser, 1, "https://evil.example")
+    assert response.headers["Location"].endswith("/activities")
+    assert "evil" not in response.headers["Location"]
+
+
+def test_cancelling_from_the_activities_page_stays_there(browser, bookings):
+    browser.login("rani")
+    book(browser, 1)
+    response = cancel_from_activities(browser, 1, "social")
+    assert response.headers["Location"].endswith("/activities?category=social")
+    assert list(bookings.status.values()) == ["Cancelled"]
+
+
+def test_a_booked_activity_hides_places_left_and_offers_cancel(browser):
+    browser.login("rani")
+    book(browser, 1)
+    html = text(browser.get("/activities?category=social"))
+    assert "Your place has been booked" in html
+    card = html.split("<article")[1].split("</article>")[0]
+    assert "places left" not in card
+    assert "/activities?category=social&amp;cancel=1" in card
+
+
+def test_cancel_asks_before_cancelling(browser, bookings):
+    browser.login("rani")
+    book(browser, 1)
+    html = text(browser.get("/activities?category=social&cancel=1"))
+    assert 'data-i="cancelThisBooking"' in html
+    assert 'data-i="yesCancel"' in html and 'data-i="noKeep"' in html
+    assert list(bookings.status.values()) == ["Booked"]  # asking changes nothing
+
+
+def test_the_cancel_question_is_only_for_my_own_booked_activity(browser):
+    browser.login("rani")
+    html = text(browser.get("/activities?category=social&cancel=1"))  # not booked
+    assert 'data-i="cancelThisBooking"' not in html
 
 
 # --- the SQL the real store sends --------------------------------------------------------------
@@ -316,7 +386,7 @@ FUTURE = datetime(2026, 12, 17, 6, 0)
 
 
 def test_booking_locks_the_activity_before_counting_places():
-    store, cursor, _ = sql_store([(5, FUTURE), None, (2,)])
+    store, cursor, _ = sql_store([(5, FUTURE, None), None, (2,)])
     assert store.book(7, 1, START) == BOOKED
     first, _second, third, fourth = (c[0] for c in cursor.calls)
     assert "UPDLOCK" in first and "HOLDLOCK" in first and "FROM activities" in first
@@ -325,13 +395,13 @@ def test_booking_locks_the_activity_before_counting_places():
 
 
 def test_a_successful_booking_commits_once_and_closes():
-    store, _cursor, connection = sql_store([(5, FUTURE), None, (2,)])
+    store, _cursor, connection = sql_store([(5, FUTURE, None), None, (2,)])
     store.book(7, 1, START)
     assert connection.events == ["commit", "close"]
 
 
 def test_booking_sends_every_value_as_a_parameter():
-    store, cursor, _ = sql_store([(5, FUTURE), None, (2,)])
+    store, cursor, _ = sql_store([(5, FUTURE, None), None, (2,)])
     store.book(7, 1, START)
     assert cursor.calls[0][1] == (1,)
     assert cursor.calls[1][1] == (1, 7)
@@ -341,14 +411,14 @@ def test_booking_sends_every_value_as_a_parameter():
 
 
 def test_a_full_activity_is_refused_and_nothing_is_written():
-    store, cursor, connection = sql_store([(5, FUTURE), None, (5,)])
+    store, cursor, connection = sql_store([(5, FUTURE, None), None, (5,)])
     assert store.book(7, 1, START) == FULL
     assert len(cursor.calls) == 3
     assert connection.events == ["rollback", "close"]
 
 
 def test_an_existing_booking_is_refused_before_counting():
-    store, cursor, connection = sql_store([(5, FUTURE), ("Booked",)])
+    store, cursor, connection = sql_store([(5, FUTURE, None), ("Booked",)])
     assert store.book(7, 1, START) == ALREADY
     assert len(cursor.calls) == 2
     assert connection.events == ["rollback", "close"]
@@ -356,11 +426,11 @@ def test_an_existing_booking_is_refused_before_counting():
 
 def test_a_missing_or_started_activity_is_closed():
     assert sql_store([None])[0].book(7, 1, START) == CLOSED
-    assert sql_store([(5, datetime(2026, 1, 1))])[0].book(7, 1, START) == CLOSED
+    assert sql_store([(5, datetime(2026, 1, 1), None)])[0].book(7, 1, START) == CLOSED
 
 
 def test_a_cancelled_booking_is_switched_back_on_not_inserted_again():
-    store, cursor, _ = sql_store([(5, FUTURE), ("Cancelled",), (2,)])
+    store, cursor, _ = sql_store([(5, FUTURE, None), ("Cancelled",), (2,)])
     assert store.book(7, 1, START) == BOOKED
     last = cursor.calls[-1][0]
     assert last.startswith("UPDATE bookings SET status = 'Booked'")

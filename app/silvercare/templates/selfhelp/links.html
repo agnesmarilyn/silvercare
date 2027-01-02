@@ -1,0 +1,17 @@
+{% extends "site_page.html" %}
+{% block title %}{{ translations.en[title_key] }}{% endblock %}
+{% block body %}
+<section class="today">
+  <a class="back" href="/care" data-i="careBack">&larr; {{ translations.en.careBack }}</a>
+  <h1 data-i="{{ title_key }}">{{ translations.en[title_key] }}</h1>
+  <p class="hint" data-i="{{ hint_key }}">{{ translations.en[hint_key] }}</p>
+  <div class="phrasegrid">
+    {% for name, url, logo in links %}
+    <a class="phrase" href="{{ url }}" target="_blank" rel="noopener noreferrer">
+      <img class="phrase-logo" alt="" src="{{ url_for('static', filename=logo) }}">
+      {{ name }}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

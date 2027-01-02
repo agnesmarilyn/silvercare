@@ -1,0 +1,31 @@
+.med-form { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.med-form input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 1.1rem; }
+.med-form button { margin-top: 8px; }
+.med-item { min-width: 0; overflow-wrap: anywhere; }
+
+.med-form select { width: 100%; min-height: 56px; padding: 12px; font-size: 1.1rem; }
+.today-list:has(h2[data-i="medMine"]) { margin-top: 0; gap: 8px; }
+h2[data-i="medMine"] { margin: 4px 0; }
+
+.today-event:has(.med-edit) { flex-wrap: wrap; }
+.med-edit { order: 3; flex-basis: 100%; text-align: left; }
+[data-i="noReminders"][hidden] { display: none !important; }
+
+.med-item { flex: 1; }
+.med-menu { margin-left: auto; text-align: right; }
+.med-menu[open] { flex-basis: 100%; }
+.med-menu summary.page-button { display: inline-block; width: auto; cursor: pointer; }
+.med-menu .med-edit { order: 0; margin: 8px 0; }
+.med-menu .med-form { margin-top: 8px; }
+.med-menu .med-edit > summary { display: none; }
+
+.med-actions { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-top: 12px; }
+.med-actions > .page-button { width: auto; min-width: 200px; margin: 0; }
+.med-confirm summary { display: inline-block; list-style: none; cursor: pointer; }
+.med-confirm form { margin-top: 12px; }
+.med-actions .med-delete { color: #ff8a80; border-color: #ff8a80; }
+@media (max-width: 600px) { .med-actions > .page-button { min-width: 0; flex: 1; } }
+.med-form label { font-weight: 700 !important; }
+.med-menu > summary.page-button, .med-actions > .page-button, .med-confirm summary.page-button { width: 130px !important; min-width: 130px !important; flex: none !important; box-sizing: border-box; text-align: center; justify-content: center; }
+.med-menu > summary.page-button, .med-actions > .page-button, .med-confirm summary.page-button { width: 180px !important; min-width: 180px !important; white-space: nowrap !important; padding-left: 8px; padding-right: 8px; }
+@media (max-width: 600px) { .med-actions { gap: 12px; } .med-menu > summary.page-button, .med-actions > .page-button, .med-confirm summary.page-button { width: 125px !important; min-width: 125px !important; } }

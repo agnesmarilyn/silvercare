@@ -24,6 +24,7 @@ from werkzeug.security import generate_password_hash
 
 from silvercare import db
 from silvercare.demo_data import build_demo_data
+from silvercare.details import NEEDS
 
 MIN_PASSWORD_LENGTH = 12
 
@@ -41,7 +42,13 @@ def _ids(cursor, table, column):
 
 def reset_demo_rows(cursor) -> None:
     """Delete only what the seed created, children before parents."""
+    # Messages point at both seniors and activities, so they go first.
+    cursor.execute(
+        "DELETE FROM messages WHERE senior_id IN (SELECT id FROM users WHERE is_demo = 1) "
+        "OR activity_id IN (SELECT id FROM activities WHERE is_demo = 1)"
+    )
     for table, column in (
+        ("senior_details", "senior_id"),
         ("bookings", "senior_id"),
         ("care_requests", "senior_id"),
         ("reminders", "senior_id"),
@@ -72,27 +79,56 @@ def seed(cursor, data: dict, password_hashes: dict) -> None:
         elif existing:
             cursor.execute(
                 "UPDATE users SET display_name = ?, password_hash = ?, role = ?, "
-                "failed_attempts = 0, locked_until = NULL WHERE username = ?",
+                "failed_attempts = 0, locked_until = NULL, "
+                "session_version = session_version + 1 WHERE username = ?",
                 (user["display_name"], hashed, user["role"], user["username"]),
             )
         else:
             raise RuntimeError(f"'{user['username']}' exists and is not demo data; refusing to change it")
     user_ids = _ids(cursor, "users", "username")
 
+    # Replaced as a whole, so details added while showing the demo are cleared too.
+    cursor.execute(
+        "DELETE FROM senior_details WHERE senior_id IN (SELECT id FROM users WHERE is_demo = 1)"
+    )
+    for row in data["senior_details"]:
+        cursor.execute(
+            "INSERT INTO senior_details (senior_id, phone, needs_wheelchair, needs_walking, "
+            "needs_hearing, needs_large_print, contact_name, contact_relationship, contact_phone) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                user_ids[row["username"]],
+                row["phone"],
+                *(1 if need in row["needs"] else 0 for need in NEEDS),
+                row["contact_name"],
+                row["contact_relationship"],
+                row["contact_phone"],
+            ),
+        )
+
+    # A demo that cancelled an event starts clean: events reopen and their messages go.
+    cursor.execute(
+        "DELETE FROM messages WHERE activity_id IN (SELECT id FROM activities WHERE is_demo = 1)"
+    )
+    cursor.execute(
+        "UPDATE activities SET cancelled_at = NULL, cancel_reason = NULL WHERE is_demo = 1"
+    )
     for activity in data["activities"]:
         found = _one(
             cursor, "SELECT id FROM activities WHERE title = ? AND is_demo = 1", activity["title"]
         )
-        values = (activity["place"], activity["starts_at"], activity["capacity"])
+        values = (activity["place"], activity["starts_at"], activity["capacity"], activity["category"],
+                  activity.get("getting_there", ""), 1 if activity.get("step_free") else 0)
         if found is None:
             cursor.execute(
-                "INSERT INTO activities (place, starts_at, capacity, title, is_demo) "
-                "VALUES (?, ?, ?, ?, 1)",
+                "INSERT INTO activities (place, starts_at, capacity, category, getting_there, step_free, title, is_demo) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
                 (*values, activity["title"]),
             )
         else:
             cursor.execute(
-                "UPDATE activities SET place = ?, starts_at = ?, capacity = ? WHERE id = ?",
+                "UPDATE activities SET place = ?, starts_at = ?, capacity = ?, category = ?, "
+                "getting_there = ?, step_free = ? WHERE id = ?",
                 (*values, found),
             )
     activity_ids = _ids(cursor, "activities", "title")

@@ -1,4 +1,4 @@
-"""Administrator screens for activities and bookings: access and the SQL."""
+"""Administrator screens for activities: access and the SQL."""
 
 import re
 from datetime import datetime
@@ -16,6 +16,7 @@ ACTIVITY = {
     "starts_at": datetime(2026, 12, 17, 6, 0),
     "capacity": 5,
     "booked": 2,
+    "category": "arts",
 }
 
 
@@ -37,10 +38,8 @@ class FakeAdminStore:
     def activities(self):
         return [dict(a) for a in self.activity_rows]
 
-    def bookings(self):
-        return [dict(b) for b in self.booking_rows]
-
-    def create_activity(self, title, place, starts_at, capacity):
+    def create_activity(self, title, place, starts_at, capacity, category="social",
+                        getting_there="", step_free=False):
         activity = {
             "id": self.next_id,
             "title": title,
@@ -48,15 +47,20 @@ class FakeAdminStore:
             "starts_at": starts_at,
             "capacity": capacity,
             "booked": 0,
+            "category": category,
+            "getting_there": getting_there,
+            "step_free": step_free,
         }
         self.next_id += 1
         self.activity_rows.append(activity)
         return activity["id"]
 
-    def update_activity(self, activity_id, title, place, starts_at, capacity):
+    def update_activity(self, activity_id, title, place, starts_at, capacity, category="social",
+                        getting_there="", step_free=False):
         for activity in self.activity_rows:
             if activity["id"] == activity_id:
-                activity.update(title=title, place=place, starts_at=starts_at, capacity=capacity)
+                activity.update(title=title, place=place, starts_at=starts_at, capacity=capacity,
+                                category=category, getting_there=getting_there, step_free=step_free)
                 return True
         return False
 
@@ -114,22 +118,18 @@ def activities_page(browser):
 
 def test_a_visitor_is_sent_to_sign_in(browser):
     assert browser.get("/admin/activities").status_code == 302
-    assert browser.get("/admin/bookings").status_code == 302
 
 
 def test_a_senior_gets_not_found(browser):
     browser.login("rani")
     assert browser.get("/admin/activities").status_code == 404
-    assert browser.get("/admin/bookings").status_code == 404
 
 
-def test_an_administrator_sees_activities_and_bookings(browser):
+def test_an_administrator_sees_activities(browser):
     browser.login("boss")
     html = activities_page(browser)
     assert "Craft hour" in html
     assert "2 of 5 booked" in html
-    bookings = browser.get("/admin/bookings").get_data(as_text=True)
-    assert "Rani Devi" in bookings
 
 
 # --- creating and editing ---------------------------------------------------
@@ -145,11 +145,29 @@ def test_an_administrator_creates_an_activity(browser, admin_store, store):
             "place": "Hall",
             "starts_at": "2026-12-20 15:00",
             "capacity": "10",
+            "category": "arts",
         },
     )
     assert response.status_code == 302
     assert any(a["title"] == "Karaoke" for a in admin_store.activity_rows)
     assert any(action == "activity.create" for _a, action, _r in store.events)
+
+
+def test_an_unknown_category_is_refused(browser, admin_store):
+    browser.login("boss")
+    response = browser.post(
+        "/admin/activities",
+        {
+            "csrf_token": token(browser),
+            "title": "Karaoke",
+            "place": "Hall",
+            "starts_at": "2026-12-20 15:00",
+            "capacity": "10",
+            "category": "nonsense",
+        },
+    )
+    assert response.status_code == 400
+    assert len(admin_store.activity_rows) == 1
 
 
 def test_a_bad_activity_form_is_refused(browser, admin_store):
@@ -178,10 +196,12 @@ def test_an_administrator_edits_an_activity(browser, admin_store):
             "place": "New Hall",
             "starts_at": "2026-12-18 10:00",
             "capacity": "8",
+            "category": "exercise",
         },
     )
     assert response.status_code == 302
     assert admin_store.activity_rows[0]["title"] == "Craft hour plus"
+    assert admin_store.activity_rows[0]["category"] == "exercise"
 
 
 def test_an_administrator_can_reorder_activities(browser, admin_store, store):
@@ -268,9 +288,9 @@ def test_sql_store_create_sends_values_as_parameters():
     starts = datetime(2026, 12, 20, 7, 0)
     cursor = FakeCursor(fetchone=[(3,)])
     store, connection = sql_store(cursor)
-    assert store.create_activity("Karaoke", "Hall", starts, 10) == 3
+    assert store.create_activity("Karaoke", "Hall", starts, 10, "arts") == 3
     sql, params = cursor.calls[0]
-    assert params == ("Karaoke", "Hall", starts, 10)
+    assert params == ("Karaoke", "Hall", starts, 10, "arts", "", 0)
     assert "INSERT INTO activities" in sql
     assert connection.commits == 1
 
@@ -279,29 +299,37 @@ def test_sql_store_update_sends_values_as_parameters():
     starts = datetime(2026, 12, 20, 7, 0)
     cursor = FakeCursor(rowcount=1)
     store, _connection = sql_store(cursor)
-    assert store.update_activity(7, "Karaoke", "Hall", starts, 10) is True
+    assert store.update_activity(7, "Karaoke", "Hall", starts, 10, "arts") is True
     sql, params = cursor.calls[0]
-    assert params == ("Karaoke", "Hall", starts, 10, 7)
+    assert params == ("Karaoke", "Hall", starts, 10, "arts", "", 0, 7)
     assert "UPDATE activities SET" in sql
 
 
-def test_sql_store_delete_guards_active_bookings():
-    cursor = FakeCursor(fetchone=[(1,)])
+def test_sql_store_delete_removes_an_activity_with_no_booking_rows():
+    cursor = FakeCursor(rowcount=1)
     store, connection = sql_store(cursor)
-    assert store.delete_activity(7) == "booked"
+    assert store.delete_activity(7) == "deleted"
+    assert connection.commits == 1
     assert connection.closed
 
 
-def test_sql_store_bookings_reads_with_a_join():
-    cursor = FakeCursor(fetchall=[])
+def test_sql_store_delete_is_blocked_by_any_booking_row_not_only_active_ones():
+    # A cancelled booking stays as a row and its foreign key would stop the delete
+    # with a database error (a 500 page), so the check must not filter on status.
+    cursor = FakeCursor(fetchone=[(1,)], rowcount=0)
+    store, connection = sql_store(cursor)
+    assert store.delete_activity(7) == "booked"
+    delete_sql = cursor.calls[0][0]
+    assert "NOT EXISTS" in delete_sql
+    assert "status" not in delete_sql
+    assert connection.commits == 0
+    assert connection.closed
+
+
+def test_sql_store_delete_reports_a_missing_activity():
+    cursor = FakeCursor(fetchone=[(0,)], rowcount=0)
     store, _connection = sql_store(cursor)
-    assert store.bookings() == []
-    sql = cursor.calls[0][0]
-    assert sql.upper().lstrip().startswith("SELECT")
-    assert "JOIN users" in sql
-    assert "JOIN activities" in sql
-    for word in ("INSERT", "UPDATE", "DELETE"):
-        assert word not in sql.upper()
+    assert store.delete_activity(7) == "missing"
 
 
 def test_sql_store_reorder_writes_each_position():

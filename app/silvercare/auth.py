@@ -8,6 +8,8 @@ Rules in one place:
 - Sign-ins, failures, locks, registrations and sign-outs go in the audit table.
 - Whoever the cookie names is looked up again on every protected page, so a
   deleted account or a changed role takes effect at once.
+- The cookie carries the account's session number. Changing the password raises the
+  number, so a cookie with an old number, or none, is signed out.
 """
 
 import hmac
@@ -29,6 +31,7 @@ from flask import (
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from silvercare.accounts import (
+    FIRST_SESSION_VERSION,
     MAX_PASSWORD_LENGTH,
     DuplicateUsername,
     check_new_account,
@@ -71,10 +74,11 @@ def _store():
     return current_app.config["STORE"]
 
 
-def _start_session(user_id: int) -> None:
+def start_session(user_id: int, session_version: int) -> None:
     # A new session, so nothing from before sign-in (including the CSRF token) carries over.
     session.clear()
     session["uid"] = user_id
+    session["ver"] = session_version
     session["iat"] = int(_now().replace(tzinfo=UTC).timestamp())
     session.permanent = True
 
@@ -90,6 +94,32 @@ def _session_expired() -> bool:
 
 def _audit(user_id, action):
     _store().add_audit_event(user_id, action, f"users/{user_id}")
+
+
+def is_locked(user) -> bool:
+    """True while too many wrong passwords keep the account locked.
+
+    Once the lock has run out, the person starts again with a full set of tries.
+    """
+    if not user["locked_until"]:
+        return False
+    if user["locked_until"] > _now():
+        return True
+    _store().reset_failures(user["id"])
+    return False
+
+
+def password_matches(password_hash: str, typed: str) -> bool:
+    # Hashing a huge password costs real time, so refuse it before hashing.
+    return len(typed) <= MAX_PASSWORD_LENGTH and check_password_hash(password_hash, typed)
+
+
+def record_wrong_password(user, action: str) -> None:
+    """Log one wrong password as `action`, count it, and lock the account on the fifth."""
+    _audit(user["id"], action)
+    if _store().increment_failures(user["id"]) >= MAX_FAILURES:
+        _store().lock(user["id"], _now() + timedelta(minutes=LOCK_MINUTES))
+        _audit(user["id"], "account_locked")
 
 
 def require_csrf() -> None:
@@ -120,7 +150,11 @@ def current_user():
         if user_id is not None and _session_expired():
             session.clear()
             user_id = None
-        g.user = _store().get_by_id(user_id) if user_id is not None else None
+        user = _store().get_by_id(user_id) if user_id is not None else None
+        if user is not None and session.get("ver") != user["session_version"]:
+            session.clear()
+            user = None
+        g.user = user
     return g.user
 
 
@@ -161,7 +195,7 @@ def register():
         except DuplicateUsername:
             problems = ["That username is already taken."]
         else:
-            _start_session(user_id)
+            start_session(user_id, FIRST_SESSION_VERSION)
             _audit(user_id, "registered")
             return redirect(url_for("front_page"))
     form = {"username": username, "display_name": display_name}
@@ -177,29 +211,21 @@ def login():
         return render_template("auth/login.html", csrf_token=csrf_token(), error=None, username="")
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
-    store, now = _store(), _now()
+    store = _store()
     user = store.get_by_username(username) if username else None
 
-    if user and user["locked_until"]:
-        if user["locked_until"] > now:
-            return login_page(username, "Too many wrong tries. Please wait 15 minutes.", 429)
-        # The lock has run out: start again with a full set of tries.
-        store.reset_failures(user["id"])
+    if user and is_locked(user):
+        return login_page(username, "Too many wrong tries. Please wait 15 minutes.", 429)
 
-    fits = len(password) <= MAX_PASSWORD_LENGTH
-    known_hash = user["password_hash"] if user else DUMMY_HASH
-    matches = fits and check_password_hash(known_hash, password)
+    matches = password_matches(user["password_hash"] if user else DUMMY_HASH, password)
     if user and matches:
         store.reset_failures(user["id"])
-        _start_session(user["id"])
+        start_session(user["id"], user["session_version"])
         _audit(user["id"], "sign_in")
         return redirect(url_for("front_page"))
 
     if user:
-        _audit(user["id"], "sign_in_failed")
-        if store.increment_failures(user["id"]) >= MAX_FAILURES:
-            store.lock(user["id"], now + timedelta(minutes=LOCK_MINUTES))
-            _audit(user["id"], "account_locked")
+        record_wrong_password(user, "sign_in_failed")
     else:
         # No account to attach it to, and the typed name could be a mistyped password.
         current_app.logger.warning("sign-in failed for an unknown username")
@@ -220,15 +246,3 @@ def logout():
         _audit(user["id"], "sign_out")
     session.clear()
     return redirect(url_for("auth.login"))
-
-
-@bp.get("/account")
-@login_required
-def account():
-    return render_template("auth/account.html", csrf_token=csrf_token(), user=current_user())
-
-
-@bp.get("/admin")
-@admin_required
-def admin():
-    return render_template("auth/admin.html", csrf_token=csrf_token(), user=current_user())

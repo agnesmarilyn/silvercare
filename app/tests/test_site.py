@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from silvercare import create_app
+from silvercare.demo_data import ACTIVITIES
 
 
 @pytest.fixture
@@ -30,10 +31,9 @@ def test_pages_use_silvercare_favicon(client, path):
 
 
 def test_help_copy_says_speaking_is_not_required(translations):
-    assert translations["en"]["noSpeech"] == (
-        "Choose an option or type. You don’t have to speak."
-    )
+    assert translations["en"]["noSpeech"] == "Select an option or type"
     assert all(words["noSpeech"] for words in translations.values())
+
 
 
 def test_home_banner_is_full_width_and_raised_without_distortion(client):
@@ -90,7 +90,7 @@ def test_security_headers(client):
 def test_pages_only_load_their_own_files(client, path):
     response = client.get(path)
     assert response.headers["Content-Security-Policy"] == (
-        "default-src 'self'; object-src 'none'; base-uri 'none'; "
+        "default-src 'self'; connect-src 'self' https://api.open-meteo.com https://api.bigdatacloud.net; object-src 'none'; base-uri 'none'; "
         "form-action 'self'; frame-ancestors 'none'"
     )
     # The rule above blocks styles and scripts written into the page.
@@ -108,6 +108,13 @@ def test_languages_have_the_same_words(translations):
     )
 
 
+def test_every_demo_activity_and_place_translates(translations):
+    for title, place, *_ in ACTIVITIES:
+        for lang in ("en", "zh", "ms", "ta"):
+            assert f"act:{title}" in translations[lang], f"{lang}: missing act:{title}"
+            assert f"plc:{place}" in translations[lang], f"{lang}: missing plc:{place}"
+
+
 def test_text_size_buttons_resize_all_text(client):
     # Most text is sized in rem, which follows the html element, not the body.
     css = client.get("/static/site.css").get_data(as_text=True)
@@ -120,7 +127,7 @@ def test_not_found_page_matches_site_language(client):
         assert f'data-lang="{lang}"' in page
     assert 'data-i="notFoundTitle"' in page
     assert "/static/art/logo.svg" in page
-    assert "/static/not_found.js" in page
+    assert "/static/page.js" in page
 
 
 @pytest.mark.parametrize("lang", ["en", "zh", "ta"])
@@ -131,3 +138,10 @@ def test_not_found_words_exist(translations, lang):
 
 def test_not_found_script_loads(client):
     assert client.get("/static/not_found.js").status_code == 200
+
+
+@pytest.mark.parametrize("sheet", ["page.css", "not_found.css"])
+def test_buttons_follow_the_theme_instead_of_a_fixed_white(sheet):
+    # A fixed white background stays white in dark mode (the Sign out button did).
+    css = (Path(__file__).parents[1] / "silvercare" / "static" / sheet).read_text(encoding="utf-8")
+    assert not re.search(r"background(-color)?:\s*(white|#fff|#ffffff)\s*;", css, re.IGNORECASE)

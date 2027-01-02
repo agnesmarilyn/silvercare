@@ -78,7 +78,7 @@ p {
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   font: inherit;
   font-weight: 800;
@@ -88,4 +88,132 @@ p {
 .langopts button[aria-pressed="true"] {
   background: var(--green);
   color: white;
+}
+
+/* Move SilverCare logo to top-left to match other pages */
+.brand {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  margin: 0;
+  justify-content: flex-start;
+}
+/* 404 header: sans-serif and centered; body: left-aligned */
+h1,
+[data-i="notFoundTitle"] {
+  font-family: inherit !important;
+  text-align: center !important;
+}
+
+p,
+[data-i="notFoundBody"] {
+  text-align: left !important;
+}
+
+/* silvercare auth & 404 alignment */
+h1,
+.page-title,
+.auth-title,
+.not-found-title {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans SC", "Noto Sans Tamil", sans-serif !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+}
+
+.not-found-body,
+.error-description {
+  text-align: left !important;
+}
+
+header,
+.navbar,
+.topbar,
+.site-header,
+.brand,
+.logo {
+  max-width: 1140px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+  box-sizing: border-box;
+}
+
+/* silvercare table alignment overrides */
+h1,
+.page-title,
+.auth-title,
+.not-found-title,
+[data-i="welcome"],
+[data-i="forgotTitle"],
+[data-i="registerTitle"],
+[data-i="publicHelpTitle"],
+[data-i="helpTitle"],
+[data-i="notFoundTitle"] {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans SC", "Noto Sans Tamil", sans-serif !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+}
+
+p[data-i="notFoundBody"],
+.not-found-body {
+  text-align: left !important;
+}
+
+header,
+.navbar,
+.topbar,
+.site-header,
+.not-found-header {
+  max-width: 1140px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+  box-sizing: border-box;
+}
+
+/* Align the 404 page logo with the Main Sign In header */
+.app {
+  max-width: 1250px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 26px clamp(18px, 6vw, 76px) 38px;
+}
+
+.brand {
+  position: static;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  font: 700 32px Georgia, serif;
+  letter-spacing: -.6px;
+}
+
+.art-logo {
+  width: 46px;
+  height: 43px;
+  flex: none;
+}
+
+/* Match the Main Sign In logo on mobile */
+@media (max-width: 600px) {
+  .app {
+    padding: 17px 16px 25px;
+  }
+
+  .brand {
+    gap: 8px;
+    font-size: 23px;
+  }
+
+  .art-logo {
+    width: 34px;
+    height: 32px;
+  }
 }

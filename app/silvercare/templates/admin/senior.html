@@ -1,0 +1,92 @@
+﻿{% extends "site_page.html" %}
+{% block title %}{{ senior.display_name }}{% endblock %}
+{% macro given(value) %}{% if value %}{{ value }}{% else %}Not given{% endif %}{% endmacro %}
+{% block body %}
+<section class="today">
+  <a class="page-button back-button" href="/admin/seniors">Back to seniors</a>
+  <h1>{{ senior.display_name }}</h1>
+  <p>Username: {{ senior.username }}. These details are the senior's own, so staff can read them but not change them.</p>
+  {% if code %}
+  <div class="page-message" role="status">
+    <p>One-time code for {{ senior.display_name }}:</p>
+    <p><strong class="one-time-code">{{ code }}</strong></p>
+    <p>Tell the senior this code now. It is shown only once, works once, and ends in {{ code_minutes }} minutes. They enter it under "Forgot your password?" on the sign-in page.</p>
+  </div>
+  {% endif %}
+  <div class="today-list">
+    <article class="today-event account-card">
+      <div>
+        <h2>Details</h2>
+        <dl class="account-facts">
+          <div>
+            <dt data-i="seniorNameLabel">{{ translations.en.seniorNameLabel }}</dt>
+            <dd>{{ senior.display_name or "Not given" }}</dd>
+          </div>
+          <div>
+            <dt data-i="seniorPhoneLabel">{{ translations.en.seniorPhoneLabel }}</dt>
+            <dd>{{ given(phone) }}</dd>
+          </div>
+          <div>
+            <dt data-i="seniorHelpLabel">{{ translations.en.seniorHelpLabel }}</dt>
+            {% for need in needs %}
+              <dd>{{ need }}</dd>
+            {% else %}
+              <dd>Not given</dd>
+            {% endfor %}
+          </div>
+        </dl>
+      </div>
+    </article>
+    <article class="today-event account-card">
+      <div>
+        <h2>Emergency contact</h2>
+        {% if contact %}
+        <dl class="account-facts">
+          <div><dt>Name</dt><dd>{{ contact.name }}</dd></div>
+          <div><dt>Relationship</dt><dd>{{ contact.relationship }}</dd></div>
+          <div><dt>Phone number</dt><dd>{{ contact.phone }}</dd></div>
+        </dl>
+        {% else %}<p>Not given</p>{% endif %}
+      </div>
+    </article>
+    <article class="today-event account-card">
+      <div>
+        <h2>Password help</h2>
+        <p>Check who you are speaking to before you give a code, for example by asking for details only they would know.</p>
+      </div>
+      <form method="post" action="/admin/seniors/{{ senior.id }}/code" data-send-once>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="page-button" type="submit">Give a one-time code</button>
+      </form>
+    </article>
+  </div>
+
+  <h2 class="care-heading">Care requests</h2>
+  {% if care %}
+  <div class="today-list">
+    {% for r in care %}
+    <article class="today-event"><div>
+      <span class="tag">{{ r.status }}</span>
+      <h3>{{ r.type }}</h3>
+      <p>{{ r.message }}</p>
+      <p>Sent {{ r.when }}</p>
+    </div></article>
+    {% endfor %}
+  </div>
+  {% else %}<p>No care requests.</p>{% endif %}
+
+  <h2 class="care-heading">Upcoming bookings</h2>
+  {% if bookings %}
+  <div class="today-list">
+    {% for b in bookings %}
+    <article class="today-event"><div>
+      <h3>{{ b.title }}</h3>
+      <p>{{ b.when }}<br>{{ b.place }}</p>
+    </div></article>
+    {% endfor %}
+  </div>
+  {% else %}<p>No upcoming bookings.</p>{% endif %}
+</section>
+{% endblock %}
+
+

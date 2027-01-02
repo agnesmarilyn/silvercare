@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-SG">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}{% endblock %} · SilverCare SG</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='art/logo.svg') }}">
@@ -9,7 +9,7 @@
 </head>
 <body>
 <main>
-  <p class="brand"><a href="/">SilverCare</a></p>
+  <p class="brand"><a href="/"><img alt="" src="{{ url_for('static', filename='art/logo.svg') }}"> SilverCare</a></p>
   {% block body %}{% endblock %}
 </main>
 </body>

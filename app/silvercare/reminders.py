@@ -90,7 +90,11 @@ def my_reminders():
         for r in rows
     ]
     return render_template(
-        "reminders/mine.html", reminders=reminders, user=user, csrf_token=auth.csrf_token()
+        "reminders/mine.html",
+        reminders=reminders,
+        medicines=current_app.config["MEDICINE_STORE"].mine(user["id"]),
+        user=user,
+        csrf_token=auth.csrf_token(),
     )
 
 

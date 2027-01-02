@@ -1,7 +1,7 @@
 """Care requests: a senior asks the care centre for help and follows what happens.
 
 A request is a type (call me, a ride, help at home, other) and a short message.
-A senior sees only their own requests, and can cancel one that nobody has started
+A senior sees only their own requests,code app/silvercare/templates/care/mine.html and can cancel one that nobody has started
 on yet. Staff handling the requests is a separate feature (the admin screens).
 """
 
@@ -159,7 +159,7 @@ def submit():
         problem = f"You already have {MAX_OPEN} open requests. Please wait for one to be finished first."
         return _page(user, kind=kind, message=message, problems=[problem], status=400)
     _audit(user, "care_request.create", request_id)
-    flash("Your request has been sent. We will be in touch.")
+    flash("Your request has been sent. We will contact you as soon as possible.")
     return redirect("/care")
 
 
