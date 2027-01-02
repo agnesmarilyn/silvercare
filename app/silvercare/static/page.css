@@ -1203,3 +1203,7 @@ html body main input.file-input:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) 
 html body main p.getting-there:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { display: grid !important; grid-template-columns: fit-content(40%) max-content minmax(0, 1fr) !important; align-items: start !important; text-align: left !important; }
 html body main p.getting-there > span:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { text-align: left !important; text-wrap: wrap !important; }
 html body main p.getting-there > .getting-there-text:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { padding-left: 0.35em !important; }
+
+
+html body main p#login-waking.page-message:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m) { white-space: normal !important; text-align: justify !important; text-align-last: left !important; }
+html body main p#login-waking-slow.page-message:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m) { white-space: normal !important; text-align: justify !important; text-align-last: left !important; }
