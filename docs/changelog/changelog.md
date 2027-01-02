@@ -1,6 +1,12 @@
 # Changelog
 
 Newest date first.
+## 2027-01-02
+
+### Changed
+
+- Wake-up messages: centred or justified text on the sign-in and starting-up screens.
+
 
 ## 2026-12-26
 
