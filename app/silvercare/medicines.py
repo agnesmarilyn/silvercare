@@ -5,7 +5,8 @@ from flask import Blueprint, abort, current_app, redirect, request, url_for
 from silvercare import auth
 from silvercare.auth import current_user, login_required
 
-KEYS = ("id", "name", "instructions")
+KEYS = ("id", "name", "instructions", "kind")
+KINDS = ("pill", "tablet", "sachet", "cream", "eardrop", "eyedrop", "lotion", "bottle", "inhaler")
 MAX_LENGTH = 100
 MAX_MEDICINES = 10
 
@@ -23,19 +24,19 @@ class SqlMedicineStore:
         try:
             cursor = connection.cursor()
             cursor.execute(
-                "SELECT id, name, instructions FROM medicines WHERE senior_id = ? ORDER BY id",
+                "SELECT id, name, instructions, kind FROM medicines WHERE senior_id = ? ORDER BY id",
                 (senior_id,),
             )
             return [dict(zip(KEYS, row, strict=True)) for row in cursor.fetchall()]
         finally:
             connection.close()
 
-    def add(self, senior_id, name, instructions):
+    def add(self, senior_id, name, instructions, kind=""):
         connection = self._connect()
         try:
             connection.cursor().execute(
-                "INSERT INTO medicines (senior_id, name, instructions) VALUES (?, ?, ?)",
-                (senior_id, name, instructions),
+                "INSERT INTO medicines (senior_id, name, instructions, kind) VALUES (?, ?, ?, ?)",
+                (senior_id, name, instructions, kind),
             )
             connection.commit()
         finally:
@@ -80,9 +81,11 @@ def add_medicine():
         instructions += ":" + request.form["food"]
     if not name or len(name) > MAX_LENGTH or len(instructions) > MAX_LENGTH:
         abort(400)
+    kind = request.form.get("kind", "")
+    extra = [kind] if kind in KINDS else []
     store = current_app.config["MEDICINE_STORE"]
     if len(store.mine(user["id"])) < MAX_MEDICINES:
-        store.add(user["id"], name, instructions)
+        store.add(user["id"], name, instructions, *extra)
     return redirect(url_for("reminders.my_reminders"))
 
 
@@ -109,6 +112,8 @@ def edit_medicine(medicine_id):
     store = current_app.config["MEDICINE_STORE"]
     if medicine_id not in [m["id"] for m in store.mine(user["id"])]:
         abort(404)
-    store.add(user["id"], name, f"{slot}:{food}")
+    kind = request.form.get("kind", "")
+    extra = [kind] if kind in KINDS else []
+    store.add(user["id"], name, f"{slot}:{food}", *extra)
     store.remove(user["id"], medicine_id)
     return redirect(url_for("reminders.my_reminders"))

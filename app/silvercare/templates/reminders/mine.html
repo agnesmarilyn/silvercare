@@ -40,6 +40,10 @@
 {% for f in ['before', 'after'] %}<option value="{{ f }}" data-i="medFood_{{ f }}" {% if parts[1:] == [f] %}selected{% endif %}>{{ translations.en['medFood_' ~ f] }}</option>{% endfor %}
 </select>
 
+<label>Type of medicine</label>
+<select name="kind" required><option value="">-</option>
+{% for k, label in [('pill','Pill'),('tablet','Tablet'),('sachet','Sachet'),('cream','Cream'),('eardrop','Ear Drop'),('eyedrop','Eye Drop'),('lotion','Lotion'),('bottle','Medicine Bottle'),('inhaler','Asthma Inhaler')] %}<option value="{{ k }}" {% if medicine.get('kind') == k %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select>
 </form>
 </div>
 <div class="med-actions">
@@ -70,7 +74,12 @@
         <option value="before" data-i="medFood_before">{{ translations.en.medFood_before }}</option>
         <option value="after" data-i="medFood_after">{{ translations.en.medFood_after }}</option>
       </select>
-      <button class="page-button" type="submit" data-i="medAdd">{{ translations.en.medAdd }}</button>
+      <label for="med-kind">Type of medicine</label>
+<select id="med-kind" name="kind" required><option value="">-</option>
+{% for k, label in [('pill','Pill'),('tablet','Tablet'),('sachet','Sachet'),('cream','Cream'),('eardrop','Ear Drop'),('eyedrop','Eye Drop'),('lotion','Lotion'),('bottle','Medicine Bottle'),('inhaler','Asthma Inhaler')] %}<option value="{{ k }}" >{{ label }}</option>{% endfor %}
+</select>
+<script src="{{ url_for('static', filename='kind-words.js') }}" defer></script>
+<button class="page-button" type="submit" data-i="medAdd">{{ translations.en.medAdd }}</button>
     </form>
   </div>
   {% if reminders %}

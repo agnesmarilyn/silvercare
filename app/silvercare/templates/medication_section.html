@@ -5,16 +5,16 @@
   {% set group = medicines|selectattr('instructions', 'in', [slot, slot ~ ':before', slot ~ ':after'])|list %}
   {% if group %}
   <section class="med-slot" data-slot="{{ slot }}" data-ids="{{ group|map(attribute='id')|join('-') }}">
-    <h3 data-i="med_{{ slot }}">{{ translations.en['med_' ~ slot] }}</h3>
-    {% for medicine in group %}{% set food = medicine.instructions.split(':')[1:]|join %}
-    <p class="med-small med-line"><strong>{{ medicine.name }}</strong>{% if food %}<span class="med-food" data-i="medFood_{{ food }}">{{ translations.en['medFood_' ~ food] }}</span>{% endif %}</p>{% endfor %}
-    <p class="med-small" data-i="medWith_{{ slot }}">{{ translations.en['medWith_' ~ slot] }}</p>
+    <h3><span data-i="med_{{ slot }}">{{ translations.en['med_' ~ slot] }}</span> <img alt="" width="36" height="36" src="{{ url_for('static', filename='art/silvercare_icons-new/' ~ ('Weather - Moon' if slot == 'night' else 'Weather - Sun') ~ '.png') }}"></h3>
+    {% for medicine in group %}{% set food = medicine.instructions.split(':')[1:]|join %}{% set kind = medicine.get('kind') or ('tablet' if 'tablet' in medicine.name|lower else '') %}
+    <p class="med-small med-line">{% if kind %}<img class="med-each" alt="" src="{{ url_for('static', filename='art/silvercare_icons-new/' ~ {'pill':'pill','tablet':'Medicine - Tablet','sachet':'Medicine - Satchet','cream':'Medicine - Cream','eardrop':'Medicine - Ear Drop','eyedrop':'Medicine - Eye Drop','lotion':'Medicine - Lotion','bottle':'Medicine - Bottle','inhaler':'Medicine - Asthma'}.get(kind, 'pill') ~ '.png') }}">{% endif %}<strong>{{ medicine.name }}</strong>{% if food %}<span class="med-food" data-i="medFood_{{ food }}">{{ translations.en['medFood_' ~ food] }}</span>{% endif %}</p>{% endfor %}
+    {% set ns = namespace(oral=true) %}{% for x in group %}{% set k = x.get('kind') %}{% if k in ['cream', 'eardrop', 'eyedrop', 'lotion', 'inhaler'] %}{% set ns.oral = false %}{% endif %}{% if not k %}{% for w in ['liniment', 'cream', 'lotion', 'drop', 'ointment', 'inhaler'] %}{% if w in x.name|lower %}{% set ns.oral = false %}{% endif %}{% endfor %}{% endif %}{% endfor %}
+    {% if ns.oral %}<p class="med-small" data-i="medWith_{{ slot }}">{{ translations.en['medWith_' ~ slot] }}</p>{% endif %}
     <p class="med-state" role="status">
       {% for state in ['Later', 'Soon', 'Now', 'Late', 'Done'] %}<span data-state="{{ state }}" data-i="med{{ state }}" hidden>{{ translations.en['med' ~ state] }}</span>{% endfor %}
     </p>
     <div class="med-tick">
       <label class="med-row"><input type="checkbox" id="med-taken-{{ slot }}"> <span data-i="medTaken">{{ translations.en.medTaken }}</span></label>
-      <img class="med-pill" alt="" src="{{ url_for('static', filename='art/silvercare_icons-new/pill.png') }}">
     </div>
   </section>
   {% endif %}

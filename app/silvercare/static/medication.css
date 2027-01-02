@@ -57,3 +57,39 @@
 /* Bigger pill, same centre */
 @media (min-width: 601px) { .med-box .med-tick img.med-pill { width: 120px; right: -63px; } }
 @media (max-width: 600px) { .med-box .med-tick img.med-pill { width: 80px; right: -12px; } }
+
+.med-box .med-line { display: flow-root; }
+.med-box .med-each { float: right; width: 56px; height: 56px; margin-left: 12px; }
+
+.med-box .med-group { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.med-box .med-group-pill { width: 110px; height: auto; flex: none; }
+
+.med-box .med-row input[type="checkbox"]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) { -webkit-appearance: none !important; appearance: none !important; color-scheme: light; width: 44px !important; height: 44px !important; flex: none; display: inline-grid !important; place-content: center; background: #fff !important; border: 3px solid #000 !important; border-radius: 6px !important; }
+.med-box .med-row input[type="checkbox"]:checked:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f)::after { content: "✓"; color: #000; font-size: 34px; font-weight: 700; line-height: 1; }
+
+.med-box h3 { display: flex !important; align-items: center !important; gap: 10px; }
+.med-box h3 img { margin: 0 !important; position: static !important; }
+
+.med-box .med-line { display: flex !important; flex-wrap: wrap; align-items: center; column-gap: 10px; }
+.med-box .med-line strong { order: 1; }
+.med-box .med-line .med-each { order: 2; float: none !important; margin: 0 !important; }
+.med-box .med-line .med-food { order: 3; flex-basis: 100%; }
+
+@media (max-width:600px) {
+.med-box h3, .med-box .med-line { display: flex !important; justify-content: center !important; align-items: center !important; text-align: center !important; column-gap: 10px !important; width: 100% !important; }
+.med-box h3 > *, .med-box .med-line strong, .med-box .med-line .med-each { flex: 0 1 auto !important; margin-left: 0 !important; margin-right: 0 !important; }
+.med-box .med-line .med-food { flex-basis: 100% !important; text-align: center !important; }
+} /* mobile centre */
+
+/* centre-grid */
+@media (max-width:600px) {
+html body .med-box h3, html body .med-box .med-line { display:grid !important; grid-template-columns:minmax(0,auto) auto !important; justify-content:center !important; align-items:center !important; column-gap:10px !important; width:100% !important; margin-left:0 !important; margin-right:0 !important; padding-left:0 !important; padding-right:0 !important; }
+html body .med-box h3::before, html body .med-box h3::after, html body .med-box .med-line::before, html body .med-box .med-line::after { content:none !important; }
+html body .med-box h3 > *, html body .med-box .med-line > * { grid-row:1 !important; grid-column:1 !important; position:static !important; float:none !important; transform:none !important; margin:0 !important; text-align:center !important; }
+html body .med-box h3 > img, html body .med-box .med-line > .med-each { grid-column:2 !important; }
+html body .med-box .med-line > .med-food { grid-row:2 !important; grid-column:1 / -1 !important; }
+}
+
+/* home tick box */
+html body .med-box .med-row input[type="checkbox"]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { -webkit-appearance:none !important; appearance:none !important; display:inline-grid !important; place-content:center !important; width:44px !important; height:44px !important; color:inherit !important; background:transparent !important; border:2px solid currentColor !important; border-radius:4px !important; box-shadow:none !important; }
+html body .med-box .med-row input[type="checkbox"]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):checked::after { content:"\2713" !important; color:inherit !important; font-size:32px; font-weight:700; line-height:1; }

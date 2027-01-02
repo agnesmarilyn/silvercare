@@ -195,3 +195,6 @@ CREATE TABLE dbo.caregivers (
     photo_type   NVARCHAR(20)  NULL
 );
 GO
+
+IF COL_LENGTH('dbo.medicines', 'kind') IS NULL
+ALTER TABLE dbo.medicines ADD kind NVARCHAR(20) NOT NULL DEFAULT '';
